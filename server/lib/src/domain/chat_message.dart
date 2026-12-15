@@ -1,0 +1,53 @@
+enum MessageRole { user, bot }
+
+class ChatMessage {
+  const ChatMessage({
+    required this.id,
+    required this.role,
+    required this.text,
+    required this.createdAt,
+  });
+
+  final String id;
+  final MessageRole role;
+  final String text;
+  final DateTime createdAt;
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'role': role.name,
+        'text': text,
+        'createdAt': createdAt.toUtc().toIso8601String(),
+      };
+}
+
+class ChatExchange {
+  const ChatExchange({required this.userMessage, required this.replyMessage});
+
+  final ChatMessage userMessage;
+  final ChatMessage replyMessage;
+
+  Map<String, Object?> toJson() => {
+        'userMessage': userMessage.toJson(),
+        'replyMessage': replyMessage.toJson(),
+      };
+}
+
+class SentExchange {
+  const SentExchange({required this.exchange, required this.totalMessages});
+
+  final ChatExchange exchange;
+  final int totalMessages;
+
+  Map<String, Object?> toJson() => {
+        ...exchange.toJson(),
+        'totalMessages': totalMessages,
+      };
+}
+
+class ChatPage {
+  const ChatPage({required this.messages, required this.totalMessages});
+
+  final List<ChatMessage> messages;
+  final int totalMessages;
+}

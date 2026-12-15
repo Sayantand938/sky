@@ -1,0 +1,147 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./assets/fonts/JetBrainsMono.ttf') format('truetype');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Material 3 dark, fully monochromatic neutral scheme */
+  --color-canvas: #0d0d0d;
+  --color-surface: #141414;
+  --color-surface-2: #1e1e1e;
+  --color-surface-3: #282828;
+  --color-ink: #ededed;
+  --color-muted: #a3a3a3;
+  --color-primary: #ededed;
+  --color-on-primary: #161616;
+  --color-line: #2f2f2f;
+  --color-line-strong: #414141;
+  --color-danger: #f2f2f2;
+  --color-ok: #d6d6d6;
+
+  --shadow-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 3px 1px rgba(0, 0, 0, 0.18);
+  --shadow-elevation-2: 0 2px 6px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-elevation-3: 0 10px 24px rgba(0, 0, 0, 0.45), 0 3px 8px rgba(0, 0, 0, 0.32);
+  --shadow-float: 0 14px 32px rgba(0, 0, 0, 0.5), 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+@utility pressable {
+  transition: transform 120ms cubic-bezier(0.2, 0, 0, 1), background-color 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@utility message-enter {
+  animation: message-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes wait-dot {
+  0%, 80%, 100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@utility wait-dot {
+  animation: wait-dot 1.1s ease-in-out infinite;
+}
+
+/* Slim, arrow-free scrollbars for the conversation and composer textarea. */
+.chat-scroll,
+.composer-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(163, 163, 163, 0.38) transparent;
+}
+
+.chat-scroll::-webkit-scrollbar,
+.composer-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.chat-scroll::-webkit-scrollbar-track,
+.composer-scroll::-webkit-scrollbar-track,
+.chat-scroll::-webkit-scrollbar-corner,
+.composer-scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.chat-scroll::-webkit-scrollbar-thumb,
+.composer-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: rgba(163, 163, 163, 0.3);
+}
+
+.chat-scroll::-webkit-scrollbar-thumb:hover,
+.composer-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(163, 163, 163, 0.48);
+}
+
+.chat-scroll::-webkit-scrollbar-button,
+.composer-scroll::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@utility material-surface {
+  background:
+    radial-gradient(120% 70% at 50% 0%, #1b1b1b 0%, #0d0d0d 58%);
+}
+
+@utility composer-scrim {
+  background: rgba(13, 13, 13, 0.75);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  -webkit-mask-image: linear-gradient(to top, black 72%, transparent);
+  mask-image: linear-gradient(to top, black 72%, transparent);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  color-scheme: dark;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message-enter,
+  .wait-dot {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
