@@ -22,6 +22,10 @@
 - Client generates message ids; a failed send reuses the same id if the same draft
   is retried, so server writes are idempotent.
 - Header count is the server's `totalMessages`.
+- Full-screen Settings page opened from the header gear (back button or Escape returns
+  to chat) switches appearance between System, Light, and Dark in a section-card layout
+  ready for more settings screens; the choice persists in `localStorage` and is applied
+  before paint.
 - Local-only HTTP boundary: loopback bind, origin allow-list including
   `*.localhost`, JSON content-type check, 1 MiB body cap, request ids and logs.
 
@@ -32,5 +36,5 @@
 - One schema version (v1), so no migration path is exercised yet.
 - The `Try sending ping.` fallback is a product default chosen for this demo, not
   a user-specified rule.
-- Theme is dark-first and fixed (Material tonal grayscale surfaces, white primary,
-  elevation and rounded shapes); no theme settings screen.
+- Themes are limited to System, Light, and Dark (Material tonal grayscale surfaces,
+  inverted primary, elevation and rounded shapes); no custom accent colors.
