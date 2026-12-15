@@ -9,7 +9,7 @@ const RULES = [
   [/\b(min|max|step)=\{\s*\d/, 'bounds come from the API'],
   [/textMaxLength\s*[:=]\s*\d/, 'text limit lives in domain/validate_message.dart'],
   [/idMaxLength\s*[:=]\s*\d/, 'id limit lives in domain/validate_message.dart'],
-  [/['"`]pong['"`]/, 'the ping/pong reply rule lives in domain/reply_engine.dart'],
+  [/['"`]deepseek-v4\.1-flash['"`]/, 'the default model is exposed by GET /api/contract'],
 ]
 const ESCAPE = /\/\/\s*contract-ok:\s*\S/
 const root = join(import.meta.dirname, '..', 'src')

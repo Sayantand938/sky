@@ -7,7 +7,7 @@ import 'api_failure.dart';
 class ChatService {
   ChatService(
     this._messages, {
-    ReplyEngine engine = const PingPongReplyEngine(),
+    required ReplyEngine engine,
     DateTime Function()? now,
   })  : _engine = engine,
         _now = now ?? DateTime.now;
@@ -23,8 +23,20 @@ class ChatService {
     return const ChatPage(messages: [], totalMessages: 0);
   }
 
+  Future<ModelCatalog> models({String? apiKey}) async {
+    try {
+      return await _engine.listModels(apiKey: apiKey);
+    } on ReplyException catch (error) {
+      throw ApiFailure(error.statusCode, error.message);
+    }
+  }
+
   /// [id] comes from the client, so a retried send returns the saved exchange.
-  Future<SentExchange> send({required String id, required String text}) async {
+  Future<SentExchange> send({
+    required String id,
+    required String text,
+    String? apiKey,
+  }) async {
     final idError = validateMessageId(id);
     if (idError != null) {
       throw ApiFailure(400, idError.message, idError.field);
@@ -44,17 +56,29 @@ class ChatService {
     }
 
     final createdAt = _now().toUtc();
+    final userMessage = ChatMessage(
+      id: id,
+      role: MessageRole.user,
+      text: trimmed,
+      createdAt: createdAt,
+    );
+    final history = [...(await _messages.list()).messages, userMessage];
+    final String replyText;
+    try {
+      replyText = await _engine.replyTo(
+        history,
+        apiKey: apiKey,
+      );
+    } on ReplyException catch (error) {
+      throw ApiFailure(error.statusCode, error.message);
+    }
+
     final exchange = ChatExchange(
-      userMessage: ChatMessage(
-        id: id,
-        role: MessageRole.user,
-        text: trimmed,
-        createdAt: createdAt,
-      ),
+      userMessage: userMessage,
       replyMessage: ChatMessage(
         id: '$id-reply',
         role: MessageRole.bot,
-        text: _engine.replyTo(trimmed),
+        text: replyText,
         createdAt: createdAt.add(const Duration(milliseconds: 1)),
       ),
     );

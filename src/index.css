@@ -39,6 +39,17 @@
   color-scheme: dark;
 }
 
+.brand-badge {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+:root[data-theme='light'] .brand-badge {
+  background-color: var(--color-surface-3);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line-strong);
+}
+
 :root[data-theme='light'] {
   color-scheme: light;
   --color-canvas: #f2f4f6;
@@ -72,10 +83,30 @@
 }
 
 @utility focus-ring-within {
-  &:focus-within {
+  &:has(:focus-visible) {
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
+}
+
+.appearance-switcher {
+  border: 1px solid color-mix(in srgb, var(--color-line) 85%, transparent);
+  background-color: color-mix(in srgb, var(--color-surface-3) 62%, transparent);
+}
+
+.appearance-thumb {
+  border: 1px solid var(--color-line-strong);
+  background-color: var(--color-surface-3);
+  box-shadow: var(--shadow-elevation-1);
+}
+
+:root[data-theme='light'] .appearance-switcher {
+  background-color: var(--color-surface-3);
+}
+
+:root[data-theme='light'] .appearance-thumb {
+  border-color: var(--color-line);
+  background-color: var(--color-surface-2);
 }
 
 @utility message-enter {
@@ -245,4 +276,153 @@ input {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Rich Markdown replies from the bot. */
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown p,
+.markdown ul,
+.markdown ol,
+.markdown blockquote,
+.markdown pre,
+.markdown table,
+.markdown hr {
+  margin: 0.6em 0;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  margin: 0.9em 0 0.4em;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.markdown h1 {
+  font-size: 1.35em;
+}
+
+.markdown h2 {
+  font-size: 1.2em;
+}
+
+.markdown h3 {
+  font-size: 1.08em;
+}
+
+.markdown h4 {
+  font-size: 1em;
+}
+
+.markdown ul,
+.markdown ol {
+  padding-left: 1.35em;
+}
+
+.markdown ul {
+  list-style: disc;
+}
+
+.markdown ol {
+  list-style: decimal;
+}
+
+.markdown li {
+  margin: 0.22em 0;
+}
+
+.markdown li > p {
+  margin: 0;
+}
+
+.markdown li::marker {
+  color: var(--color-muted);
+}
+
+.markdown strong {
+  font-weight: 600;
+}
+
+.markdown a {
+  color: var(--color-ink);
+  text-decoration-line: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: var(--color-muted);
+}
+
+.markdown a:hover {
+  text-decoration-color: var(--color-ink);
+}
+
+.markdown code {
+  border-radius: 6px;
+  background-color: var(--color-surface-3);
+  padding: 0.12em 0.36em;
+  font-size: 0.86em;
+}
+
+.markdown pre {
+  overflow-x: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background-color: var(--color-surface-2);
+  padding: 0.85em 1em;
+}
+
+.markdown pre code {
+  border-radius: 0;
+  background-color: transparent;
+  padding: 0;
+  font-size: 0.84em;
+  line-height: 1.6;
+}
+
+.markdown blockquote {
+  border-left: 2px solid var(--color-line-strong);
+  padding-left: 0.9em;
+  color: var(--color-muted);
+}
+
+.markdown hr {
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+
+.markdown th,
+.markdown td {
+  border: 1px solid var(--color-line);
+  padding: 0.4em 0.65em;
+  text-align: left;
+}
+
+.markdown th {
+  background-color: var(--color-surface-3);
+  font-weight: 600;
+}
+
+.markdown img {
+  max-width: 100%;
+  border-radius: 10px;
+}
+
+.markdown input[type='checkbox'] {
+  margin-right: 0.35em;
+  accent-color: var(--color-ink);
 }

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Sparkles } from 'lucide-react'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import { formatMessageTime, messageAuthorLabel } from '../format'
 import type { ChatMessage } from '../types'
 
@@ -73,9 +75,20 @@ function BotMessage({ message }: { message: ChatMessage }) {
             {formatMessageTime(message.createdAt)}
           </span>
         </div>
-        <p className="mt-1.5 max-w-[68ch] whitespace-pre-wrap break-words text-[0.93rem] leading-[1.7] text-ink [overflow-wrap:anywhere]">
-          {message.text}
-        </p>
+        <div className="markdown mt-1.5 max-w-[68ch] break-words text-[0.93rem] leading-[1.7] text-ink [overflow-wrap:anywhere]">
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            components={{
+              a: ({ children, ...props }) => (
+                <a {...props} target="_blank" rel="noopener noreferrer">
+                  {children}
+                </a>
+              ),
+            }}
+          >
+            {message.text}
+          </ReactMarkdown>
+        </div>
       </div>
     </li>
   )

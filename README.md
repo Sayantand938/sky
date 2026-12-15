@@ -1,9 +1,10 @@
-# Sky — Ping / Pong chat
+# Sky — AI chat
 
 A one-screen chat app built as a React frontend with a pure Dart + Drift backend.
-You send a message (for example `ping`); the bot replies `pong` and the exchange is
-stored in SQLite. Only your messages render in chat bubbles — bot replies are plain
-text on the canvas. Type `/new` in the composer to clear the conversation.
+You send a message; Sky replies using OpenCode Go (`deepseek-v4.1-flash`,
+DeepSeek V4.1 Flash 1214) with conversation history as context. Replies support Markdown. Only
+your messages render in chat bubbles — bot replies are rendered Markdown on the
+canvas. Type `/new` in the composer to clear the conversation.
 
 ## Run
 
@@ -32,6 +33,8 @@ raw Vite on `http://localhost:5173` (override with `VITE_PORT`).
 | `HOST` | `127.0.0.1` | Backend bind address (local only) |
 | `PORT` | `8080` | Backend port; `start.sh` also uses it for the Vite proxy |
 | `SKY_DB_FILE` | `data/sky.db` (under `server/`) | SQLite database file |
+| `OPENCODE_API_KEY` | from `opencode auth export` | OpenCode Go API key fallback when Settings has none |
+| `OPENCODE_GO_BASE_URL` | `https://opencode.ai/inference/go/openai/v1` | OpenCode Go API base |
 | `TZ` | host zone | Fixed zone logged at startup; timestamps are stored as ISO-8601 UTC |
 | `SKY_PROXY_PORT` | `8080` | Vite's `/api` proxy target port (set by `start.sh`) |
 | `PORTLESS` | `1` | Set to `0` to skip portless |
@@ -55,7 +58,26 @@ loopback and `*.localhost` browser origins are accepted.
 ### `GET /api/contract`
 
 ```json
-{ "chat": { "idMaxLength": 128, "textMaxLength": 2000 } }
+{
+  "chat": {
+    "idMaxLength": 128,
+    "textMaxLength": 2000,
+    "defaultModel": "deepseek-v4.1-flash"
+  }
+}
+```
+
+### `GET /api/models`
+
+Returns the OpenCode Go chat model catalog and default model. Send an optional
+`X-OpenCode-API-Key` header to use a key supplied from Settings; otherwise the
+backend uses `OPENCODE_API_KEY` or the local `opencode` login.
+
+```json
+{
+  "defaultModel": "deepseek-v4.1-flash",
+  "models": [{ "id": "deepseek-v4.1-flash", "name": "DeepSeek V4.1 Flash 1214" }]
+}
 ```
 
 ### `GET /api/messages`
@@ -65,8 +87,8 @@ Returns all messages in chronological order plus the SQL aggregate count:
 ```json
 {
   "messages": [
-    { "id": "uuid", "role": "user", "text": "ping", "createdAt": "2026-12-15T10:00:00.000Z" },
-    { "id": "uuid-reply", "role": "bot", "text": "pong", "createdAt": "2026-12-15T10:00:00.001Z" }
+    { "id": "uuid", "role": "user", "text": "hello", "createdAt": "2026-12-15T10:00:00.000Z" },
+    { "id": "uuid-reply", "role": "bot", "text": "Hi! How can I help?", "createdAt": "2026-12-15T10:00:00.001Z" }
   ],
   "totalMessages": 2
 }
@@ -74,12 +96,13 @@ Returns all messages in chronological order plus the SQL aggregate count:
 
 ### `POST /api/messages`
 
-Request: `{"id": "<client-generated id, max 128 trimmed chars>", "text": "<max 2000 char message>"}`
+Request:
+`{"id": "<client-generated id, max 128 trimmed chars>", "text": "<max 2000 char message>", "apiKey"?: "<optional>"}`
 
 ```json
 {
-  "userMessage": { "id": "uuid", "role": "user", "text": "ping", "createdAt": "..." },
-  "replyMessage": { "id": "uuid-reply", "role": "bot", "text": "pong", "createdAt": "..." },
+  "userMessage": { "id": "uuid", "role": "user", "text": "hello", "createdAt": "..." },
+  "replyMessage": { "id": "uuid-reply", "role": "bot", "text": "Hi! How can I help?", "createdAt": "..." },
   "totalMessages": 2
 }
 ```
@@ -88,9 +111,16 @@ Request: `{"id": "<client-generated id, max 128 trimmed chars>", "text": "<max 2
   saved exchange without inserting duplicates).
 - `400` with `field: "id"` for an empty/untrimmed/overlong id; `field: "text"`
   for an empty/whitespace-only or overlong message.
-- The backend owns the reply rule: trimmed, case-insensitive `ping` gets `pong`;
-  any other message gets `Try sending ping.` (still stored as an exchange).
+- The backend sends the recent conversation to OpenCode Go for the reply and stores
+  both messages atomically. Provider failures return `502` and store nothing.
 - `404` for unknown routes, `403` for non-local origins.
+
+## Settings
+
+The Settings screen stores the OpenCode API key in browser `localStorage`
+(`sky.apiKey`). The model is fixed to DeepSeek V4.1 Flash 1214 and model
+selection is disabled for now. Leave the key empty to use the
+`OPENCODE_API_KEY` environment variable or the machine's `opencode` login.
 
 ## Verify
 
@@ -100,6 +130,6 @@ cd server && TZ=America/New_York dart test
 npm run build && npm run lint && npm run check:contract
 ```
 
-`check:contract` scans `src/` for copied backend limits or reply literals; a clean
-run is a tripwire, not a proof. See `STATUS.md` for current behaviour and
-`AGENTS.md` for invariants.
+`check:contract` scans `src/` for copied backend limits, reply literals, or the
+default model; a clean run is a tripwire, not a proof. See `STATUS.md` for current
+behaviour and `AGENTS.md` for invariants.

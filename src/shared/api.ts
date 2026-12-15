@@ -15,13 +15,22 @@ export class ApiError extends Error {
   }
 }
 
-async function request(method: string, path: string, body?: unknown, signal?: AbortSignal) {
+async function request(
+  method: string,
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+  headers?: Record<string, string>,
+) {
   let response: Response
   try {
     response = await fetch(BASE + path, {
       method,
       signal,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers: {
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...headers,
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch (cause) {
@@ -36,7 +45,10 @@ async function request(method: string, path: string, body?: unknown, signal?: Ab
   throw new ApiError(error, response.status, typeof field === 'string' ? field : undefined)
 }
 
-export const getJson = (path: string, signal?: AbortSignal) =>
-  request('GET', path, undefined, signal)
+export const getJson = (
+  path: string,
+  signal?: AbortSignal,
+  headers?: Record<string, string>,
+) => request('GET', path, undefined, signal, headers)
 export const postJson = (path: string, body: unknown) => request('POST', path, body)
 export const deleteJson = (path: string) => request('DELETE', path)

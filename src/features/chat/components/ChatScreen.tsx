@@ -37,7 +37,7 @@ export function ChatScreen(props: ChatScreenProps) {
           <div className="flex min-w-0 items-center gap-3">
             <div
               aria-hidden="true"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-on-primary shadow-elevation-1"
+              className="brand-badge grid h-9 w-9 shrink-0 place-items-center rounded-full shadow-elevation-1"
             >
               <SkyLogo className="h-5 w-5" />
             </div>
@@ -146,7 +146,7 @@ function ChatBody(props: ChatScreenProps) {
       <div className="chat-scroll flex h-full flex-col items-center justify-center overflow-y-auto px-6 py-10 text-center">
         <div
           aria-hidden="true"
-          className="grid h-14 w-14 place-items-center rounded-full bg-primary text-on-primary shadow-elevation-2"
+          className="brand-badge grid h-14 w-14 place-items-center rounded-full shadow-elevation-2"
         >
           <SkyLogo className="h-8 w-8" />
         </div>
@@ -154,15 +154,15 @@ function ChatBody(props: ChatScreenProps) {
           No messages yet.
         </h2>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
-          Send a message to Sky. Try ping to test the link.
+          Ask Sky anything to get started.
         </p>
         <Button
           variant="primary"
           className="mt-6"
           disabled={props.isSending}
-          onClick={() => void props.onSend('ping')}
+          onClick={() => void props.onSend('hello')}
         >
-          {props.isSending ? 'Sending…' : 'Send ping'}
+          {props.isSending ? 'Sending…' : 'Say hello'}
         </Button>
       </div>
     )

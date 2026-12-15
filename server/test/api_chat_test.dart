@@ -2,19 +2,45 @@ import 'dart:convert';
 
 import 'package:shelf/shelf.dart';
 import 'package:sky_server/src/application/chat_service.dart';
+import 'package:sky_server/src/domain/chat_message.dart';
+import 'package:sky_server/src/domain/reply_engine.dart';
 import 'package:sky_server/src/http/handler.dart';
 import 'package:sky_server/src/infrastructure/chat_repository.dart';
 import 'package:sky_server/src/infrastructure/database.dart';
 import 'package:test/test.dart';
 
+class _FakeEngine implements ReplyEngine {
+  String? lastKey;
+  String? lastModel;
+
+  @override
+  Future<String> replyTo(
+    List<ChatMessage> messages, {
+    String? apiKey,
+    String? model,
+  }) async {
+    lastKey = apiKey;
+    lastModel = model;
+    return 'Sky reply';
+  }
+
+  @override
+  Future<ModelCatalog> listModels({String? apiKey}) async => const ModelCatalog(
+        defaultModel: ReplyEngine.defaultModel,
+        models: [ModelInfo(id: 'deepseek-v4.1-flash', name: 'DeepSeek')],
+      );
+}
+
 void main() {
   late AppDatabase db;
   late Handler handler;
+  late _FakeEngine engine;
 
   setUp(() {
     db = AppDatabase.memory();
+    engine = _FakeEngine();
     handler = createHandler(AppServices(
-      chat: ChatService(DriftChatRepository(db)),
+      chat: ChatService(DriftChatRepository(db), engine: engine),
     ));
   });
   tearDown(() => db.close());
@@ -50,17 +76,17 @@ void main() {
     expect(body['totalMessages'], 0);
   });
 
-  test('ping stores the message and pong reply', () async {
+  test('a message stores the user message and AI reply', () async {
     final (status, body) = await send(
       'POST',
       '/api/messages',
-      {'id': 'm1', 'text': 'ping'},
+      {'id': 'm1', 'text': 'hello'},
     );
     expect(status, 201);
     expect(body['totalMessages'], 2);
     expect(
       (body['replyMessage'] as Map<String, Object?>)['text'],
-      'pong',
+      'Sky reply',
     );
 
     final (_, list) = await send('GET', '/api/messages');
@@ -72,7 +98,7 @@ void main() {
   });
 
   test('DELETE clears the conversation', () async {
-    await send('POST', '/api/messages', {'id': 'm1', 'text': 'ping'});
+    await send('POST', '/api/messages', {'id': 'm1', 'text': 'hello'});
 
     final (status, body) = await send('DELETE', '/api/messages');
     expect(status, 200);
@@ -82,7 +108,7 @@ void main() {
   });
 
   test('a repeated send id is idempotent', () async {
-    final body = {'id': 'm1', 'text': 'ping'};
+    final body = {'id': 'm1', 'text': 'hello'};
     expect((await send('POST', '/api/messages', body)).$1, 201);
     final (status, second) = await send('POST', '/api/messages', body);
     expect(status, 201);
@@ -152,6 +178,26 @@ void main() {
     final chat = body['chat'] as Map<String, Object?>;
     expect(chat['textMaxLength'], 2000);
     expect(chat['idMaxLength'], 128);
+    expect(chat['defaultModel'], ReplyEngine.defaultModel);
+    expect(chat['defaultModelName'], ReplyEngine.defaultModelName);
+  });
+
+  test('models endpoint returns the catalog', () async {
+    final (status, body) = await send('GET', '/api/models');
+    expect(status, 200);
+    expect(body['defaultModel'], 'deepseek-v4.1-flash');
+    expect((body['models'] as List).first, containsPair('id', 'deepseek-v4.1-flash'));
+  });
+
+  test('forwards api key and keeps the default model fixed', () async {
+    final (status, _) = await send(
+      'POST',
+      '/api/messages',
+      {'id': 'm1', 'text': 'hello', 'apiKey': 'k1', 'model': 'grok-4.7'},
+    );
+    expect(status, 201);
+    expect(engine.lastKey, 'k1');
+    expect(engine.lastModel, isNull);
   });
 
   test('unknown route is 404', () async {

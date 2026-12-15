@@ -6,6 +6,7 @@ import 'package:shelf/shelf.dart';
 
 import '../application/api_failure.dart';
 import '../application/chat_service.dart';
+import '../domain/reply_engine.dart';
 import '../domain/validate_message.dart';
 import 'chat_routes.dart';
 import 'json_response.dart';
@@ -62,7 +63,13 @@ Handler createHandler(AppServices services) {
         return jsonResponse(200, {'status': 'ok'});
       }
       if (request.url.path == 'api/contract') {
-        return jsonResponse(200, {'chat': MessageLimits.toJson()});
+        return jsonResponse(200, {
+          'chat': {
+            ...MessageLimits.toJson(),
+            'defaultModel': ReplyEngine.defaultModel,
+            'defaultModelName': ReplyEngine.defaultModelName,
+          },
+        });
       }
     }
     for (final group in groups) {

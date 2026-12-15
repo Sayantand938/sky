@@ -7,6 +7,8 @@ import 'package:sky_server/src/http/handler.dart';
 import 'package:sky_server/src/infrastructure/chat_repository.dart';
 import 'package:sky_server/src/infrastructure/database.dart';
 import 'package:sky_server/src/infrastructure/database_backup.dart';
+import 'package:sky_server/src/infrastructure/open_code_go_reply_engine.dart';
+import 'package:sky_server/src/domain/reply_engine.dart';
 
 Future<void> main() async {
   final env = Platform.environment;
@@ -19,9 +21,16 @@ Future<void> main() async {
   final database = AppDatabase.file(file);
   stdout.writeln('database: ${file.path}');
 
+  stdout.writeln('model: ${ReplyEngine.defaultModel}');
+
   final server = await shelf_io.serve(
     createHandler(AppServices(
-      chat: ChatService(DriftChatRepository(database)),
+      chat: ChatService(
+        DriftChatRepository(database),
+        engine: OpenCodeGoReplyEngine(
+          baseUrl: env['OPENCODE_GO_BASE_URL'],
+        ),
+      ),
     )),
     env['HOST'] ?? '127.0.0.1',
     int.tryParse(env['PORT'] ?? '') ?? 8080,

@@ -15,6 +15,8 @@ export interface ChatList {
 export interface ChatContract {
   idMaxLength: number
   textMaxLength: number
+  defaultModel: string
+  defaultModelName: string
 }
 
 export interface ChatExchange {

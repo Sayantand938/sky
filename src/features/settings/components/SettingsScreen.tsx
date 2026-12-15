@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
-import { ArrowLeft, Monitor, Moon, Sun } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { ArrowLeft, Eye, EyeOff, Lock, Monitor, Moon, Sun } from 'lucide-react'
 import { Button } from '../../../shared/ui/Button'
 import type { ThemePreference } from '../useTheme'
 
@@ -22,12 +22,29 @@ const SHORTCUTS = [
 interface SettingsScreenProps {
   theme: ThemePreference
   onThemeChange: (theme: ThemePreference) => void
+  apiKey: string
+  onApiKeyChange: (apiKey: string) => void
+  defaultModel: string
+  defaultModelName: string
   onBack: () => void
 }
 
-export function SettingsScreen({ theme, onThemeChange, onBack }: SettingsScreenProps) {
+export function SettingsScreen({
+  theme,
+  onThemeChange,
+  apiKey,
+  onApiKeyChange,
+  defaultModel,
+  defaultModelName,
+  onBack,
+}: SettingsScreenProps) {
+  const selectedIndex = THEME_OPTIONS.findIndex((option) => option.value === theme)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
+  const [keyDraft, setKeyDraft] = useState(apiKey)
+  const [showKey, setShowKey] = useState(false)
+  const trimmedDraft = keyDraft.trim()
+  const keyDirty = trimmedDraft !== apiKey
 
   useEffect(() => {
     previousFocus.current =
@@ -47,6 +64,13 @@ export function SettingsScreen({ theme, onThemeChange, onBack }: SettingsScreenP
       requestAnimationFrame(() => previous?.focus())
     }
   }, [onBack])
+
+  const saveKey = (event: FormEvent) => {
+    event.preventDefault()
+    if (!keyDirty) return
+    setKeyDraft(trimmedDraft)
+    onApiKeyChange(trimmedDraft)
+  }
 
   return (
     <div className="material-surface flex h-dvh w-full flex-col overflow-hidden text-ink">
@@ -78,26 +102,29 @@ export function SettingsScreen({ theme, onThemeChange, onBack }: SettingsScreenP
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-muted">
                   {theme === 'system'
-                    ? 'Follows your device appearance automatically.'
+                    ? 'Follows your device theme.'
                     : theme === 'light'
-                      ? 'Always use the light appearance.'
-                      : 'Always use the dark appearance.'}
+                      ? 'Always uses the light theme.'
+                      : 'Always uses the dark theme.'}
                 </p>
               </div>
               <div
                 role="radiogroup"
                 aria-labelledby="appearance-title"
-                className="mt-4 grid grid-cols-3 gap-1 rounded-2xl bg-surface-3 p-1 sm:mt-0 sm:w-[19.5rem] sm:shrink-0"
+                className="appearance-switcher relative mt-4 grid grid-cols-3 rounded-full p-1 sm:mt-0 sm:w-[19.5rem] sm:shrink-0"
               >
+                <span
+                  aria-hidden="true"
+                  className="appearance-thumb pointer-events-none absolute inset-y-1 left-1 w-[calc((100%_-_0.5rem)/3)] rounded-full transition-transform duration-200 ease-out"
+                  style={{ transform: `translateX(${selectedIndex * 100}%)` }}
+                />
                 {THEME_OPTIONS.map(({ value, label, icon: Icon }) => {
                   const selected = value === theme
                   return (
                     <label
                       key={value}
-                      className={`focus-ring-within pressable flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-xs font-medium ${
-                        selected
-                          ? 'bg-primary text-on-primary shadow-elevation-1'
-                          : 'text-muted hover:bg-ink/[0.05] hover:text-ink'
+                      className={`focus-ring-within pressable relative z-10 flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2 py-2 text-xs font-medium transition-colors duration-150 ${
+                        selected ? 'text-ink' : 'text-muted hover:text-ink'
                       }`}
                     >
                       <input
@@ -115,6 +142,74 @@ export function SettingsScreen({ theme, onThemeChange, onBack }: SettingsScreenP
                 })}
               </div>
             </div>
+          </section>
+
+          <section
+            aria-labelledby="model-title"
+            className="rounded-2xl border border-line bg-surface-2 p-4 sm:p-5"
+          >
+            <div className="sm:flex sm:items-center sm:justify-between sm:gap-6">
+              <div className="sm:max-w-[17rem]">
+                <h2 id="model-title" className="text-[0.95rem] font-semibold tracking-[-0.01em]">
+                  Model
+                </h2>
+                <p className="mt-1 text-xs leading-relaxed text-muted">
+                  Sky uses the default DeepSeek model. Model switching is coming later.
+                </p>
+              </div>
+              <div
+                aria-label="Current model"
+                className="mt-4 flex h-11 items-center justify-between gap-3 rounded-full border border-line bg-surface-3/60 px-4 text-sm font-medium text-ink sm:mt-0 sm:w-[19.5rem] sm:shrink-0"
+              >
+                <span className="truncate">{defaultModelName || defaultModel}</span>
+                <Lock size={14} strokeWidth={2} aria-hidden="true" className="shrink-0 text-muted" />
+              </div>
+            </div>
+          </section>
+
+          <section
+            aria-labelledby="api-key-title"
+            className="rounded-2xl border border-line bg-surface-2 p-4 sm:p-5"
+          >
+            <h2 id="api-key-title" className="text-[0.95rem] font-semibold tracking-[-0.01em]">
+              OpenCode Go API key
+            </h2>
+            <p className="mt-1 max-w-xl text-xs leading-relaxed text-muted">
+              Stored only in this browser and sent to your local backend. Leave it empty to
+              use the OpenCode login on this machine.
+            </p>
+            <form onSubmit={saveKey} className="mt-4 flex items-center gap-2">
+              <div className="relative min-w-0 flex-1">
+                <input
+                  type={showKey ? 'text' : 'password'}
+                  aria-label="OpenCode Go API key"
+                  value={keyDraft}
+                  onChange={(event) => setKeyDraft(event.target.value)}
+                  placeholder="Paste your OpenCode API key"
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="h-11 w-full rounded-full border border-line bg-surface-2 pl-4 pr-11 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-line-strong"
+                />
+                <button
+                  type="button"
+                  aria-label={showKey ? 'Hide API key' : 'Show API key'}
+                  onClick={() => setShowKey((value) => !value)}
+                  className="pressable absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-ink/[0.06] hover:text-ink"
+                >
+                  {showKey ? (
+                    <EyeOff size={16} strokeWidth={2} aria-hidden="true" />
+                  ) : (
+                    <Eye size={16} strokeWidth={2} aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+              <Button type="submit" variant="secondary" disabled={!keyDirty}>
+                Save
+              </Button>
+            </form>
+            {apiKey && !keyDirty && (
+              <p className="mt-2 text-xs text-muted">API key saved on this device.</p>
+            )}
           </section>
 
           <section

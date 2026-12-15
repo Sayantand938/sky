@@ -11,15 +11,11 @@ function toSendError(cause: unknown): SendError {
     : { message: BACKEND_UNREACHABLE }
 }
 
-function typingDelayMs() {
-  return 1000 + Math.round(Math.random() * 1000)
+export interface ChatOptions {
+  apiKey?: string
 }
 
-function wait(ms: number) {
-  return new Promise<void>((resolve) => setTimeout(resolve, ms))
-}
-
-export function useChat() {
+export function useChat({ apiKey = '' }: ChatOptions = {}) {
   const [list, setList] = useState<ChatList>(EMPTY_LIST)
   const [contract, setContract] = useState<ChatContract | null>(null)
   const [isLoading, setLoading] = useState(true)
@@ -83,7 +79,7 @@ export function useChat() {
       )
     }
     try {
-      const sent = await sendChatMessage(id, text)
+      const sent = await sendChatMessage(id, text, { apiKey })
       pendingRef.current = null
       setList((current) => ({
         messages: current.messages.some((message) => message.id === sent.userMessage.id)
@@ -93,16 +89,12 @@ export function useChat() {
           : [...current.messages, sent.userMessage],
         totalMessages: sent.totalMessages,
       }))
-      await wait(typingDelayMs())
-      setList((current) => {
-        const known = new Set(current.messages.map((message) => message.id))
-        return {
-          messages: known.has(sent.replyMessage.id)
-            ? current.messages
-            : [...current.messages, sent.replyMessage],
-          totalMessages: sent.totalMessages,
-        }
-      })
+      setList((current) => ({
+        messages: current.messages.some((message) => message.id === sent.replyMessage.id)
+          ? current.messages
+          : [...current.messages, sent.replyMessage],
+        totalMessages: sent.totalMessages,
+      }))
       return true
     } catch (cause) {
       if (optimistic) {
@@ -117,7 +109,7 @@ export function useChat() {
       sendingRef.current = false
       setSending(false)
     }
-  }, [])
+  }, [apiKey])
 
   const newChat = useCallback(async (): Promise<boolean> => {
     if (sendingRef.current) return false
