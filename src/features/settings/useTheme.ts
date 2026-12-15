@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
+import { STORAGE_KEYS } from '../../config/app'
 
 export type ThemePreference = 'system' | 'light' | 'dark'
 type ResolvedTheme = 'light' | 'dark'
 
-const STORAGE_KEY = 'sky.theme'
+const STORAGE_KEY = STORAGE_KEYS.theme
 const LIGHT_QUERY = '(prefers-color-scheme: light)'
 
 function readPreference(): ThemePreference {

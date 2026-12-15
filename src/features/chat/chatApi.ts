@@ -1,12 +1,25 @@
-import { deleteJson, getJson, postJson } from '../../shared/api'
+import { API_BASE, BACKEND_UNREACHABLE } from '../../config/app'
+import { ApiError, deleteJson, getJson, postJson } from '../../shared/api'
 import type {
+  ActionResponse,
+  ChatAction,
   ChatContract,
   ChatExchange,
   ChatList,
   ChatMessage,
   MessageRole,
+  PendingActionStatus,
   SentExchange,
+  StreamHandlers,
 } from './types'
+
+const STATUSES: PendingActionStatus[] = [
+  'pending',
+  'confirmed',
+  'cancelled',
+  'expired',
+  'failed',
+]
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -14,6 +27,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isRole(value: unknown): value is MessageRole {
   return value === 'user' || value === 'bot'
+}
+
+function asAction(value: unknown): ChatAction {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== 'string' ||
+    typeof value.summary !== 'string' ||
+    typeof value.status !== 'string' ||
+    !STATUSES.includes(value.status as PendingActionStatus) ||
+    typeof value.expiresAt !== 'string'
+  ) {
+    throw new Error('Malformed chat action')
+  }
+  return {
+    id: value.id,
+    summary: value.summary,
+    status: value.status as PendingActionStatus,
+    expiresAt: value.expiresAt,
+  }
 }
 
 function asMessage(value: unknown): ChatMessage {
@@ -26,11 +58,17 @@ function asMessage(value: unknown): ChatMessage {
   ) {
     throw new Error('Malformed chat message')
   }
+  let actions: ChatAction[] | undefined
+  if (value.actions !== undefined) {
+    if (!Array.isArray(value.actions)) throw new Error('Malformed chat message')
+    actions = value.actions.map(asAction)
+  }
   return {
     id: value.id,
     role: value.role,
     text: value.text,
     createdAt: value.createdAt,
+    ...(actions && actions.length > 0 ? { actions } : {}),
   }
 }
 
@@ -61,6 +99,22 @@ function asSentExchange(payload: unknown): SentExchange {
   const total = isRecord(payload) ? payload.totalMessages : undefined
   if (typeof total !== 'number') throw new Error('Malformed chat exchange')
   return { ...exchange, totalMessages: total }
+}
+
+function asActionResponse(payload: unknown): ActionResponse {
+  if (
+    !isRecord(payload) ||
+    !isRecord(payload.action) ||
+    !isRecord(payload.message) ||
+    typeof payload.totalMessages !== 'number'
+  ) {
+    throw new Error('Malformed action response')
+  }
+  return {
+    action: asAction(payload.action),
+    message: asMessage(payload.message),
+    totalMessages: payload.totalMessages,
+  }
 }
 
 function asContract(payload: unknown): ChatContract {
@@ -100,6 +154,123 @@ export async function sendChatMessage(
       apiKey: options.apiKey ?? '',
     }),
   )
+}
+
+export async function confirmAction(id: string) {
+  return asActionResponse(
+    await postJson(`/actions/${encodeURIComponent(id)}/confirm`, {}),
+  )
+}
+
+export async function cancelAction(id: string) {
+  return asActionResponse(
+    await postJson(`/actions/${encodeURIComponent(id)}/cancel`, {}),
+  )
+}
+
+export async function sendMessageStream(
+  body: { id: string; text: string; apiKey?: string },
+  handlers: StreamHandlers,
+  signal?: AbortSignal,
+) {
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE}/messages/stream`, {
+      method: 'POST',
+      signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: body.id,
+        text: body.text,
+        apiKey: body.apiKey ?? '',
+      }),
+    })
+  } catch (cause) {
+    if (signal?.aborted) throw cause
+    throw new Error(BACKEND_UNREACHABLE)
+  }
+  if (!response.ok) {
+    const payload: unknown = await response.json().catch(() => undefined)
+    const { error, field } = (payload ?? {}) as { error?: unknown; field?: unknown }
+    if (typeof error === 'string') {
+      throw new ApiError(error, response.status, typeof field === 'string' ? field : undefined)
+    }
+    throw new Error(BACKEND_UNREACHABLE)
+  }
+  if (!response.body) throw new Error(BACKEND_UNREACHABLE)
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let eventName = ''
+  let dataLines: string[] = []
+  let sawEvent = false
+  let finished = false
+
+  const dispatch = () => {
+    if (!eventName && dataLines.length === 0) return
+    const name = eventName || 'message'
+    const raw = dataLines.join('\n')
+    eventName = ''
+    dataLines = []
+    sawEvent = true
+    let data: Record<string, unknown> = {}
+    try {
+      const parsed: unknown = JSON.parse(raw)
+      if (isRecord(parsed)) data = parsed
+    } catch {
+      return
+    }
+    if (name === 'status' && typeof data.phase === 'string' && typeof data.round === 'number') {
+      handlers.onStatus?.({ phase: data.phase as 'thinking' | 'tools', round: data.round })
+    } else if (name === 'delta' && typeof data.text === 'string') {
+      handlers.onDelta?.(data.text)
+    } else if (name === 'reset') {
+      handlers.onReset?.()
+    } else if (name === 'done') {
+      finished = true
+      handlers.onDone?.(asSentExchange(data))
+    } else if (name === 'error') {
+      finished = true
+      handlers.onError?.({
+        message: typeof data.error === 'string' ? data.error : BACKEND_UNREACHABLE,
+        field: typeof data.field === 'string' ? data.field : undefined,
+      })
+    }
+  }
+
+  const consume = async () => {
+    while (true) {
+      const { value, done } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      let index = buffer.indexOf('\n')
+      while (index >= 0) {
+        let line = buffer.slice(0, index)
+        buffer = buffer.slice(index + 1)
+        if (line.endsWith('\r')) line = line.slice(0, -1)
+        if (line === '') {
+          dispatch()
+        } else if (line.startsWith('event:')) {
+          eventName = line.slice(6).trim()
+        } else if (line.startsWith('data:')) {
+          let payload = line.slice(5)
+          if (payload.startsWith(' ')) payload = payload.slice(1)
+          dataLines.push(payload)
+        }
+        index = buffer.indexOf('\n')
+      }
+    }
+    if (buffer.startsWith('data:')) {
+      let payload = buffer.slice(5)
+      if (payload.startsWith(' ')) payload = payload.slice(1)
+      dataLines.push(payload.trim())
+    }
+    dispatch()
+  }
+
+  await consume()
+  if (!sawEvent) throw new Error(BACKEND_UNREACHABLE)
+  if (!finished) throw new Error(BACKEND_UNREACHABLE)
 }
 
 export async function clearChat() {

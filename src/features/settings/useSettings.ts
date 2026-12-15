@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
+import { STORAGE_KEYS } from '../../config/app'
 
-const API_KEY_STORAGE = 'sky.apiKey'
+const API_KEY_STORAGE = STORAGE_KEYS.apiKey
 
 function read() {
   try {

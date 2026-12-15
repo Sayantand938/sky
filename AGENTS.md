@@ -16,14 +16,31 @@ in `server/`.
 
 ## Invariants
 - Bot replies come from OpenCode Go via `OpenCodeGoReplyEngine` in
-  `infrastructure/open_code_go_reply_engine.dart`. The model is fixed to
-  `ReplyEngine.defaultModel` (`deepseek-v4.1-flash`, displayed as
+  `infrastructure/open_code_go_reply_engine.dart`, except writes/destructive-only
+  turns where the model wrote no text alongside the calls: those replies are
+  backend receipts from `ReceiptFormatter` without another model call. If the
+  model included text with write calls, the loop continues with the tool results.
+  Destructive ops never run from a model call; they are parked
+  as pending actions and run only via `POST /api/actions/{id}/confirm`. The model
+  is fixed to `ReplyEngine.defaultModel` (`deepseek-v4.1-flash`, displayed as
   `DeepSeek V4.1 Flash 1214`), exposed by `GET /api/contract`. Do not hard-code
   reply text or the default model in `src/`.
-- Chat history (most recent messages) is sent to the model so replies have context.
+- Chat history (most recent messages) is sent to the model as a stable payload:
+  static system prompt and tool schemas first, history next, then a per-request
+  trailing system context (clock + live snapshot). Streamed replies use
+  `POST /api/messages/stream` (SSE) with the same validation, idempotency and
+  storage as `POST /api/messages`; DSML never reaches the stream.
   The client may send its own OpenCode key per request; the backend falls back to
   `OPENCODE_API_KEY` or the machine's `opencode auth export` login. Model selection
   is disabled for now.
+- The tool loop is bounded (6 tool rounds, 12 calls); the forced-final call must
+  omit tool schemas, nudge the model to answer from gathered data, and strip stray
+  DSML instead of failing. Cap tool-result context per result and accumulated as a
+  hard stop (no early-round reservation). Failed replies must log the same stats
+  line with the error. Mid-conversation loop nudges use user messages, not system
+  messages.
+- Stored timestamps are UTC; prompts use UTC as the analytical default for
+  day/week/month bucketing unless the user explicitly asks for local time.
 - Bot replies may contain Markdown and are rendered as rich Markdown; user messages
   stay plain text.
 - `POST /api/messages` is idempotent by client-supplied `id`. The server stores the

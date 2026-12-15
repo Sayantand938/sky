@@ -4,8 +4,9 @@ import 'dart:typed_data';
 import 'package:shelf/shelf.dart';
 
 import '../application/api_failure.dart';
+import '../config.dart';
 
-const int maxBodyBytes = 1024 * 1024;
+const int maxBodyBytes = AppConfig.maxBodyBytes;
 const _tooLarge = ApiFailure(413, 'Request body is too large.', 'body');
 const _badShape =
     ApiFailure(400, 'Request body must be a JSON object.', 'body');

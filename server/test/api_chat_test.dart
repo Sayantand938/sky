@@ -1,12 +1,14 @@
 import 'dart:convert';
 
 import 'package:shelf/shelf.dart';
+import 'package:sky_server/src/application/action_service.dart';
 import 'package:sky_server/src/application/chat_service.dart';
 import 'package:sky_server/src/domain/chat_message.dart';
 import 'package:sky_server/src/domain/reply_engine.dart';
 import 'package:sky_server/src/http/handler.dart';
 import 'package:sky_server/src/infrastructure/chat_repository.dart';
 import 'package:sky_server/src/infrastructure/database.dart';
+import 'package:sky_server/src/infrastructure/pending_action_repository.dart';
 import 'package:test/test.dart';
 
 class _FakeEngine implements ReplyEngine {
@@ -14,14 +16,15 @@ class _FakeEngine implements ReplyEngine {
   String? lastModel;
 
   @override
-  Future<String> replyTo(
+  Future<ReplyResult> replyTo(
     List<ChatMessage> messages, {
     String? apiKey,
     String? model,
+    ReplySink? sink,
   }) async {
     lastKey = apiKey;
     lastModel = model;
-    return 'Sky reply';
+    return const ReplyResult('Sky reply');
   }
 
   @override
@@ -39,8 +42,18 @@ void main() {
   setUp(() {
     db = AppDatabase.memory();
     engine = _FakeEngine();
+    final chatRepo = DriftChatRepository(db);
     handler = createHandler(AppServices(
-      chat: ChatService(DriftChatRepository(db), engine: engine),
+      chat: ChatService(
+        chatRepo,
+        engine: engine,
+        actions: DriftPendingActionRepository(db),
+      ),
+      actions: ActionService(
+        actions: DriftPendingActionRepository(db),
+        messages: chatRepo,
+        tools: const [],
+      ),
     ));
   });
   tearDown(() => db.close());

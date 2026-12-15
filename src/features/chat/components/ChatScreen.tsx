@@ -16,6 +16,9 @@ export interface ChatScreenProps {
   contract: ChatContract | null
   isSending: boolean
   sendError: SendError | null
+  busyActionId: string | null
+  onConfirmAction: (id: string) => Promise<boolean>
+  onCancelAction: (id: string) => Promise<boolean>
   onSend: (text: string) => Promise<boolean>
   onNew: () => Promise<boolean>
   onOpenSettings: () => void
@@ -168,5 +171,13 @@ function ChatBody(props: ChatScreenProps) {
     )
   }
 
-  return <MessageList messages={props.messages} isSending={props.isSending} />
+  return (
+    <MessageList
+      messages={props.messages}
+      isSending={props.isSending}
+      busyActionId={props.busyActionId}
+      onConfirmAction={props.onConfirmAction}
+      onCancelAction={props.onCancelAction}
+    />
+  )
 }

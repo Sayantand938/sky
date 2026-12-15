@@ -1,3 +1,5 @@
+import 'pending_action.dart';
+
 enum MessageRole { user, bot }
 
 class ChatMessage {
@@ -6,18 +8,30 @@ class ChatMessage {
     required this.role,
     required this.text,
     required this.createdAt,
+    this.actions = const [],
   });
 
   final String id;
   final MessageRole role;
   final String text;
   final DateTime createdAt;
+  final List<PendingAction> actions;
+
+  ChatMessage copyWith({List<PendingAction>? actions}) => ChatMessage(
+        id: id,
+        role: role,
+        text: text,
+        createdAt: createdAt,
+        actions: actions ?? this.actions,
+      );
 
   Map<String, Object?> toJson() => {
         'id': id,
         'role': role.name,
         'text': text,
         'createdAt': createdAt.toUtc().toIso8601String(),
+        if (actions.isNotEmpty)
+          'actions': [for (final action in actions) action.toJson()],
       };
 }
 

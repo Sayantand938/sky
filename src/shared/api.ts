@@ -1,7 +1,6 @@
-export const BACKEND_UNREACHABLE =
-  'Could not reach the backend. Start it with npm run server, then retry.'
+import { API_BASE, BACKEND_UNREACHABLE } from '../config/app'
 
-const BASE = import.meta.env.VITE_API_BASE_URL ?? '/api'
+export { BACKEND_UNREACHABLE }
 
 /** The server answered with a refusal. `field` names the input at fault. */
 export class ApiError extends Error {
@@ -24,7 +23,7 @@ async function request(
 ) {
   let response: Response
   try {
-    response = await fetch(BASE + path, {
+    response = await fetch(API_BASE + path, {
       method,
       signal,
       headers: {

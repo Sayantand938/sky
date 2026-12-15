@@ -31,7 +31,47 @@
 ## Known limitations
 
 - No editing, auth, or multi-user rooms.
-- Replies are non-streaming and the client waits for the complete response.
-- One schema version (v1), so no migration path is exercised yet.
+- Streaming is enabled by default; the client falls back to the non-streaming
+  `POST /api/messages` endpoint if the stream request fails before any event.
+- Schema version is v4; startup backs up older files and migrates v1-v3 stores
+  (messages, sessions, transactions, pending_actions).
 - Model selection is locked to the default model until the switcher is added later.
 - Context window uses the most recent 20 messages.
+- Agent loop: bounded tool rounds (6) and total tool calls (12); reads run
+  concurrently, writes are barriers, destructive calls are parked for button
+  confirmation (duplicate identical destructive calls reuse the parked action),
+  writes-only turns with no model text return deterministic receipts without
+  another model call while turns with text continue, and a forced final no-tools
+  call (tool schemas omitted plus a nudge to answer from gathered data, with
+  stray DSML stripped) is the safety net. Transient model-call failures retry up
+  to 3 times (honoring Retry-After) before streaming text; finish_reason length
+  continues twice, and content_filter/unknown reasons fail clearly.
+  Tool results are capped at 8000 chars each and 40000 chars accumulated per
+  reply as a hard stop, with query_data rows dropped whole when truncated;
+  document reads cap at 7000 chars per call. Per-reply logs include calls, tokens,
+  cached tokens, timings and ttft, and are appended to `SKY_RUN_LOG`
+  (`data/runs.log` by default); failed replies log the same stats plus the
+  error instead of staying silent. Stored timestamps are UTC and prompts make UTC
+  the analytical default unless the user asks for local time.
+- Stable prompt prefix (static system prompt + tool schemas), trailing per-request
+  context with clock and live snapshot (timer, today/week/month/last-month totals,
+  recent transactions, document names), plus a startup database schema summary
+  and example SQL queries.
+- Sky has server-side document tools (`list_documents`, `search_documents`,
+  `read_document`) over `SKY_DOCUMENTS_DIR`; plain-text/Markdown/CSV/JSON/YAML
+  and PDF (via `pdftotext`) are supported, with per-file and per-reply caps.
+- Timer sessions live in the `sessions` table (schema v2) with typed tools
+  `start_session`, `stop_session`, `update_session`, `list_sessions`,
+  `delete_session`; one active session at a time.
+- Finance tracking (schema v3) is account-free and INR-only with integer paise in
+  `transactions` (`type`, `amount_minor`, `category`, `person`, `place`,
+  `method`, `description`, `tags`, `occurred_at`, soft `deleted_at`) and typed
+  tools for income/expense/list/update/delete/restore/balance.
+- Read-only analytics via `query_data` and `describe_schema` (read-only SQLite
+  connection, single SELECT/WITH, row/cell caps). Consolidated tools are injected
+  in order: `finance`, `timer`, `documents`, `query_data`, `describe_schema`;
+  `finance` also has a `summarize` aggregate op.
+- Pending destructive actions expire after 15 minutes; `POST /api/actions/{id}/confirm`
+  and `/cancel` execute or cancel them without a model call and append a bot
+  message. Bot messages carry their actions in API responses, and the UI shows
+  Confirm/Cancel buttons plus status labels.

@@ -33,6 +33,8 @@ raw Vite on `http://localhost:5173` (override with `VITE_PORT`).
 | `HOST` | `127.0.0.1` | Backend bind address (local only) |
 | `PORT` | `8080` | Backend port; `start.sh` also uses it for the Vite proxy |
 | `SKY_DB_FILE` | `data/sky.db` (under `server/`) | SQLite database file |
+| `SKY_RUN_LOG` | `data/runs.log` (under `server/`) | Append-only per-reply stats log |
+| `SKY_DOCUMENTS_DIR` | `data/documents` (under `server/`) | Folder of documents Sky can list, search and read |
 | `OPENCODE_API_KEY` | from `opencode auth export` | OpenCode Go API key fallback when Settings has none |
 | `OPENCODE_GO_BASE_URL` | `https://opencode.ai/inference/go/openai/v1` | OpenCode Go API base |
 | `TZ` | host zone | Fixed zone logged at startup; timestamps are stored as ISO-8601 UTC |
@@ -94,6 +96,20 @@ Returns all messages in chronological order plus the SQL aggregate count:
 }
 ```
 
+### `POST /api/messages/stream`
+
+Same request body, validation, idempotency and storage as `POST /api/messages`,
+but responds with `text/event-stream`:
+
+- `event: status` `{"phase":"thinking"|"tools","round":n}`
+- `event: delta` `{"text":"…"}`
+- `event: reset` `{}` (discard streamed text so far)
+- `event: done` with the exact JSON body `POST /api/messages` returns
+- `event: error` `{"error":"…","field"?: "…"}`
+
+Idempotent replay emits only `done`. Disconnects still finish and store the
+exchange.
+
 ### `POST /api/messages`
 
 Request:
@@ -112,8 +128,61 @@ Request:
 - `400` with `field: "id"` for an empty/untrimmed/overlong id; `field: "text"`
   for an empty/whitespace-only or overlong message.
 - The backend sends the recent conversation to OpenCode Go for the reply and stores
-  both messages atomically. Provider failures return `502` and store nothing.
+  both messages (plus any parked actions) atomically. Provider failures return
+  `502` and store nothing.
+- Bot messages include `actions: [{id, summary, status, expiresAt}]` when a
+  destructive op was parked (statuses: pending, confirmed, cancelled, expired,
+  failed).
 - `404` for unknown routes, `403` for non-local origins.
+
+### `POST /api/actions/{id}/confirm` and `POST /api/actions/{id}/cancel`
+
+JSON body `{}`. Confirm executes a parked destructive op (idempotent once
+confirmed), appends a bot message and returns
+`{"action": {...}, "message": {...}, "totalMessages": n}`. Errors: `404`
+unknown, `410` expired, `409` cancelled/failed/non-destructive. Cancel marks a
+pending action cancelled, appends `Cancelled.`, and is idempotent.
+
+## Assistant tools
+
+Sky runs a bounded tool-calling loop (up to 6
+tool-enabled rounds, 12 tool calls per reply, then a forced final no-tools
+answer). The forced-final call omits the tool schemas and adds a short nudge to
+answer from gathered data, so the model cannot emit tool markup there. Reads
+execute concurrently, writes are barriers, and destructive calls are parked for
+button confirmation instead of running (repeated identical destructive calls in
+one run reuse the same parked action). Writes-only turns with no model text
+return a deterministic receipt without another model call; if the model wrote
+text alongside the calls, the loop continues. Tool results are capped at 8000
+characters per result and 40000 characters accumulated per reply as a hard stop;
+oversized query_data results drop whole rows instead of cutting JSON mid-value.
+Five consolidated tools are injected:
+
+- **`finance`** (SQLite `transactions`, INR only, integer paise): ops
+  `record_expense`, `record_income`, `update`, `delete`, `restore`, `list`,
+  `balance`, `summarize` (groupBy category/person/place/method/month/day; UTC
+  buckets). Fields: `amountMinor`, `category`, `person`, `place`, `method`,
+  `description`, `tags`, `occurredAt`. Soft delete; view
+  `active_transactions` excludes deleted rows.
+- **`timer`** (SQLite `sessions`): ops `start`, `stop`, `update`, `list`,
+  `delete`. One active session at a time; timestamps are ISO-8601 UTC.
+- **`documents`** (`SKY_DOCUMENTS_DIR`): ops `list`, `search`, `read`
+  (reads are capped at 7000 characters per call; use `offset`/`nextOffset`
+  for more).
+- **`query_data`** and **`describe_schema`**: read-only SQL analysis (separate
+  read-only SQLite connection, single `SELECT`/`WITH` statement, 100-row cap).
+
+A static schema summary is injected once at startup. Each request gets a trailing
+context block with the current local time and UTC time (plus a live snapshot of
+the timer, today/week/month/last-month totals, recent transactions and document
+names), so Sky can resolve “today”, “this week”, etc. without extra tool calls.
+Stored timestamps are ISO-8601 UTC and UTC is the analytical default for
+day/week/month bucketing unless the user explicitly asks for local time. Every
+reply logs call stats, token usage, timings, and on failure the same stats plus
+the error to stdout and the `SKY_RUN_LOG` file; API errors still return nothing
+stored to chat history. The transport retries 408/429/5xx and transient network
+errors up to 3 times, and a `length` finish_reason asks the model to continue
+(at most twice) while `content_filter` fails clearly.
 
 ## Settings
 

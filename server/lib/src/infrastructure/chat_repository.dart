@@ -1,8 +1,10 @@
 import 'package:drift/drift.dart';
 
 import '../domain/chat_message.dart';
+import '../domain/pending_action.dart';
 import '../domain/repositories.dart';
 import 'database.dart';
+import 'pending_action_repository.dart';
 
 class DriftChatRepository implements ChatRepository {
   DriftChatRepository(this._db);
@@ -34,6 +36,14 @@ class DriftChatRepository implements ChatRepository {
   Future<int> count() => _db.messages.count().getSingle();
 
   @override
+  Future<ChatMessage?> findMessage(String id) async {
+    final row = await (_db.select(_db.messages)
+          ..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+    return row == null ? null : _toDomain(row);
+  }
+
+  @override
   Future<ChatExchange?> findExchange(String userId) async {
     final replyId = '$userId-reply';
     final rows = await (_db.select(_db.messages)
@@ -54,11 +64,17 @@ class DriftChatRepository implements ChatRepository {
 
   @override
   Future<void> deleteAll() async {
-    await _db.delete(_db.messages).go();
+    await _db.transaction(() async {
+      await _db.delete(_db.pendingActions).go();
+      await _db.delete(_db.messages).go();
+    });
   }
 
   @override
-  Future<void> insertExchange(ChatExchange exchange) =>
+  Future<void> insertExchange(
+    ChatExchange exchange, {
+    List<PendingAction> actions = const [],
+  }) =>
       _db.transaction(() async {
         await _db.into(_db.messages).insert(
               MessagesCompanion.insert(
@@ -80,5 +96,24 @@ class DriftChatRepository implements ChatRepository {
               ),
               mode: InsertMode.insertOrIgnore,
             );
+        for (final action in actions) {
+          await _db.into(_db.pendingActions).insert(
+                pendingActionCompanion(action),
+                mode: InsertMode.insertOrIgnore,
+              );
+        }
       });
+
+  @override
+  Future<void> insertMessage(ChatMessage message) async {
+    await _db.into(_db.messages).insert(
+          MessagesCompanion.insert(
+            id: message.id,
+            role: message.role.name,
+            body: message.text,
+            createdAt: message.createdAt.toUtc().toIso8601String(),
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+  }
 }

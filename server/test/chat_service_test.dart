@@ -1,6 +1,7 @@
 import 'package:sky_server/src/application/api_failure.dart';
 import 'package:sky_server/src/application/chat_service.dart';
 import 'package:sky_server/src/domain/chat_message.dart';
+import 'package:sky_server/src/domain/pending_action.dart';
 import 'package:sky_server/src/domain/repositories.dart';
 import 'package:sky_server/src/domain/reply_engine.dart';
 import 'package:test/test.dart';
@@ -19,6 +20,10 @@ class _MemoryChatRepository implements ChatRepository {
   Future<int> count() async => messages.length;
 
   @override
+  Future<ChatMessage?> findMessage(String id) async =>
+      messages.where((m) => m.id == id).firstOrNull;
+
+  @override
   Future<ChatExchange?> findExchange(String userId) async {
     final user = messages.where((m) => m.id == userId).firstOrNull;
     final reply =
@@ -27,10 +32,24 @@ class _MemoryChatRepository implements ChatRepository {
     return ChatExchange(userMessage: user, replyMessage: reply);
   }
 
+  final Map<String, List<PendingAction>> pending = {};
+
   @override
-  Future<void> insertExchange(ChatExchange exchange) async {
+  Future<void> insertExchange(
+    ChatExchange exchange, {
+    List<PendingAction> actions = const [],
+  }) async {
     if (messages.any((m) => m.id == exchange.userMessage.id)) return;
     messages.addAll([exchange.userMessage, exchange.replyMessage]);
+    for (final action in actions) {
+      pending.putIfAbsent(exchange.replyMessage.id, () => []).add(action);
+    }
+  }
+
+  @override
+  Future<void> insertMessage(ChatMessage message) async {
+    if (messages.any((m) => m.id == message.id)) return;
+    messages.add(message);
   }
 
   @override
@@ -47,16 +66,17 @@ class _FakeEngine implements ReplyEngine {
   String reply = 'Hello from Sky';
 
   @override
-  Future<String> replyTo(
+  Future<ReplyResult> replyTo(
     List<ChatMessage> messages, {
     String? apiKey,
     String? model,
+    ReplySink? sink,
   }) async {
     lastHistory = messages;
     lastApiKey = apiKey;
     lastModel = model;
     if (failure != null) throw failure!;
-    return reply;
+    return ReplyResult(reply);
   }
 
   @override

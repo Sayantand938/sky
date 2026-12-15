@@ -4,17 +4,20 @@ import 'dart:math';
 import 'package:http_parser/http_parser.dart';
 import 'package:shelf/shelf.dart';
 
+import '../application/action_service.dart';
 import '../application/api_failure.dart';
 import '../application/chat_service.dart';
 import '../domain/reply_engine.dart';
 import '../domain/validate_message.dart';
+import 'action_routes.dart';
 import 'chat_routes.dart';
 import 'json_response.dart';
 
 /// Every service, non-nullable: a forgotten one is a compile error.
 class AppServices {
-  const AppServices({required this.chat});
+  const AppServices({required this.chat, required this.actions});
   final ChatService chat;
+  final ActionService actions;
 }
 
 final _random = Random.secure();
@@ -47,7 +50,10 @@ bool _isJson(String? raw) {
 }
 
 Handler createHandler(AppServices services) {
-  final groups = <RouteGroup>[chatRoutes(services.chat)];
+  final groups = <RouteGroup>[
+    chatRoutes(services.chat),
+    actionRoutes(services.actions),
+  ];
 
   Future<Response> dispatch(Request request) async {
     final origin = request.headers['origin'];

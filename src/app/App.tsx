@@ -26,6 +26,9 @@ export function App() {
           contract={chat.contract}
           isSending={chat.isSending}
           sendError={chat.sendError}
+          busyActionId={chat.busyActionId}
+          onConfirmAction={chat.confirmAction}
+          onCancelAction={chat.cancelAction}
           onSend={chat.send}
           onNew={chat.newChat}
           onOpenSettings={() => setScreen('settings')}

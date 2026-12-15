@@ -1,4 +1,5 @@
 import 'chat_message.dart';
+import 'pending_action.dart';
 
 class ReplyException implements Exception {
   const ReplyException(this.message, {this.statusCode = 502});
@@ -31,14 +32,31 @@ class ModelCatalog {
       };
 }
 
+/// Streaming events emitted by the engine while a reply is generated.
+class ReplySink {
+  const ReplySink({this.onDelta, this.onReset, this.onStatus});
+
+  final void Function(String text)? onDelta;
+  final void Function()? onReset;
+  final void Function(String phase, int round)? onStatus;
+}
+
+class ReplyResult {
+  const ReplyResult(this.text, {this.actions = const []});
+
+  final String text;
+  final List<ParkedAction> actions;
+}
+
 abstract interface class ReplyEngine {
   static const String defaultModel = 'deepseek-v4.1-flash';
   static const String defaultModelName = 'DeepSeek V4.1 Flash 1214';
 
-  Future<String> replyTo(
+  Future<ReplyResult> replyTo(
     List<ChatMessage> messages, {
     String? apiKey,
     String? model,
+    ReplySink? sink,
   });
 
   Future<ModelCatalog> listModels({String? apiKey});

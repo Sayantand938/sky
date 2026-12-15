@@ -2,23 +2,34 @@ import { useEffect, useRef } from 'react'
 import { Sparkles } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { Button } from '../../../shared/ui/Button'
 import { formatMessageTime, messageAuthorLabel } from '../format'
-import type { ChatMessage } from '../types'
+import type { ChatAction, ChatMessage } from '../types'
 
 export interface MessageListProps {
   messages: ChatMessage[]
   isSending: boolean
+  busyActionId?: string | null
+  onConfirmAction?: (id: string) => Promise<boolean>
+  onCancelAction?: (id: string) => Promise<boolean>
 }
 
-export function MessageList({ messages, isSending }: MessageListProps) {
+export function MessageList({
+  messages,
+  isSending,
+  busyActionId = null,
+  onConfirmAction,
+  onCancelAction,
+}: MessageListProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const lastText = messages.at(-1)?.text ?? ''
 
   useEffect(() => {
     const element = scrollRef.current
     if (!element) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     element.scrollTo({ top: element.scrollHeight, behavior: reduce ? 'auto' : 'smooth' })
-  }, [messages.length, isSending])
+  }, [messages.length, lastText, isSending])
 
   return (
     <div
@@ -34,10 +45,16 @@ export function MessageList({ messages, isSending }: MessageListProps) {
           message.role === 'user' ? (
             <UserMessage key={message.id} message={message} />
           ) : (
-            <BotMessage key={message.id} message={message} />
+            <BotMessage
+              key={message.id}
+              message={message}
+              isSending={isSending}
+              busyActionId={busyActionId}
+              onConfirmAction={onConfirmAction}
+              onCancelAction={onCancelAction}
+            />
           ),
         )}
-        {isSending && messages.at(-1)?.role === 'user' && <WaitingReply />}
       </ol>
     </div>
   )
@@ -58,8 +75,28 @@ function UserMessage({ message }: { message: ChatMessage }) {
   )
 }
 
-/** Bot replies are intentionally bubble-free: plain text on the Material surface. */
-function BotMessage({ message }: { message: ChatMessage }) {
+const STATUS_LABELS: Record<Exclude<ChatAction['status'], 'pending'>, string> = {
+  confirmed: 'Confirmed',
+  cancelled: 'Cancelled',
+  expired: 'Expired',
+  failed: 'Failed',
+}
+
+function BotMessage({
+  message,
+  isSending,
+  busyActionId,
+  onConfirmAction,
+  onCancelAction,
+}: {
+  message: ChatMessage
+  isSending: boolean
+  busyActionId: string | null
+  onConfirmAction?: (id: string) => Promise<boolean>
+  onCancelAction?: (id: string) => Promise<boolean>
+}) {
+  const waiting = message.text === '' && isSending
+  const actions = message.actions ?? []
   return (
     <li className="message-enter flex items-start gap-3">
       <span
@@ -75,45 +112,62 @@ function BotMessage({ message }: { message: ChatMessage }) {
             {formatMessageTime(message.createdAt)}
           </span>
         </div>
-        <div className="markdown mt-1.5 max-w-[68ch] break-words text-[0.93rem] leading-[1.7] text-ink [overflow-wrap:anywhere]">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            components={{
-              a: ({ children, ...props }) => (
-                <a {...props} target="_blank" rel="noopener noreferrer">
-                  {children}
-                </a>
+        {waiting ? (
+          <span className="mt-2 flex h-5 items-center gap-1.5" aria-label="Waiting for Sky">
+            {[0, 1, 2].map((dot) => (
+              <span
+                key={dot}
+                className="wait-dot h-1.5 w-1.5 rounded-full bg-muted"
+                style={{ animationDelay: `${dot * 160}ms` }}
+              />
+            ))}
+          </span>
+        ) : (
+          <div className="markdown mt-1.5 max-w-[68ch] break-words text-[0.93rem] leading-[1.7] text-ink [overflow-wrap:anywhere]">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                a: ({ children, ...props }) => (
+                  <a {...props} target="_blank" rel="noopener noreferrer">
+                    {children}
+                  </a>
+                ),
+              }}
+            >
+              {message.text}
+            </ReactMarkdown>
+          </div>
+        )}
+        {actions.length > 0 && (
+          <div className="mt-2 flex flex-col gap-2">
+            {actions.map((action) =>
+              action.status === 'pending' ? (
+                <div key={action.id} className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    disabled={busyActionId !== null}
+                    onClick={() => void onConfirmAction?.(action.id)}
+                  >
+                    {busyActionId === action.id ? 'Working…' : 'Confirm'}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={busyActionId !== null}
+                    onClick={() => void onCancelAction?.(action.id)}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              ) : (
+                <span key={action.id} className="text-xs font-medium text-muted">
+                  {STATUS_LABELS[action.status]}
+                </span>
               ),
-            }}
-          >
-            {message.text}
-          </ReactMarkdown>
-        </div>
-      </div>
-    </li>
-  )
-}
-
-function WaitingReply() {
-  return (
-    <li className="message-enter flex items-start gap-3" aria-label="Waiting for Sky">
-      <span
-        aria-hidden="true"
-        className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-surface-3 text-ink"
-      >
-        <Sparkles size={14} strokeWidth={2} />
-      </span>
-      <div className="pt-0.5">
-        <p className="text-xs font-semibold text-ink">{messageAuthorLabel('bot')}</p>
-        <span className="mt-2 flex h-5 items-center gap-1.5" aria-hidden="true">
-          {[0, 1, 2].map((dot) => (
-            <span
-              key={dot}
-              className="wait-dot h-1.5 w-1.5 rounded-full bg-muted"
-              style={{ animationDelay: `${dot * 160}ms` }}
-            />
-          ))}
-        </span>
+            )}
+          </div>
+        )}
       </div>
     </li>
   )
