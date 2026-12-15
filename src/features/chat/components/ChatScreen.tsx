@@ -1,6 +1,7 @@
-import { MessageCircle, RotateCw, Settings as SettingsIcon, WifiOff } from 'lucide-react'
+import { RotateCw, Settings as SettingsIcon, WifiOff } from 'lucide-react'
 import { APP_NAME } from '../../../config/app'
 import { Button } from '../../../shared/ui/Button'
+import { SkyLogo } from '../../../shared/ui/SkyLogo'
 import { messageCountLabel } from '../format'
 import type { ChatContract, ChatMessage, SendError } from '../types'
 import { Composer } from './Composer'
@@ -38,7 +39,7 @@ export function ChatScreen(props: ChatScreenProps) {
               aria-hidden="true"
               className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-on-primary shadow-elevation-1"
             >
-              <MessageCircle size={17} strokeWidth={2.2} />
+              <SkyLogo className="h-5 w-5" />
             </div>
             <div className="min-w-0">
               <h1 className="truncate text-base font-semibold leading-none tracking-[-0.01em]">
@@ -147,7 +148,7 @@ function ChatBody(props: ChatScreenProps) {
           aria-hidden="true"
           className="grid h-14 w-14 place-items-center rounded-full bg-primary text-on-primary shadow-elevation-2"
         >
-          <MessageCircle size={23} strokeWidth={1.9} />
+          <SkyLogo className="h-8 w-8" />
         </div>
         <h2 className="mt-5 text-balance text-2xl font-semibold tracking-[-0.02em] sm:text-[1.75rem]">
           No messages yet.
