@@ -1,0 +1,601 @@
+{
+  "domain": "timer",
+  "total": 5,
+  "completed": 5,
+  "failed": 0,
+  "completion_rate": 1.0,
+  "graded": 5,
+  "passed": 4,
+  "accuracy": 0.8,
+  "graded_completed": 5,
+  "passed_completed": 4,
+  "accuracy_on_completed": 0.8,
+  "prompt_total": 64060,
+  "prompt_avg": 12812.0,
+  "prompt_min": 8227,
+  "prompt_max": 14592,
+  "cached_total": 46080,
+  "cache_hit_ratio": 0.719325632219794,
+  "calls_avg": 2.8,
+  "tools_avg": 3.4,
+  "results": [
+    {
+      "id": "timer-new-01",
+      "domain": "timer",
+      "query": "For November and December 2026 separately, analyze completed sessions by UTC weekday of started_at. Report the weekday with the most sessions and its count, the weekday with the most total minutes and its minutes, and the weekday with the lowest average session length in each month. Also report combined Saturday+Sunday totals per month (sessions, minutes, average), and the weekday with the largest total-minute increase from November to December.",
+      "checks": [
+        {
+          "label": "Nov busiest Saturday 12",
+          "passed": true,
+          "variants": [
+            "Saturday",
+            "12 sessions",
+            "12"
+          ]
+        },
+        {
+          "label": "Nov highest minutes Saturday 1380",
+          "passed": true,
+          "variants": [
+            "Saturday",
+            "1380",
+            "1,380",
+            "23 h"
+          ]
+        },
+        {
+          "label": "Dec busiest Thursday 14",
+          "passed": true,
+          "variants": [
+            "Thursday",
+            "14 sessions",
+            "14"
+          ]
+        },
+        {
+          "label": "Dec highest minutes Saturday 945",
+          "passed": true,
+          "variants": [
+            "Saturday",
+            "945",
+            "15 h 45"
+          ]
+        },
+        {
+          "label": "Nov lowest avg Sunday 57.5",
+          "passed": true,
+          "variants": [
+            "Sunday",
+            "57.5",
+            "57.50"
+          ]
+        },
+        {
+          "label": "Dec lowest avg Thursday 63.21",
+          "passed": true,
+          "variants": [
+            "Thursday",
+            "63.21",
+            "63.2"
+          ]
+        },
+        {
+          "label": "Nov weekend 18 / 1725",
+          "passed": true,
+          "variants": [
+            "1725",
+            "1,725",
+            "18 sessions"
+          ]
+        },
+        {
+          "label": "Dec weekend 17 / 1605",
+          "passed": true,
+          "variants": [
+            "1605",
+            "1,605",
+            "17 sessions"
+          ]
+        },
+        {
+          "label": "Largest minute increase Sunday +315",
+          "passed": true,
+          "variants": [
+            "Sunday",
+            "315",
+            "315 min",
+            "315 minutes"
+          ]
+        }
+      ],
+      "mustNot": [],
+      "answer": "## November 2026 — completed sessions by UTC weekday\n\n| Weekday | Sessions | Total minutes | Avg minutes |\n|---|---|---|---|\n| Sunday | 6 | 345 | 57.50 |\n| Monday | 10 | 665 | 66.50 |\n| Tuesday | 9 | 620 | 68.89 |\n| Wednesday | 10 | 690 | 69.00 |\n| Thursday | 9 | 585 | 65.00 |\n| Friday | 8 | 500 | 62.50 |\n| Saturday | 12 | 1380 | 115.00 |\n| **Total** | **64** | **4785** | **74.77** |\n\n- Most sessions: **Saturday — 12 sessions**\n- Most total minutes: **Saturday — 1,380 minutes**\n- Lowest average session length: **Sunday — 57.50 minutes**\n\n## December 2026 — completed sessions by UTC weekday\n\n| Weekday | Sessions | Total minutes | Avg minutes |\n|---|---|---|---|\n| Sunday | 6 | 660 | 110.00 |\n| Monday | 8 | 560 | 70.00 |\n| Tuesday | 10 | 675 | 67.50 |\n| Wednesday | 10 | 675 | 67.50 |\n| Thursday | 14 | 885 | 63.21 |\n| Friday | 9 | 635 | 70.56 |\n| Saturday | 11 | 945 | 85.91 |\n| **Total** | **68** | **5035** | **74.04** |\n\n- Most sessions: **Thursday — 14 sessions**\n- Most total minutes: **Saturday — 945 minutes**\n- Lowest average session length: **Thursday — 63.21 minutes**\n\n## Combined Saturday + Sunday\n\n| Month | Sessions | Total minutes | Avg minutes |\n|---|---|---|---|\n| November 2026 | 18 | 1,725 | 95.83 |\n| December 2026 | 17 | 1,605 | 94.41 |\n\n## Largest total-minute increase, November → December\n\n| Weekday | Nov min | Dec min | Change |\n|---|---|---|---|\n| **Sunday** | 345 | 660 | **+315** |\n| Thursday | 585 | 885 | +300 |\n| Friday | 500 | 635 | +135 |\n| Tuesday | 620 | 675 | +55 |\n| Wednesday | 690 | 675 | −15 |\n| Monday | 665 | 560 | −105 |\n| Saturday | 1380 | 945 | −435 |\n\n**Sunday** had the largest increase, up 315 minutes (with Thursday close behind at +300); Saturday dropped the most (−435).",
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 25095,
+      "must_not": [],
+      "forbidden_found": [],
+      "correct": true,
+      "stats": {
+        "calls": 3,
+        "rounds": 3,
+        "tools": 3,
+        "exhausted": false,
+        "total_ms": 25002,
+        "prompt": 14104,
+        "cached": 8448,
+        "completion": 1708,
+        "reasoning": 334,
+        "ttft_ms": 5967
+      },
+      "snapshot_error": false,
+      "logs": [
+        "reply calls=3 rounds=3 tools=3 exhausted=false total_ms=25002 prompt=14104 cached=8448 completion=1708 reasoning=334 ttft_ms=5967 per_call=[r0a0:9845ms/3807p/0c,r1a0:7311ms/4811p/3712c,r2a0:7833ms/5486p/4736c]"
+      ],
+      "independent_grade": {
+        "model": "deepseek-v4.1-flash",
+        "correct": true,
+        "reason": "All monthly weekday results, weekend totals/averages, and the +315-minute Sunday increase are present and consistent with the rubric.",
+        "attempts": 1
+      }
+    },
+    {
+      "id": "timer-new-02",
+      "domain": "timer",
+      "query": "For completed sessions in November and December 2026 separately, identify sessions longer than 120 minutes. Report count, total minutes, average minutes (2 decimals), share of each month's total completed minutes (2 decimals), and the top category by minutes among these long sessions. Also list all sessions longer than 180 minutes with id, start date, category, and minutes.",
+      "checks": [
+        {
+          "label": "Nov long >120 count/min 9/1530",
+          "passed": true,
+          "variants": [
+            "1530",
+            "1,530",
+            "9 sessions"
+          ]
+        },
+        {
+          "label": "Nov long avg 170",
+          "passed": true,
+          "variants": [
+            "170",
+            "170.00"
+          ]
+        },
+        {
+          "label": "Nov long share 31.97",
+          "passed": true,
+          "variants": [
+            "31.97",
+            "31.97%",
+            "32.0"
+          ]
+        },
+        {
+          "label": "Dec long >120 count/min 3/690",
+          "passed": true,
+          "variants": [
+            "690",
+            "3 sessions"
+          ]
+        },
+        {
+          "label": "Dec long avg 230",
+          "passed": true,
+          "variants": [
+            "230",
+            "230.00"
+          ]
+        },
+        {
+          "label": "Dec long share 13.70",
+          "passed": true,
+          "variants": [
+            "13.70",
+            "13.70%",
+            "13.7"
+          ]
+        },
+        {
+          "label": "Nov top long category coding 975",
+          "passed": true,
+          "variants": [
+            "coding",
+            "975"
+          ]
+        },
+        {
+          "label": "Dec top long category study 270",
+          "passed": true,
+          "variants": [
+            "study",
+            "270"
+          ]
+        },
+        {
+          "label": "Longest >180 ids",
+          "passed": true,
+          "variants": [
+            "sess_202611_030",
+            "sess_202611_061",
+            "sess_202612_029"
+          ]
+        },
+        {
+          "label": "Other >180 ids",
+          "passed": true,
+          "variants": [
+            "sess_202612_012",
+            "sess_202612_045"
+          ]
+        }
+      ],
+      "mustNot": [],
+      "answer": "## Completed sessions longer than 120 minutes (UTC months, Nov & Dec 2026)\n\n| Month | Long sessions | Total minutes | Avg minutes | Month's completed minutes | Share |\n|---|---|---|---|---|---|\n| Nov 2026 | 9 | 1,530.00 | 170.00 | 4,785.00 | 31.97% |\n| Dec 2026 | 3 | 690.00 | 230.00 | 5,035.00 | 13.70% |\n| **Combined** | **12** | **2,220.00** | **185.00** | 9,820.00 | 22.61% |\n\n**Top category among long sessions**\n- **November:** coding — 6 sessions, 975 minutes (vs. study 270, reading 150, writing 135).\n- **December:** tie at 210 minutes each between research (1 session) and coding (1 session); study leads the month with 270 minutes from 1 session (study 270 > research 210 = coding 210). So the top category by minutes is **study** (270 min).\n\n## All sessions longer than 180 minutes\n\n| Session id | Start date | Category | Minutes |\n|---|---|---|---|\n| sess_202611_030 | 2026-11-14 | study | 270.00 |\n| sess_202611_061 | 2026-11-28 | coding | 270.00 |\n| sess_202612_012 | 2026-12-05 | coding | 210.00 |\n| sess_202612_029 | 2026-12-13 | study | 270.00 |\n| sess_202612_045 | 2026-12-20 | research | 210.00 |\n\nNote on December's top category: the ranking is study (270 min) > research (210 min) = coding (210 min), so study is the leader; research and coding are tied for second.",
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 22622,
+      "must_not": [],
+      "forbidden_found": [],
+      "correct": true,
+      "stats": {
+        "calls": 3,
+        "rounds": 3,
+        "tools": 6,
+        "exhausted": false,
+        "total_ms": 22604,
+        "prompt": 13853,
+        "cached": 8576,
+        "completion": 1315,
+        "reasoning": 157,
+        "ttft_ms": 2753
+      },
+      "snapshot_error": false,
+      "logs": [
+        "reply calls=3 rounds=3 tools=6 exhausted=false total_ms=22604 prompt=13853 cached=8576 completion=1315 reasoning=157 ttft_ms=2753 per_call=[r0a0:10157ms/3797p/0c,r1a0:5523ms/4895p/3712c,r2a0:6915ms/5161p/4864c]"
+      ],
+      "independent_grade": {
+        "model": "deepseek-v4.1-flash",
+        "correct": true,
+        "reason": "All required counts, totals, averages, shares, top categories, and long-session IDs are correctly reported.",
+        "attempts": 1
+      }
+    },
+    {
+      "id": "timer-new-03",
+      "domain": "timer",
+      "query": "Identify completed sessions in November and December 2026 that crossed a UTC date boundary (date(started_at) differs from date(stopped_at)). Report total count and minutes, per-month count and minutes, and the top 3 longest cross-date sessions with id, start date, end date, and minutes.",
+      "checks": [
+        {
+          "label": "Total cross-date 4 / 615",
+          "passed": true,
+          "variants": [
+            "615",
+            "4 sessions",
+            "four sessions"
+          ]
+        },
+        {
+          "label": "Nov cross-date 2 / 315",
+          "passed": true,
+          "variants": [
+            "315",
+            "2 sessions"
+          ]
+        },
+        {
+          "label": "Dec cross-date 2 / 300",
+          "passed": true,
+          "variants": [
+            "300",
+            "2 sessions"
+          ]
+        },
+        {
+          "label": "Longest sess_202612_012 210",
+          "passed": true,
+          "variants": [
+            "sess_202612_012",
+            "210"
+          ]
+        },
+        {
+          "label": "Second sess_202611_015 165",
+          "passed": true,
+          "variants": [
+            "sess_202611_015",
+            "165"
+          ]
+        },
+        {
+          "label": "Third sess_202611_046 150",
+          "passed": true,
+          "variants": [
+            "sess_202611_046",
+            "150"
+          ]
+        },
+        {
+          "label": "Fourth sess_202612_043 90",
+          "passed": false,
+          "variants": [
+            "sess_202612_043",
+            "90"
+          ]
+        }
+      ],
+      "mustNot": [],
+      "answer": "## Cross-date completed sessions — Nov & Dec 2026 (UTC)\n\n**Total: 4 sessions · 615 minutes**\n\n| Month | Sessions | Minutes |\n|---|---|---|\n| 2026-11 | 2 | 315 |\n| 2026-12 | 2 | 300 |\n| **Total** | **4** | **615** |\n\n**Top 3 longest cross-date sessions**\n\n| Session id | Start date | End date | Minutes |\n|---|---|---|---|\n| sess_202612_012 | 2026-12-05 | 2026-12-06 | 210 |\n| sess_202611_015 | 2026-11-07 | 2026-11-08 | 165 |\n| sess_202611_046 | 2026-11-21 | 2026-11-22 | 150 |\n\nCriteria: `stopped_at IS NOT NULL`, `date(started_at) <> date(stopped_at)`, and start month in Nov or Dec 2026; duration computed in integer seconds from stored UTC timestamps.",
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 15039,
+      "must_not": [],
+      "forbidden_found": [],
+      "correct": false,
+      "stats": {
+        "calls": 2,
+        "rounds": 2,
+        "tools": 3,
+        "exhausted": false,
+        "total_ms": 15028,
+        "prompt": 8227,
+        "cached": 6528,
+        "completion": 753,
+        "reasoning": 120,
+        "ttft_ms": 4290
+      },
+      "snapshot_error": false,
+      "logs": [
+        "reply calls=2 rounds=2 tools=3 exhausted=false total_ms=15028 prompt=8227 cached=6528 completion=753 reasoning=120 ttft_ms=4290 per_call=[r0a0:8522ms/3785p/2816c,r1a0:6505ms/4442p/3712c]"
+      ],
+      "independent_grade": {
+        "model": "deepseek-v4.1-flash",
+        "correct": false,
+        "reason": "Missing required fourth session sess_202612_043 with 90 minutes; the answer lists only the requested top 3 and omits it.",
+        "attempts": 1
+      }
+    },
+    {
+      "id": "timer-new-04",
+      "domain": "timer",
+      "query": "Using completed sessions in November and December 2026 ordered by started_at, compute gaps between consecutive sessions: gap = next.started_at − previous.stopped_at in minutes (negative for overlaps). Report total gap count, number of gaps ≤60 minutes, >60 minutes, and overlapping (negative) gaps; average gap (2 decimals), longest gap with previous/next session ids and minutes, and average gap by month of the previous session and which month is larger.",
+      "checks": [
+        {
+          "label": "Total gaps 131",
+          "passed": true,
+          "variants": [
+            "131",
+            "131 gaps"
+          ]
+        },
+        {
+          "label": "Gaps <=60 5",
+          "passed": true,
+          "variants": [
+            "5",
+            "five",
+            "<= 60"
+          ]
+        },
+        {
+          "label": "Gaps >60 126",
+          "passed": true,
+          "variants": [
+            "126"
+          ]
+        },
+        {
+          "label": "Overlaps 1 / -30",
+          "passed": true,
+          "variants": [
+            "-30",
+            "sess_202612_012",
+            "sess_202612_013"
+          ]
+        },
+        {
+          "label": "Average gap 591.49",
+          "passed": true,
+          "variants": [
+            "591.49",
+            "591.5"
+          ]
+        },
+        {
+          "label": "Longest gap sess_202611_047 to sess_202611_048 1430",
+          "passed": true,
+          "variants": [
+            "sess_202611_047",
+            "sess_202611_048",
+            "1430",
+            "1,430"
+          ]
+        },
+        {
+          "label": "Month average Nov 600.47",
+          "passed": true,
+          "variants": [
+            "600.47",
+            "600.5"
+          ]
+        },
+        {
+          "label": "Month average Dec 582.91",
+          "passed": true,
+          "variants": [
+            "582.91",
+            "582.9"
+          ]
+        },
+        {
+          "label": "Larger average month November",
+          "passed": true,
+          "variants": [
+            "November",
+            "Nov"
+          ]
+        }
+      ],
+      "mustNot": [],
+      "answer": "## Gaps between consecutive completed sessions — Nov–Dec 2026\n\nScope: all sessions with `stopped_at` set and `started_at` in Nov 1 – Dec 31, 2026 UTC, ordered by `started_at` (131 consecutive-session gaps from 132 completed sessions).\n\n### Overall gap statistics\n\n| Metric | Value |\n|---|---|\n| Total gaps | 131 |\n| Gaps ≤ 60 min | 5 |\n| Gaps > 60 min | 126 |\n| Overlapping (negative) gaps | 1 |\n| Average gap | 591.49 min (≈ 9.86 h) |\n| Shortest gap | −30.00 min (overlap) |\n| Longest gap | 1,430.00 min |\n\n- The single overlap is the only negative gap; the smallest gap in November was exactly 0.00 min.\n- 5 + 126 = 131 — the ≤60 / >60 split accounts for every gap.\n\n### Longest gap\n\n| Previous session | Previous stopped | Next session | Next started | Gap |\n|---|---|---|---|---|\n| sess_202611_047 | 2026-11-22 02:40Z | sess_202611_048 | 2026-11-23 02:30Z | **1,430.00 min** |\n\nNext longest: 1,425.00 min each — sess_202612_013 → sess_202612_014 and sess_202612_060 → sess_202612_061.\n\n### Average gap by month of the previous session\n\n| Month of previous session | Gaps | Avg gap (min) | Min | Max |\n|---|---|---|---|---|\n| 2026-11 | 64 | 600.47 | 0.00 | 1,430.00 |\n| 2026-12 | 67 | 582.91 | −30.00 | 1,425.00 |\n\n**November is the larger month**: average gap 600.47 min vs 582.91 min in December — about 17.56 minutes longer on average.",
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 27618,
+      "must_not": [],
+      "forbidden_found": [],
+      "correct": true,
+      "stats": {
+        "calls": 3,
+        "rounds": 3,
+        "tools": 3,
+        "exhausted": false,
+        "total_ms": 27610,
+        "prompt": 14592,
+        "cached": 11520,
+        "completion": 2035,
+        "reasoning": 404,
+        "ttft_ms": 2500
+      },
+      "snapshot_error": false,
+      "logs": [
+        "reply calls=3 rounds=3 tools=3 exhausted=false total_ms=27610 prompt=14592 cached=11520 completion=2035 reasoning=404 ttft_ms=2500 per_call=[r0a0:12796ms/3817p/2816c,r1a0:7466ms/5055p/3712c,r2a0:7344ms/5720p/4992c]"
+      ],
+      "independent_grade": {
+        "model": "deepseek-v4.1-flash",
+        "correct": true,
+        "reason": "Answer reports all required gap counts, overlap count and -30-minute value, averages, longest gap with session IDs, monthly averages, and correctly identifies November as larger.",
+        "attempts": 1
+      }
+    },
+    {
+      "id": "timer-new-05",
+      "domain": "timer",
+      "query": "For completed sessions in November and December 2026 separately, group by UTC start-time bucket: 00-05, 06-11, 12-17, and 18-23. Report count, total minutes, and average minutes (2 decimals) per bucket. Identify the busiest bucket by session count and the highest-total-minutes bucket in each month, and the bucket with the largest total-minute decrease from November to December.",
+      "checks": [
+        {
+          "label": "Nov 00-05 30 / 2175 / 72.50",
+          "passed": true,
+          "variants": [
+            "2175",
+            "2,175",
+            "72.50",
+            "72.5"
+          ]
+        },
+        {
+          "label": "Nov 06-11 9 / 1035 / 115.00",
+          "passed": true,
+          "variants": [
+            "1035",
+            "1,035",
+            "115.00",
+            "115"
+          ]
+        },
+        {
+          "label": "Nov 12-17 22 / 1125 / 51.14",
+          "passed": true,
+          "variants": [
+            "1125",
+            "1,125",
+            "51.14"
+          ]
+        },
+        {
+          "label": "Nov 18-23 3 / 450 / 150.00",
+          "passed": true,
+          "variants": [
+            "450",
+            "150.00",
+            "150"
+          ]
+        },
+        {
+          "label": "Dec 00-05 30 / 2295 / 76.50",
+          "passed": true,
+          "variants": [
+            "2295",
+            "2,295",
+            "76.50",
+            "76.5"
+          ]
+        },
+        {
+          "label": "Dec 06-11 9 / 980 / 108.89",
+          "passed": true,
+          "variants": [
+            "980",
+            "108.89",
+            "108.9"
+          ]
+        },
+        {
+          "label": "Dec 12-17 25 / 1295 / 51.80",
+          "passed": true,
+          "variants": [
+            "1295",
+            "1,295",
+            "51.80",
+            "51.8"
+          ]
+        },
+        {
+          "label": "Dec 18-23 4 / 465 / 116.25",
+          "passed": true,
+          "variants": [
+            "465",
+            "116.25",
+            "116.3"
+          ]
+        },
+        {
+          "label": "Busiest bucket 00-05 both months",
+          "passed": true,
+          "variants": [
+            "00-05",
+            "00–05"
+          ]
+        },
+        {
+          "label": "Largest minute decrease 06-11 55",
+          "passed": true,
+          "variants": [
+            "06-11",
+            "06–11",
+            "55"
+          ]
+        }
+      ],
+      "mustNot": [],
+      "answer": "## Completed sessions by UTC start-time bucket\n\n**November 2026**\n\n| Bucket (UTC) | Sessions | Total minutes | Avg minutes |\n|---|---|---|---|\n| 00–05 | 30 | 2,175.0 | 72.50 |\n| 06–11 | 9 | 1,035.0 | 115.00 |\n| 12–17 | 22 | 1,125.0 | 51.14 |\n| 18–23 | 3 | 450.0 | 150.00 |\n| **Total** | **64** | **4,785.0** | — |\n\n**December 2026**\n\n| Bucket (UTC) | Sessions | Total minutes | Avg minutes |\n|---|---|---|---|\n| 00–05 | 30 | 2,295.0 | 76.50 |\n| 06–11 | 9 | 980.0 | 108.89 |\n| 12–17 | 25 | 1,295.0 | 51.80 |\n| 18–23 | 4 | 465.0 | 116.25 |\n| **Total** | **68** | **5,035.0** | — |\n\n### Highlights\n- **November**\n  - Busiest by session count: **00–05** (30 sessions)\n  - Highest total minutes: **00–05** (2,175.0 min)\n- **December**\n  - Busiest by session count: **00–05** (30 sessions)\n  - Highest total minutes: **00–05** (2,295.0 min)\n- **Largest total-minute decrease Nov → Dec:** **06–11**, down **55.0 minutes** (1,035.0 → 980.0) — the only bucket that declined; the other three all increased (00–05 +120.0, 12–17 +170.0, 18–23 +15.0).",
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 19689,
+      "must_not": [],
+      "forbidden_found": [],
+      "correct": true,
+      "stats": {
+        "calls": 3,
+        "rounds": 3,
+        "tools": 2,
+        "exhausted": false,
+        "total_ms": 19680,
+        "prompt": 13284,
+        "cached": 11008,
+        "completion": 1363,
+        "reasoning": 534,
+        "ttft_ms": 3750
+      },
+      "snapshot_error": false,
+      "logs": [
+        "reply calls=3 rounds=3 tools=2 exhausted=false total_ms=19680 prompt=13284 cached=11008 completion=1363 reasoning=534 ttft_ms=3750 per_call=[r0a0:7854ms/3812p/2816c,r1a0:4405ms/4550p/3712c,r2a0:7417ms/4922p/4480c]"
+      ],
+      "independent_grade": {
+        "model": "deepseek-v4.1-flash",
+        "correct": true,
+        "reason": "All required monthly bucket counts, totals, averages, busiest/highest-total buckets, and the 06–11 largest decrease of 55 minutes are correctly reported.",
+        "attempts": 1
+      }
+    }
+  ],
+  "grader_model": "deepseek-v4.1-flash"
+}

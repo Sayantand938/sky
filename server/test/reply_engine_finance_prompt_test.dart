@@ -96,7 +96,19 @@ void main() {
     expect(prompt, contains('ROUND'));
     expect(prompt, contains('julianday'));
     expect(prompt, contains('Example read-only SQL queries'));
-    expect(prompt, contains("strftime('%Y-%W', occurred_at)"));
+    expect(
+      prompt,
+      contains("date(occurred_at, 'weekday 0', '-6 days')"),
+    );
+    expect(
+      prompt,
+      contains("date(started_at, 'weekday 0', '-6 days')"),
+    );
+    expect(prompt, contains('Copy table values into prose exactly'));
+    expect(prompt, contains('copy the cells'));
+    expect(prompt, contains('PARTITION BY month'));
+    expect(prompt, contains('never compare across a month boundary'));
+    expect(prompt, isNot(contains('%Y-%W')));
     expect(prompt, contains("strftime('%Y-%m', occurred_at)"));
     expect(prompt, contains("COALESCE(category, 'uncategorized')"));
     expect(prompt, contains("WHERE type = 'expense'"));

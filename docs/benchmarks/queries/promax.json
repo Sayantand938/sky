@@ -1,0 +1,261 @@
+[
+  {
+    "id": "promax-01",
+    "domain": "promax",
+    "query": "Using active expense transactions in November and December 2026 (UTC dates), build a complete daily calendar for both months including zero-spend days. For each month, compute the 7-day trailing sum of daily spend (current date plus preceding 6 calendar days; treat days before November 1 as zero) and identify the date with the highest 7-day trailing sum and that sum. Also identify the date with the largest day-over-day increase in daily spend within each month (compare each date to the previous calendar date in the same month; start at the second day). Across both months, list the top 3 single-day spend totals with date, total, and transaction count. Finally, compute the December median daily spend over all 31 calendar days and the percentage of December's total spend that came from days strictly above that median (2 decimals).",
+    "checks": [
+      {
+        "label": "Nov peak 7-day trailing 2026-11-07 / 48584",
+        "anyOf": [
+          "2026-11-07",
+          "48,584",
+          "48584",
+          "48,584.00",
+          "4858400",
+          "4,858,400"
+        ]
+      },
+      {
+        "label": "Dec peak 7-day trailing 2026-12-07 / 56913",
+        "anyOf": [
+          "2026-12-07",
+          "56,913",
+          "56913",
+          "56,913.00",
+          "5691300",
+          "5,691,300"
+        ]
+      },
+      {
+        "label": "Nov largest DOD increase 2026-11-07 / 3419",
+        "anyOf": [
+          "2026-11-07",
+          "3,419",
+          "3419",
+          "3,419.00",
+          "341900"
+        ]
+      },
+      {
+        "label": "Dec largest DOD increase 2026-12-05 / 4730",
+        "anyOf": [
+          "2026-12-05",
+          "4,730",
+          "4730",
+          "4,730.00",
+          "473000"
+        ]
+      },
+      {
+        "label": "Top day Nov 1 / 30160 / 3 txns",
+        "anyOf": [
+          "30,160",
+          "30160",
+          "30,160.00",
+          "3016000",
+          "2026-11-01"
+        ]
+      },
+      {
+        "label": "Second day Dec 1 / 29645 / 4 txns",
+        "anyOf": [
+          "29,645",
+          "29645",
+          "29,645.00",
+          "2964500",
+          "2026-12-01"
+        ]
+      },
+      {
+        "label": "Third day Dec 26 / 7339 / 3 txns",
+        "anyOf": [
+          "7,339",
+          "7339",
+          "7,339.00",
+          "733900",
+          "2026-12-26"
+        ]
+      },
+      {
+        "label": "Dec median daily 3875",
+        "anyOf": [
+          "3,875",
+          "3875",
+          "3,875.00",
+          "387500"
+        ]
+      },
+      {
+        "label": "Dec share above median 74.43",
+        "anyOf": [
+          "74.43",
+          "74.43%",
+          "74.4"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "promax-02",
+    "domain": "promax",
+    "query": "For completed sessions in November and December 2026, group by Monday-start UTC calendar week (use week start date; include the boundary weeks 2026-10-26 and 2026-12-28). For each week report session count, total minutes, number of distinct active days with at least one session, average minutes per active day (2 decimals), and longest single session minutes. Identify the week with the most total minutes, the week with the highest average minutes per active day, and all weeks tied for the most distinct active days. Also report the longest consecutive-day streak of completed sessions in each month (length and date range).",
+    "checks": [
+      {
+        "label": "Peak total week 2026-12-07 / 1295",
+        "anyOf": [
+          "2026-12-07",
+          "1,295",
+          "1295"
+        ]
+      },
+      {
+        "label": "Highest avg active day 2026-12-07 / 185.00",
+        "anyOf": [
+          "2026-12-07",
+          "185.00",
+          "185"
+        ]
+      },
+      {
+        "label": "Active days tie 8 weeks at 7",
+        "anyOf": [
+          "7 distinct",
+          "7 active days",
+          "seven",
+          "2026-11-02",
+          "2026-12-21"
+        ]
+      },
+      {
+        "label": "Boundary week 2026-10-26 / 1 session / 45 min",
+        "anyOf": [
+          "2026-10-26",
+          "45",
+          "45.00"
+        ]
+      },
+      {
+        "label": "Boundary week 2026-12-28 / 9 sessions / 665 min / 4 days / 166.25",
+        "anyOf": [
+          "2026-12-28",
+          "665",
+          "4 active days",
+          "4 distinct",
+          "166.25"
+        ]
+      },
+      {
+        "label": "Nov week 2026-11-23 / 15 sessions / 1190 / 170.00",
+        "anyOf": [
+          "2026-11-23",
+          "1,190",
+          "1190",
+          "170.00",
+          "170"
+        ]
+      },
+      {
+        "label": "Nov week 2026-11-16 / 16 sessions / 1185 / 169.29",
+        "anyOf": [
+          "2026-11-16",
+          "1,185",
+          "1185",
+          "169.29"
+        ]
+      },
+      {
+        "label": "Nov streak 30 days Nov 1-30",
+        "anyOf": [
+          "30 days",
+          "30-day",
+          "2026-11-01",
+          "2026-11-30"
+        ]
+      },
+      {
+        "label": "Dec streak 31 days Dec 1-31",
+        "anyOf": [
+          "31 days",
+          "31-day",
+          "2026-12-01",
+          "2026-12-31"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "promax-03",
+    "domain": "promax",
+    "query": "Reconcile weekly finance and timer activity for Monday-start UTC weeks covering November 1\u2013December 31, 2026 (include boundary weeks 2026-10-26 and 2026-12-28). For each week report: active expense total, active income total, active expense transaction count, active income transaction count, completed session count, completed minutes (bucketed by started_at), and expense per timer hour (expense rupees divided by timer hours, 2 decimals) for weeks with completed minutes. Identify the week with the highest expense per timer hour, the week with the highest net balance (income minus expense), and the week with the highest expense total.",
+    "checks": [
+      {
+        "label": "Highest expense per timer hour 2026-10-26 / 40213.33",
+        "anyOf": [
+          "2026-10-26",
+          "40,213.33",
+          "40213.33",
+          "40213.3"
+        ]
+      },
+      {
+        "label": "Highest net balance 2026-12-28 / 79169",
+        "anyOf": [
+          "2026-12-28",
+          "79,169",
+          "79169",
+          "79,169.00",
+          "7916900"
+        ]
+      },
+      {
+        "label": "Highest expense total 2026-11-30 / 55620",
+        "anyOf": [
+          "2026-11-30",
+          "55,620",
+          "55620",
+          "55,620.00",
+          "5562000"
+        ]
+      },
+      {
+        "label": "Week 2026-10-26: 30160 expense / 0 income / 3 exp txns / 1 session / 45 min",
+        "anyOf": [
+          "30,160",
+          "30160",
+          "30,160.00",
+          "3016000",
+          "45"
+        ]
+      },
+      {
+        "label": "Week 2026-11-30: 55620 expense / 88340 income / 32 exp txns / 2 income txns / 15 sessions / 1090 min / 3061.65",
+        "anyOf": [
+          "55,620",
+          "55620",
+          "88,340",
+          "88340",
+          "32",
+          "1,090",
+          "1090",
+          "3,061.65",
+          "3061.65"
+        ]
+      },
+      {
+        "label": "Week 2026-12-28: 8831 expense / 88000 income / 19 exp txns / 1 income txn / 9 sessions / 665 min / 796.78",
+        "anyOf": [
+          "8,831",
+          "8831",
+          "88,000",
+          "88000",
+          "19",
+          "665",
+          "796.78"
+        ]
+      }
+    ],
+    "mustNot": []
+  }
+]

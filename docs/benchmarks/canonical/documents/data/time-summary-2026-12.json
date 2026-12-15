@@ -1,0 +1,78 @@
+{
+  "as_of": "2026-12-15T08:00:00Z",
+  "scope": "December 1-15 snapshot; not a full-month total",
+  "currency_note": "durations are minutes; active session has null duration",
+  "session_count": 33,
+  "completed_session_count": 32,
+  "active_session_count": 1,
+  "completed_minutes": 2485,
+  "by_category": {
+    "coding": {
+      "sessions": 5,
+      "completed_sessions": 4,
+      "minutes": 570,
+      "active_sessions": 1
+    },
+    "exercise": {
+      "sessions": 2,
+      "completed_sessions": 2,
+      "minutes": 105,
+      "active_sessions": 0
+    },
+    "meetings": {
+      "sessions": 3,
+      "completed_sessions": 3,
+      "minutes": 180,
+      "active_sessions": 0
+    },
+    "planning": {
+      "sessions": 3,
+      "completed_sessions": 3,
+      "minutes": 120,
+      "active_sessions": 0
+    },
+    "reading": {
+      "sessions": 3,
+      "completed_sessions": 3,
+      "minutes": 110,
+      "active_sessions": 0
+    },
+    "research": {
+      "sessions": 2,
+      "completed_sessions": 2,
+      "minutes": 100,
+      "active_sessions": 0
+    },
+    "study": {
+      "sessions": 8,
+      "completed_sessions": 8,
+      "minutes": 855,
+      "active_sessions": 0
+    },
+    "work": {
+      "sessions": 3,
+      "completed_sessions": 3,
+      "minutes": 225,
+      "active_sessions": 0
+    },
+    "writing": {
+      "sessions": 4,
+      "completed_sessions": 4,
+      "minutes": 220,
+      "active_sessions": 0
+    }
+  },
+  "active_sessions": [
+    {
+      "id": "sess_202612_032",
+      "started_at": "2026-12-15T07:30:00Z",
+      "category": "coding",
+      "description": "Deep work: Sky benchmark harness",
+      "tags": [
+        "deep-work",
+        "sky-benchmark",
+        "coding"
+      ]
+    }
+  ]
+}

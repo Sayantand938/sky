@@ -1,0 +1,2310 @@
+[
+  {
+    "id": "timer-01",
+    "domain": "timer",
+    "query": "Using the sessions table, analyze completed timer sessions (stopped_at IS NOT NULL) in November 2026 and December 2026 separately (UTC month boundaries). For each month report the completed session count, total tracked minutes, average duration in minutes rounded to 2 decimals, total tracked hours to 1 decimal, and total row count including unfinished sessions. Also report the absolute and percent change in total tracked minutes from November to December, and identify any unfinished session id.",
+    "expected": "November 2026: 64 completed sessions (64 total rows), 4,785 minutes (79.75 h / 79.8 h), average 74.77 minutes. December 2026: 68 completed sessions out of 69 total rows (1 active session sess_202612_032), 5,035 minutes (83.92 h / 83.9 h), average 74.04 minutes. December has 250 more completed minutes than November (+5.22%, or about +5.2%).",
+    "checks": [
+      {
+        "label": "Nov completed count",
+        "anyOf": [
+          "64 completed",
+          "64 sessions",
+          "| 64 |",
+          "november 2026: 64",
+          "nov 2026: 64"
+        ]
+      },
+      {
+        "label": "Nov total minutes",
+        "anyOf": [
+          "4785",
+          "4,785"
+        ]
+      },
+      {
+        "label": "Nov average",
+        "anyOf": [
+          "74.77",
+          "74.8"
+        ]
+      },
+      {
+        "label": "Dec completed count",
+        "anyOf": [
+          "68 completed",
+          "68 sessions",
+          "| 68 |",
+          "68 timer sessions"
+        ]
+      },
+      {
+        "label": "Dec total minutes",
+        "anyOf": [
+          "5035",
+          "5,035"
+        ]
+      },
+      {
+        "label": "Dec average",
+        "anyOf": [
+          "74.04",
+          "74.0"
+        ]
+      },
+      {
+        "label": "Change minutes",
+        "anyOf": [
+          "250 minutes",
+          "250 min",
+          "+250",
+          "increase of 250",
+          "by 250"
+        ]
+      },
+      {
+        "label": "Change percent",
+        "anyOf": [
+          "5.22",
+          "5.2%",
+          "5.2 %"
+        ]
+      },
+      {
+        "label": "Dec total rows",
+        "anyOf": [
+          "69 total",
+          "69 rows",
+          "69 sessions",
+          "| 69 |",
+          "total rows 69"
+        ]
+      },
+      {
+        "label": "Active session id",
+        "anyOf": [
+          "sess_202612_032"
+        ]
+      }
+    ],
+    "mustNot": [
+      "69 completed"
+    ]
+  },
+  {
+    "id": "timer-02",
+    "domain": "timer",
+    "query": "For all completed sessions across November and December 2026 combined, report each category's completed session count, total tracked minutes, and average duration (2 decimals), sorted descending by total tracked minutes (break ties alphabetically). Then state which category has the highest average duration and which has the lowest average duration.",
+    "expected": "Combined totals: coding 21 sessions / 2,730 min / avg 130.00; study 18 / 1,740 / 96.67; work 16 / 1,095 / 68.44; writing 20 / 1,025 / 51.25; meetings 18 / 1,020 / 56.67; exercise 11 / 600 / 54.55; planning 11 / 585 / 53.18; research 7 / 555 / 79.29; reading 10 / 470 / 47.00. Highest average is coding (130.00 min); lowest average is reading (47.00 min).",
+    "checks": [
+      {
+        "label": "coding minutes",
+        "anyOf": [
+          "2730",
+          "2,730"
+        ]
+      },
+      {
+        "label": "study minutes",
+        "anyOf": [
+          "1740",
+          "1,740"
+        ]
+      },
+      {
+        "label": "work minutes",
+        "anyOf": [
+          "1095",
+          "1,095"
+        ]
+      },
+      {
+        "label": "writing minutes",
+        "anyOf": [
+          "1025",
+          "1,025"
+        ]
+      },
+      {
+        "label": "meetings minutes",
+        "anyOf": [
+          "1020",
+          "1,020"
+        ]
+      },
+      {
+        "label": "exercise minutes",
+        "anyOf": [
+          "600"
+        ]
+      },
+      {
+        "label": "planning minutes",
+        "anyOf": [
+          "585"
+        ]
+      },
+      {
+        "label": "research minutes",
+        "anyOf": [
+          "555"
+        ]
+      },
+      {
+        "label": "reading minutes",
+        "anyOf": [
+          "470"
+        ]
+      },
+      {
+        "label": "coding count/average",
+        "anyOf": [
+          "130.00",
+          "130.0",
+          "130 min"
+        ]
+      },
+      {
+        "label": "reading average",
+        "anyOf": [
+          "47.00",
+          "47.0",
+          "47 min"
+        ]
+      },
+      {
+        "label": "coding count",
+        "anyOf": [
+          "21 sessions",
+          "| 21 |",
+          "coding: 21",
+          "coding (21"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-03",
+    "domain": "timer",
+    "query": "Compare November vs December 2026 total completed minutes by category. List which categories increased and which decreased from November to December, giving November minutes, December minutes, and the absolute change for each category. Also state how many categories increased and how many decreased, and which category had the largest percentage increase.",
+    "expected": "Increased (6 categories): planning 195→390 (+195, +100%, largest percentage increase); research 195→360 (+165, +84.6%); exercise 255→345 (+90, +35.3%); work 495→600 (+105, +21.2%); writing 465→560 (+95, +20.4%); study 825→915 (+90, +10.9%). Decreased (3 categories): meetings 525→495 (-30, -5.7%); coding 1,530→1,200 (-330, -21.6%); reading 300→170 (-130, -43.3%).",
+    "checks": [
+      {
+        "label": "increased count",
+        "anyOf": [
+          "6 increased",
+          "six increased",
+          "6 categories increased",
+          "six categories increased",
+          "6 categories rose"
+        ]
+      },
+      {
+        "label": "decreased count",
+        "anyOf": [
+          "3 decreased",
+          "three decreased",
+          "3 categories decreased",
+          "three categories decreased",
+          "3 categories fell"
+        ]
+      },
+      {
+        "label": "planning delta",
+        "anyOf": [
+          "+195",
+          "195 minutes",
+          "195 min",
+          "195→390",
+          "195 -> 390",
+          "195 to 390"
+        ]
+      },
+      {
+        "label": "planning percent",
+        "anyOf": [
+          "100%",
+          "100.0%"
+        ]
+      },
+      {
+        "label": "research values",
+        "anyOf": [
+          "360",
+          "84.6",
+          "84.62"
+        ]
+      },
+      {
+        "label": "coding delta",
+        "anyOf": [
+          "-330",
+          "330 fewer",
+          "down 330",
+          "decrease of 330",
+          "330 minutes"
+        ]
+      },
+      {
+        "label": "reading delta",
+        "anyOf": [
+          "-130",
+          "130 fewer",
+          "down 130",
+          "decrease of 130",
+          "130 minutes"
+        ]
+      },
+      {
+        "label": "meetings delta",
+        "anyOf": [
+          "-30",
+          "30 fewer",
+          "down 30",
+          "decrease of 30"
+        ]
+      },
+      {
+        "label": "exercise/growth",
+        "anyOf": [
+          "345",
+          "35.3"
+        ]
+      },
+      {
+        "label": "work/writing growth",
+        "anyOf": [
+          "600",
+          "560"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-04",
+    "domain": "timer",
+    "query": "List every description that occurs at least 7 times among completed sessions across November and December 2026 combined, sorted by total session count descending, then by total minutes descending, then alphabetically. For each description give overall count, total minutes, and the November and December counts.",
+    "expected": "7 descriptions qualify: 'Client call with Nimbus Labs' 10 sessions / 600 min (Nov 5, Dec 5); 'Coding: finance aggregation endpoints' 9 / 1,140 min (Nov 4, Dec 5); 'Inbox triage and client updates' 9 / 525 min (Nov 5, Dec 4); 'SQL window functions practice' 8 / 480 min (Nov 4, Dec 4); 'Atlas migration planning and tickets' 7 / 570 min (Nov 3, Dec 4); 'Write weekly review and notes' 7 / 350 min (Nov 3, Dec 4); 'Draft documentation for document tools' 7 / 210 min (Nov 3, Dec 4).",
+    "checks": [
+      {
+        "label": "Client call total",
+        "anyOf": [
+          "600"
+        ]
+      },
+      {
+        "label": "Coding finance total",
+        "anyOf": [
+          "1140",
+          "1,140"
+        ]
+      },
+      {
+        "label": "Inbox triage total",
+        "anyOf": [
+          "525"
+        ]
+      },
+      {
+        "label": "SQL practice total",
+        "anyOf": [
+          "480"
+        ]
+      },
+      {
+        "label": "Atlas migration total",
+        "anyOf": [
+          "570"
+        ]
+      },
+      {
+        "label": "Write weekly total",
+        "anyOf": [
+          "350"
+        ]
+      },
+      {
+        "label": "Draft documentation total",
+        "anyOf": [
+          "210"
+        ]
+      },
+      {
+        "label": "Count 10",
+        "anyOf": [
+          "10 sessions",
+          "| 10 |",
+          "client call with nimbus labs' 10",
+          "client call with nimbus labs\" 10",
+          "client call with nimbus labs: 10"
+        ]
+      },
+      {
+        "label": "Seven descriptions",
+        "anyOf": [
+          "7 descriptions",
+          "seven descriptions",
+          "7 rows"
+        ]
+      },
+      {
+        "label": "Split examples",
+        "anyOf": [
+          "nov 5",
+          "5/5",
+          "5 and 5",
+          "5, dec 5",
+          "november 5, december 5",
+          "november: 5, december: 5"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-05",
+    "domain": "timer",
+    "query": "For November 2026 and December 2026 separately, identify the longest completed session(s) and shortest completed session(s) by duration. Include ties (list all), and give each session id, duration in minutes, category, and description.",
+    "expected": "November longest tie (270 min each): sess_202611_030 study 'Mock exam: distributed systems and SQL' and sess_202611_061 coding 'Coding sprint: benchmark query runner prototype'. November shortest tie (15 min each): sess_202611_009 planning 'Daily priorities check' and sess_202611_037 writing 'Quick notes capture'. December longest: sess_202612_029 study 270 min 'Deep study: SQL window functions practice'. December shortest: sess_202612_037 exercise 15 min 'Stretch and mobility break'.",
+    "checks": [
+      {
+        "label": "Nov longest study",
+        "anyOf": [
+          "sess_202611_030"
+        ]
+      },
+      {
+        "label": "Nov longest coding",
+        "anyOf": [
+          "sess_202611_061"
+        ]
+      },
+      {
+        "label": "Nov shortest planning",
+        "anyOf": [
+          "sess_202611_009"
+        ]
+      },
+      {
+        "label": "Nov shortest writing",
+        "anyOf": [
+          "sess_202611_037"
+        ]
+      },
+      {
+        "label": "Dec longest",
+        "anyOf": [
+          "sess_202612_029"
+        ]
+      },
+      {
+        "label": "Dec shortest",
+        "anyOf": [
+          "sess_202612_037"
+        ]
+      },
+      {
+        "label": "Nov longest duration",
+        "anyOf": [
+          "270"
+        ]
+      },
+      {
+        "label": "Nov shortest duration",
+        "anyOf": [
+          "15"
+        ]
+      },
+      {
+        "label": "Dec longest description",
+        "anyOf": [
+          "Deep study: SQL window functions practice"
+        ]
+      },
+      {
+        "label": "Nov shortest descriptions",
+        "anyOf": [
+          "Daily priorities check",
+          "Quick notes capture"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-06",
+    "domain": "timer",
+    "query": "Bucket completed timer sessions by duration using these buckets: <=30, 31-60, 61-90, 91-120, and >120 minutes. For November 2026 and December 2026 separately, report the session count and total minutes in each bucket.",
+    "expected": "November: <=30: 7 sessions / 180 min; 31-60: 31 / 1,575; 61-90: 12 / 945; 91-120: 5 / 555; >120: 9 / 1,530. December: <=30: 8 / 215; 31-60: 30 / 1,565; 61-90: 16 / 1,290; 91-120: 11 / 1,275; >120: 3 / 690.",
+    "checks": [
+      {
+        "label": "Nov <=30",
+        "anyOf": [
+          "180"
+        ]
+      },
+      {
+        "label": "Nov 31-60",
+        "anyOf": [
+          "1575",
+          "1,575"
+        ]
+      },
+      {
+        "label": "Nov 61-90",
+        "anyOf": [
+          "945"
+        ]
+      },
+      {
+        "label": "Nov 91-120",
+        "anyOf": [
+          "555"
+        ]
+      },
+      {
+        "label": "Nov >120",
+        "anyOf": [
+          "1530",
+          "1,530"
+        ]
+      },
+      {
+        "label": "Dec <=30",
+        "anyOf": [
+          "215"
+        ]
+      },
+      {
+        "label": "Dec 31-60",
+        "anyOf": [
+          "1565",
+          "1,565"
+        ]
+      },
+      {
+        "label": "Dec 61-90",
+        "anyOf": [
+          "1290",
+          "1,290"
+        ]
+      },
+      {
+        "label": "Dec 91-120",
+        "anyOf": [
+          "1275",
+          "1,275"
+        ]
+      },
+      {
+        "label": "Dec >120",
+        "anyOf": [
+          "690"
+        ]
+      },
+      {
+        "label": "Nov bucket counts",
+        "anyOf": [
+          "7 sessions",
+          "31 sessions",
+          "12 sessions",
+          "5 sessions",
+          "9 sessions"
+        ]
+      },
+      {
+        "label": "Dec bucket counts",
+        "anyOf": [
+          "8 sessions",
+          "30 sessions",
+          "16 sessions",
+          "11 sessions",
+          "3 sessions"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-07",
+    "domain": "timer",
+    "query": "Analyze completed sessions by UTC day of week for November 2026 and December 2026 separately. For each month identify the weekday with the most total tracked minutes and the weekday with the highest average duration, and report weekend (Sat/Sun) vs weekday session count, total minutes, and average duration.",
+    "expected": "November: Saturday has both the most total minutes (1,380 min across 12 sessions) and highest average (115.00 min); weekend totals 18 sessions / 1,725 min / avg 95.83, weekday totals 46 / 3,060 / avg 66.52. December: Saturday has the most total minutes (945 min, 11 sessions), but Sunday has the highest average (110.00 min, 6 sessions / 660 min); weekend totals 17 / 1,605 / avg 94.41, weekday totals 51 / 3,430 / avg 67.25.",
+    "checks": [
+      {
+        "label": "Nov Saturday minutes",
+        "anyOf": [
+          "1380",
+          "1,380"
+        ]
+      },
+      {
+        "label": "Nov Saturday avg",
+        "anyOf": [
+          "115.00",
+          "115.0",
+          "115 min"
+        ]
+      },
+      {
+        "label": "Nov weekend totals",
+        "anyOf": [
+          "1725",
+          "1,725",
+          "95.83",
+          "95.8"
+        ]
+      },
+      {
+        "label": "Nov weekday totals",
+        "anyOf": [
+          "3060",
+          "3,060",
+          "66.52",
+          "66.5"
+        ]
+      },
+      {
+        "label": "Dec Saturday minutes",
+        "anyOf": [
+          "945"
+        ]
+      },
+      {
+        "label": "Dec Sunday avg/minutes",
+        "anyOf": [
+          "110.00",
+          "110.0",
+          "660"
+        ]
+      },
+      {
+        "label": "Dec weekend totals",
+        "anyOf": [
+          "1605",
+          "1,605",
+          "94.41",
+          "94.4"
+        ]
+      },
+      {
+        "label": "Dec weekday totals",
+        "anyOf": [
+          "3430",
+          "3,430",
+          "67.25",
+          "67.2"
+        ]
+      },
+      {
+        "label": "Day names",
+        "anyOf": [
+          "Saturday",
+          "Sunday"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-08",
+    "domain": "timer",
+    "query": "Analyze late-night completed sessions two ways for November and December 2026 separately: (a) sessions carrying the exact tag 'late-night', and (b) sessions starting at 21:00 UTC or later. For each definition report count and total minutes by month, and list any session that starts at 21:00 UTC or later but is not tagged 'late-night' (with id, category, and minutes).",
+    "expected": "Tagged 'late-night': November 2 sessions / 315 min; December 3 / 375 min; total 5 / 690. Starting >=21:00 UTC: November 3 sessions / 450 min; December 4 / 465 min; total 7 / 915. Clock-late but untagged: sess_202611_039 (writing, 135 min, starts 2026-11-18T21:00:00Z) and sess_202612_025 (writing, 90 min, starts 2026-12-11T21:30:00Z).",
+    "checks": [
+      {
+        "label": "Tagged Nov",
+        "anyOf": [
+          "315"
+        ]
+      },
+      {
+        "label": "Tagged Dec",
+        "anyOf": [
+          "375"
+        ]
+      },
+      {
+        "label": "Tagged total",
+        "anyOf": [
+          "690",
+          "5 sessions",
+          "5 / 690"
+        ]
+      },
+      {
+        "label": "Clock Nov",
+        "anyOf": [
+          "450"
+        ]
+      },
+      {
+        "label": "Clock Dec",
+        "anyOf": [
+          "465"
+        ]
+      },
+      {
+        "label": "Clock total",
+        "anyOf": [
+          "915",
+          "7 sessions",
+          "7 / 915"
+        ]
+      },
+      {
+        "label": "Untagged Nov id",
+        "anyOf": [
+          "sess_202611_039"
+        ]
+      },
+      {
+        "label": "Untagged Dec id",
+        "anyOf": [
+          "sess_202612_025"
+        ]
+      },
+      {
+        "label": "Untagged durations",
+        "anyOf": [
+          "135",
+          "90"
+        ]
+      },
+      {
+        "label": "Counts by month",
+        "anyOf": [
+          "2 sessions",
+          "3 sessions",
+          "4 sessions"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-09",
+    "domain": "timer",
+    "query": "Find all completed timer sessions whose started_at and stopped_at fall on different UTC calendar dates (crossing midnight). List each session id, category, start time, end time, and duration in minutes. Also report how many there are, their total minutes, and the per-month count and minutes.",
+    "expected": "There are 4 sessions crossing UTC midnight, totaling 615 minutes: sess_202611_015 coding 2026-11-07T22:30:00Z to 2026-11-08T01:15:00Z (165 min); sess_202611_046 reading 2026-11-21T23:00:00Z to 2026-11-22T01:30:00Z (150 min); sess_202612_012 coding 2026-12-05T22:45:00Z to 2026-12-06T02:15:00Z (210 min); sess_202612_043 planning 2026-12-19T23:10:00Z to 2026-12-20T00:40:00Z (90 min). November has 2 / 315 min; December has 2 / 300 min.",
+    "checks": [
+      {
+        "label": "Count 4",
+        "anyOf": [
+          "4 sessions",
+          "four sessions",
+          "count: 4",
+          "total: 4",
+          "4 completed"
+        ]
+      },
+      {
+        "label": "Total minutes",
+        "anyOf": [
+          "615"
+        ]
+      },
+      {
+        "label": "Nov id 015",
+        "anyOf": [
+          "sess_202611_015"
+        ]
+      },
+      {
+        "label": "Nov id 046",
+        "anyOf": [
+          "sess_202611_046"
+        ]
+      },
+      {
+        "label": "Dec id 012",
+        "anyOf": [
+          "sess_202612_012"
+        ]
+      },
+      {
+        "label": "Dec id 043",
+        "anyOf": [
+          "sess_202612_043"
+        ]
+      },
+      {
+        "label": "Durations",
+        "anyOf": [
+          "165",
+          "150",
+          "210",
+          "90"
+        ]
+      },
+      {
+        "label": "Monthly split",
+        "anyOf": [
+          "315",
+          "300"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-10",
+    "domain": "timer",
+    "query": "Inspect the sessions table and determine the current active timer session. Report how many sessions are active (stopped_at IS NULL), the active session's id, started_at, category, tags, and description. Also report the total number of session rows, the total completed session count, and completed counts for November and December 2026. Do not invent an elapsed duration for the active session.",
+    "expected": "Exactly 1 active session: sess_202612_032, started_at 2026-12-15T07:30:00Z, category coding, tags [\"deep-work\",\"sky-benchmark\",\"coding\"], description 'Deep work: Sky benchmark harness'. Total rows: 133 (132 completed). Completed: November 64; December 68 (69 December rows including the active one). Its duration is undefined/NULL until stopped.",
+    "checks": [
+      {
+        "label": "Active count",
+        "anyOf": [
+          "1 active",
+          "one active",
+          "exactly 1"
+        ]
+      },
+      {
+        "label": "Active id",
+        "anyOf": [
+          "sess_202612_032"
+        ]
+      },
+      {
+        "label": "Start time",
+        "anyOf": [
+          "2026-12-15T07:30:00Z",
+          "2026-12-15 07:30:00Z",
+          "2026-12-15t07:30"
+        ]
+      },
+      {
+        "label": "Category",
+        "anyOf": [
+          "coding"
+        ]
+      },
+      {
+        "label": "Tags",
+        "anyOf": [
+          "deep-work",
+          "sky-benchmark"
+        ]
+      },
+      {
+        "label": "Description",
+        "anyOf": [
+          "Deep work: Sky benchmark harness"
+        ]
+      },
+      {
+        "label": "Total rows",
+        "anyOf": [
+          "133"
+        ]
+      },
+      {
+        "label": "Completed total",
+        "anyOf": [
+          "132"
+        ]
+      },
+      {
+        "label": "Month counts",
+        "anyOf": [
+          "64",
+          "68"
+        ]
+      },
+      {
+        "label": "No duration",
+        "anyOf": [
+          "undefined",
+          "null",
+          "not stopped",
+          "unfinished",
+          "no duration"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-11",
+    "domain": "timer",
+    "query": "Combine coding and study completed sessions. For November 2026 and December 2026 separately, report their combined session count, combined total minutes, combined average duration, and their percentage share of each month's total completed minutes. Compare that with all other categories combined in each month.",
+    "expected": "November: coding+study 20 sessions, 2,355 minutes, average 117.75 min, 49.22% of November's 4,785 completed minutes (other categories: 44 sessions, 2,430 min, 50.78%). December: coding+study 19 sessions, 2,115 minutes, average 111.32 min, 42.01% of December's 5,035 completed minutes (other categories: 49 sessions, 2,920 min, 57.99%).",
+    "checks": [
+      {
+        "label": "Nov combined minutes",
+        "anyOf": [
+          "2355",
+          "2,355"
+        ]
+      },
+      {
+        "label": "Nov combined count",
+        "anyOf": [
+          "20 sessions",
+          "| 20 |"
+        ]
+      },
+      {
+        "label": "Nov combined share",
+        "anyOf": [
+          "49.22",
+          "49.2%",
+          "49.2 %"
+        ]
+      },
+      {
+        "label": "Nov average",
+        "anyOf": [
+          "117.75",
+          "117.8"
+        ]
+      },
+      {
+        "label": "Nov other minutes",
+        "anyOf": [
+          "2430",
+          "2,430",
+          "50.78",
+          "50.8"
+        ]
+      },
+      {
+        "label": "Dec combined minutes",
+        "anyOf": [
+          "2115",
+          "2,115"
+        ]
+      },
+      {
+        "label": "Dec combined count",
+        "anyOf": [
+          "19 sessions",
+          "| 19 |"
+        ]
+      },
+      {
+        "label": "Dec combined share",
+        "anyOf": [
+          "42.01",
+          "42.0%",
+          "42.0 %",
+          "42.01%"
+        ]
+      },
+      {
+        "label": "Dec average",
+        "anyOf": [
+          "111.32",
+          "111.3"
+        ]
+      },
+      {
+        "label": "Dec other minutes",
+        "anyOf": [
+          "2920",
+          "2,920",
+          "57.99",
+          "58.0"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-12",
+    "domain": "timer",
+    "query": "Split November and December 2026 into first half (calendar day 1-15) and second half (day 16 through month end). Using completed sessions only, report for each of the four half-month periods the session count, total minutes, and average duration (2 decimals). Identify which half-month has the highest average duration.",
+    "expected": "Nov 1-15: 31 sessions / 2,305 min / avg 74.35; Nov 16-30: 33 / 2,480 / avg 75.15; Dec 1-15: 32 / 2,485 / avg 77.66 (the active session starting Dec 15 is excluded); Dec 16-31: 36 / 2,550 / avg 70.83. Highest average: December 1-15 at 77.66 min.",
+    "checks": [
+      {
+        "label": "Nov first half",
+        "anyOf": [
+          "2305",
+          "2,305",
+          "31 sessions"
+        ]
+      },
+      {
+        "label": "Nov second half",
+        "anyOf": [
+          "2480",
+          "2,480",
+          "33 sessions"
+        ]
+      },
+      {
+        "label": "Dec first half",
+        "anyOf": [
+          "2485",
+          "2,485",
+          "32 sessions"
+        ]
+      },
+      {
+        "label": "Dec second half",
+        "anyOf": [
+          "2550",
+          "2,550",
+          "36 sessions"
+        ]
+      },
+      {
+        "label": "Highest avg",
+        "anyOf": [
+          "77.66",
+          "77.7"
+        ]
+      },
+      {
+        "label": "Averages",
+        "anyOf": [
+          "74.35",
+          "75.15",
+          "70.83"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-13",
+    "domain": "timer",
+    "query": "Group completed sessions by UTC start-hour blocks: 00:00-05:59, 06:00-11:59, 12:00-17:59, and 18:00-23:59. For November 2026 and December 2026 separately, report the session count and total minutes in each block.",
+    "expected": "November: 00:00-05:59 30 sessions / 2,175 min; 06:00-11:59 9 / 1,035; 12:00-17:59 22 / 1,125; 18:00-23:59 3 / 450. December: 00:00-05:59 30 / 2,295; 06:00-11:59 9 / 980; 12:00-17:59 25 / 1,295; 18:00-23:59 4 / 465. (Active session excluded.)",
+    "checks": [
+      {
+        "label": "Nov 00-06",
+        "anyOf": [
+          "2175",
+          "2,175"
+        ]
+      },
+      {
+        "label": "Nov 06-12",
+        "anyOf": [
+          "1035",
+          "1,035"
+        ]
+      },
+      {
+        "label": "Nov 12-18",
+        "anyOf": [
+          "1125",
+          "1,125"
+        ]
+      },
+      {
+        "label": "Nov 18-24",
+        "anyOf": [
+          "450"
+        ]
+      },
+      {
+        "label": "Dec 00-06",
+        "anyOf": [
+          "2295",
+          "2,295"
+        ]
+      },
+      {
+        "label": "Dec 06-12",
+        "anyOf": [
+          "980"
+        ]
+      },
+      {
+        "label": "Dec 12-18",
+        "anyOf": [
+          "1295",
+          "1,295"
+        ]
+      },
+      {
+        "label": "Dec 18-24",
+        "anyOf": [
+          "465"
+        ]
+      },
+      {
+        "label": "Nov counts",
+        "anyOf": [
+          "30 sessions",
+          "9 sessions",
+          "22 sessions",
+          "3 sessions"
+        ]
+      },
+      {
+        "label": "Dec counts",
+        "anyOf": [
+          "30 sessions",
+          "25 sessions",
+          "4 sessions"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-14",
+    "domain": "timer",
+    "query": "Using completed sessions, identify for November 2026: the date with the highest number of sessions and the date with the highest total tracked minutes; and for December 2026: the date with the highest total tracked minutes, the maximum number of sessions on any date, and how many dates had exactly that maximum session count. Give counts/minutes for each identified date.",
+    "expected": "November: 2026-11-18 had the most sessions (4 sessions, 255 min); 2026-11-14 had the highest total minutes (405 min across 3 sessions). December: 2026-12-05 had the highest total minutes (345 min across 3 sessions); the maximum session count on any December date is 3, achieved on 9 dates (Dec 3, 5, 8, 11, 17, 19, 24, 26, and 31).",
+    "checks": [
+      {
+        "label": "Nov busiest date",
+        "anyOf": [
+          "2026-11-18",
+          "November 18",
+          "Nov 18"
+        ]
+      },
+      {
+        "label": "Nov max count",
+        "anyOf": [
+          "4 sessions",
+          "4 completed",
+          "| 4 |"
+        ]
+      },
+      {
+        "label": "Nov busiest minutes",
+        "anyOf": [
+          "255"
+        ]
+      },
+      {
+        "label": "Nov max minutes date",
+        "anyOf": [
+          "2026-11-14",
+          "November 14",
+          "Nov 14"
+        ]
+      },
+      {
+        "label": "Nov max minutes",
+        "anyOf": [
+          "405"
+        ]
+      },
+      {
+        "label": "Dec max minutes date",
+        "anyOf": [
+          "2026-12-05",
+          "December 5",
+          "Dec 5"
+        ]
+      },
+      {
+        "label": "Dec max minutes",
+        "anyOf": [
+          "345"
+        ]
+      },
+      {
+        "label": "Dec max count",
+        "anyOf": [
+          "3 sessions",
+          "maximum of 3",
+          "max 3",
+          "3 per day"
+        ]
+      },
+      {
+        "label": "Dec tied dates count",
+        "anyOf": [
+          "9 dates",
+          "nine dates",
+          "9 December dates"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-15",
+    "domain": "timer",
+    "query": "Across completed sessions in November and December 2026 combined, how many distinct descriptions exist and how many appear in both months? Also list the descriptions that occur at least 4 times in BOTH November and December, with each month's count.",
+    "expected": "There are 40 distinct descriptions among completed sessions; 20 of them appear in both November and December. Four descriptions occur at least 4 times in each month: 'Client call with Nimbus Labs' (Nov 5, Dec 5); 'Coding: finance aggregation endpoints' (Nov 4, Dec 5); 'Inbox triage and client updates' (Nov 5, Dec 4); 'SQL window functions practice' (Nov 4, Dec 4).",
+    "checks": [
+      {
+        "label": "Distinct descriptions",
+        "anyOf": [
+          "40 distinct",
+          "40 descriptions",
+          "total 40",
+          "| 40 |"
+        ]
+      },
+      {
+        "label": "Both months descriptions",
+        "anyOf": [
+          "20 descriptions",
+          "20 of them",
+          "20 appear",
+          "20 in both",
+          "| 20 |"
+        ]
+      },
+      {
+        "label": "Client call",
+        "anyOf": [
+          "Client call with Nimbus Labs"
+        ]
+      },
+      {
+        "label": "Coding finance",
+        "anyOf": [
+          "Coding: finance aggregation endpoints"
+        ]
+      },
+      {
+        "label": "Inbox triage",
+        "anyOf": [
+          "Inbox triage and client updates"
+        ]
+      },
+      {
+        "label": "SQL practice",
+        "anyOf": [
+          "SQL window functions practice"
+        ]
+      },
+      {
+        "label": "Counts 5/5",
+        "anyOf": [
+          "5/5",
+          "5 and 5",
+          "nov 5",
+          "november 5, december 5",
+          "5, dec 5"
+        ]
+      },
+      {
+        "label": "Counts 4/5 or 5/4",
+        "anyOf": [
+          "4/5",
+          "5/4",
+          "4, dec 5",
+          "5, dec 4",
+          "4 and 5",
+          "5 and 4"
+        ]
+      },
+      {
+        "label": "SQL counts 4/4",
+        "anyOf": [
+          "4/4",
+          "4 and 4"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-16",
+    "domain": "timer",
+    "query": "For November and December 2026 separately, compare completed sessions carrying the exact tag 'atlas' against those not carrying it. Report for each group: session count, total minutes, average duration (2 decimals), and the atlas-tagged share of that month's completed minutes (2 decimals). Which month has the higher atlas share?",
+    "expected": "November: atlas 20 sessions / 1,875 min / avg 93.75 / share 39.18%; non-atlas 44 / 2,910 / avg 66.14. December: atlas 19 / 1,545 / avg 81.32 / share 30.69%; non-atlas 49 / 3,490 / avg 71.22. November has the higher atlas share (39.18% vs 30.69%).",
+    "checks": [
+      {
+        "label": "Nov atlas count/min",
+        "anyOf": [
+          "1875",
+          "1,875",
+          "20 sessions"
+        ]
+      },
+      {
+        "label": "Nov atlas avg",
+        "anyOf": [
+          "93.75",
+          "93.8"
+        ]
+      },
+      {
+        "label": "Nov non-atlas",
+        "anyOf": [
+          "2910",
+          "2,910",
+          "66.14",
+          "66.1"
+        ]
+      },
+      {
+        "label": "Nov share",
+        "anyOf": [
+          "39.18",
+          "39.2%",
+          "39.2 %"
+        ]
+      },
+      {
+        "label": "Dec atlas count/min",
+        "anyOf": [
+          "1545",
+          "1,545",
+          "19 sessions"
+        ]
+      },
+      {
+        "label": "Dec atlas avg",
+        "anyOf": [
+          "81.32",
+          "81.3"
+        ]
+      },
+      {
+        "label": "Dec non-atlas",
+        "anyOf": [
+          "3490",
+          "3,490",
+          "71.22",
+          "71.2"
+        ]
+      },
+      {
+        "label": "Dec share",
+        "anyOf": [
+          "30.69",
+          "30.7%",
+          "30.7 %"
+        ]
+      },
+      {
+        "label": "Higher month",
+        "anyOf": [
+          "November",
+          "Nov"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-17",
+    "domain": "timer",
+    "query": "Analyze completed sessions tagged 'sky-benchmark'. Report per-month session count and total minutes for November and December 2026, combined total count/minutes, combined breakdown by category (count and minutes), and identify the longest such session (id, category, minutes, description).",
+    "expected": "November: 7 sessions / 555 min; December: 9 / 690 min; combined 16 sessions / 1,245 min. Combined category breakdown: research 7 sessions / 555 min; writing 7 / 210; coding 2 / 480. Longest is sess_202611_061, coding, 270 minutes, 'Coding sprint: benchmark query runner prototype'.",
+    "checks": [
+      {
+        "label": "Nov count/min",
+        "anyOf": [
+          "555",
+          "7 sessions"
+        ]
+      },
+      {
+        "label": "Dec count/min",
+        "anyOf": [
+          "690",
+          "9 sessions"
+        ]
+      },
+      {
+        "label": "Combined total",
+        "anyOf": [
+          "1245",
+          "1,245",
+          "16 sessions"
+        ]
+      },
+      {
+        "label": "Research group",
+        "anyOf": [
+          "555"
+        ]
+      },
+      {
+        "label": "Writing group",
+        "anyOf": [
+          "210"
+        ]
+      },
+      {
+        "label": "Coding group",
+        "anyOf": [
+          "480"
+        ]
+      },
+      {
+        "label": "Longest id",
+        "anyOf": [
+          "sess_202611_061"
+        ]
+      },
+      {
+        "label": "Longest duration",
+        "anyOf": [
+          "270"
+        ]
+      },
+      {
+        "label": "Longest description",
+        "anyOf": [
+          "Coding sprint: benchmark query runner prototype"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-18",
+    "domain": "timer",
+    "query": "Define 'marathon' sessions as completed sessions lasting at least 120 minutes. For November and December 2026 separately, report marathon session count, total minutes, their percentage share of that month's total completed minutes (2 decimals), and the category breakdown (counts) of marathon sessions.",
+    "expected": "November: 11 marathon sessions, 1,770 minutes, 36.99% of November's 4,785 minutes; categories coding 8, study 1, writing 1, reading 1. December: 11 marathon sessions, 1,650 minutes, 32.77% of December's 5,035 minutes; categories coding 7, study 1, research 1, exercise 1, planning 1.",
+    "checks": [
+      {
+        "label": "Nov count/min",
+        "anyOf": [
+          "1770",
+          "1,770",
+          "11 marathon",
+          "11 sessions"
+        ]
+      },
+      {
+        "label": "Nov share",
+        "anyOf": [
+          "36.99",
+          "37.0%",
+          "37.0 %"
+        ]
+      },
+      {
+        "label": "Dec count/min",
+        "anyOf": [
+          "1650",
+          "1,650",
+          "11 marathon",
+          "11 sessions"
+        ]
+      },
+      {
+        "label": "Dec share",
+        "anyOf": [
+          "32.77",
+          "32.8%",
+          "32.8 %"
+        ]
+      },
+      {
+        "label": "Nov categories",
+        "anyOf": [
+          "coding 8",
+          "coding: 8",
+          "coding (8",
+          "8 coding"
+        ]
+      },
+      {
+        "label": "Dec categories",
+        "anyOf": [
+          "coding 7",
+          "coding: 7",
+          "coding (7",
+          "7 coding"
+        ]
+      },
+      {
+        "label": "Other categories",
+        "anyOf": [
+          "research 1",
+          "research: 1",
+          "exercise 1",
+          "planning 1",
+          "writing 1",
+          "reading 1"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-19",
+    "domain": "timer",
+    "query": "Define 'short' sessions as completed sessions lasting 30 minutes or less. For November and December 2026 separately, report short session count, total minutes, their percentage share of that month's completed session count and total minutes (2 decimals), and the category breakdown (counts).",
+    "expected": "November: 7 short sessions, 180 minutes, 10.94% of 64 sessions, 3.76% of 4,785 minutes; categories writing 4, reading 2, planning 1. December: 8 short sessions, 215 minutes, 11.76% of 68 sessions, 4.27% of 5,035 minutes; categories writing 4, reading 3, exercise 1.",
+    "checks": [
+      {
+        "label": "Nov count/min",
+        "anyOf": [
+          "180",
+          "7 short",
+          "7 sessions"
+        ]
+      },
+      {
+        "label": "Nov count share",
+        "anyOf": [
+          "10.94",
+          "10.9%",
+          "10.9 %"
+        ]
+      },
+      {
+        "label": "Nov minute share",
+        "anyOf": [
+          "3.76",
+          "3.8%",
+          "3.8 %"
+        ]
+      },
+      {
+        "label": "Dec count/min",
+        "anyOf": [
+          "215",
+          "8 short",
+          "8 sessions"
+        ]
+      },
+      {
+        "label": "Dec count share",
+        "anyOf": [
+          "11.76",
+          "11.8%",
+          "11.8 %"
+        ]
+      },
+      {
+        "label": "Dec minute share",
+        "anyOf": [
+          "4.27",
+          "4.3%",
+          "4.3 %"
+        ]
+      },
+      {
+        "label": "Nov categories",
+        "anyOf": [
+          "writing 4",
+          "writing: 4",
+          "reading 2",
+          "planning 1"
+        ]
+      },
+      {
+        "label": "Dec categories",
+        "anyOf": [
+          "reading 3",
+          "exercise 1",
+          "writing: 4",
+          "writing 4"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-20",
+    "domain": "timer",
+    "query": "Find all completed sessions that both started on a UTC weekend (Saturday or Sunday) AND lasted at least 120 minutes. List each session id, date, duration, and category. Report total count and minutes, plus per-month count/minutes and which month has more such sessions.",
+    "expected": "11 weekend long sessions totaling 2,025 minutes. November has 6 sessions / 1,095 min: sess_202611_015 (165), sess_202611_017 (120), sess_202611_030 (270), sess_202611_045 (120), sess_202611_046 (150), sess_202611_061 (270). December has 5 sessions / 930 min: sess_202612_012 (210), sess_202612_027 (120), sess_202612_029 (270), sess_202612_045 (210), sess_202612_059 (120). November has more (6 vs 5).",
+    "checks": [
+      {
+        "label": "Total count",
+        "anyOf": [
+          "11 weekend",
+          "11 sessions",
+          "eleven sessions",
+          "| 11 |"
+        ]
+      },
+      {
+        "label": "Total minutes",
+        "anyOf": [
+          "2025",
+          "2,025"
+        ]
+      },
+      {
+        "label": "Nov count/min",
+        "anyOf": [
+          "1095",
+          "1,095",
+          "6 sessions"
+        ]
+      },
+      {
+        "label": "Dec count/min",
+        "anyOf": [
+          "930",
+          "5 sessions"
+        ]
+      },
+      {
+        "label": "Nov id 015",
+        "anyOf": [
+          "sess_202611_015"
+        ]
+      },
+      {
+        "label": "Nov id 017",
+        "anyOf": [
+          "sess_202611_017"
+        ]
+      },
+      {
+        "label": "Nov id 030",
+        "anyOf": [
+          "sess_202611_030"
+        ]
+      },
+      {
+        "label": "Nov id 045",
+        "anyOf": [
+          "sess_202611_045"
+        ]
+      },
+      {
+        "label": "Nov id 046",
+        "anyOf": [
+          "sess_202611_046"
+        ]
+      },
+      {
+        "label": "Nov id 061",
+        "anyOf": [
+          "sess_202611_061"
+        ]
+      },
+      {
+        "label": "Dec id 012",
+        "anyOf": [
+          "sess_202612_012"
+        ]
+      },
+      {
+        "label": "Dec id 027",
+        "anyOf": [
+          "sess_202612_027"
+        ]
+      },
+      {
+        "label": "Dec id 029",
+        "anyOf": [
+          "sess_202612_029"
+        ]
+      },
+      {
+        "label": "Dec id 045",
+        "anyOf": [
+          "sess_202612_045"
+        ]
+      },
+      {
+        "label": "Dec id 059",
+        "anyOf": [
+          "sess_202612_059"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-21",
+    "domain": "timer",
+    "query": "Considering only completed sessions ordered by started_at, compute the idle gap in minutes between each session's stopped_at and the next completed session's started_at. Identify the longest gap overall (with preceding and following session ids and timestamps), and the longest gap in November and the longest gap in December (including any ties).",
+    "expected": "Longest overall gap is 1,430 minutes (23 h 50 min) from sess_202611_047 stopped_at 2026-11-22T02:40:00Z to sess_202611_048 started_at 2026-11-23T02:30:00Z. November's longest is that same 1,430-minute gap. December's longest is 1,425 minutes, tied between sess_202612_013→sess_202612_014 (2026-12-06T02:45Z to 2026-12-07T02:30Z) and sess_202612_060→sess_202612_061 (2026-12-27T02:15Z to 2026-12-28T02:00Z).",
+    "checks": [
+      {
+        "label": "Overall gap",
+        "anyOf": [
+          "1430",
+          "1,430",
+          "23 hours 50",
+          "23h 50",
+          "23h50"
+        ]
+      },
+      {
+        "label": "Nov surrounding ids",
+        "anyOf": [
+          "sess_202611_047",
+          "sess_202611_048"
+        ]
+      },
+      {
+        "label": "Nov timestamps",
+        "anyOf": [
+          "2026-11-22T02:40",
+          "2026-11-23T02:30"
+        ]
+      },
+      {
+        "label": "Dec gap",
+        "anyOf": [
+          "1425",
+          "1,425"
+        ]
+      },
+      {
+        "label": "Dec tie 1",
+        "anyOf": [
+          "sess_202612_013",
+          "sess_202612_014"
+        ]
+      },
+      {
+        "label": "Dec tie 2",
+        "anyOf": [
+          "sess_202612_060",
+          "sess_202612_061"
+        ]
+      },
+      {
+        "label": "Tie mention",
+        "anyOf": [
+          "tie",
+          "two gaps",
+          "both"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-22",
+    "domain": "timer",
+    "query": "Analyze completed sessions on these four boundary dates: 2026-11-01, 2026-11-30, 2026-12-01, and 2026-12-31 (UTC). For each date report session count, total minutes, and the longest single session duration; identify the date with the longest single session and its session id.",
+    "expected": "2026-11-01: 1 session, 45 min, longest 45 (sess_202611_001). 2026-11-30: 2 sessions, 105 min, longest 60 (sess_202611_064). 2026-12-01: 2 sessions, 125 min, longest 75 (sess_202612_001). 2026-12-31: 3 sessions, 245 min, longest 120 (sess_202612_069, planning). Longest single session across these dates is 120 minutes on 2026-12-31, sess_202612_069.",
+    "checks": [
+      {
+        "label": "Nov 1",
+        "anyOf": [
+          "45",
+          "sess_202611_001"
+        ]
+      },
+      {
+        "label": "Nov 30",
+        "anyOf": [
+          "105",
+          "sess_202611_064"
+        ]
+      },
+      {
+        "label": "Dec 1",
+        "anyOf": [
+          "125",
+          "sess_202612_001"
+        ]
+      },
+      {
+        "label": "Dec 31",
+        "anyOf": [
+          "245",
+          "sess_202612_069"
+        ]
+      },
+      {
+        "label": "Dec 31 count",
+        "anyOf": [
+          "3 sessions",
+          "3 completed"
+        ]
+      },
+      {
+        "label": "Longest boundary",
+        "anyOf": [
+          "120"
+        ]
+      },
+      {
+        "label": "Dates present",
+        "anyOf": [
+          "2026-11-01",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-31"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-23",
+    "domain": "timer",
+    "query": "Rank categories by total completed minutes in November 2026 and again in December 2026 (1 = highest; break any tie alphabetically). Report the full ranking order for each month, each category's Nov and Dec rank, and the rank change. Identify which category(ies) improved most and which declined most.",
+    "expected": "November ranking: 1 coding, 2 study, 3 meetings, 4 work, 5 writing, 6 reading, 7 exercise, 8 planning, 9 research (planning and research tie at 195 min; alphabetical). December ranking: 1 coding, 2 study, 3 work, 4 writing, 5 meetings, 6 planning, 7 research, 8 exercise, 9 reading. Changes: writing 5→4 (+1), work 4→3 (+1), meetings 3→5 (-2), reading 6→9 (-3), exercise 7→8 (-1), planning 8→6 (+2), research 9→7 (+2), coding 1→1, study 2→2. Largest improvement: planning and research (+2 each); largest decline: reading (-3).",
+    "checks": [
+      {
+        "label": "Nov order start",
+        "anyOf": [
+          "coding",
+          "study",
+          "meetings"
+        ]
+      },
+      {
+        "label": "Dec order start",
+        "anyOf": [
+          "coding",
+          "study",
+          "work",
+          "writing"
+        ]
+      },
+      {
+        "label": "Reading decline",
+        "anyOf": [
+          "6 to 9",
+          "6→9",
+          "6->9",
+          "6th to 9th",
+          "from 6 to 9",
+          "-3",
+          "3 places"
+        ]
+      },
+      {
+        "label": "Planning improvement",
+        "anyOf": [
+          "8 to 6",
+          "8→6",
+          "8->6",
+          "8th to 6th",
+          "from 8 to 6"
+        ]
+      },
+      {
+        "label": "Research improvement",
+        "anyOf": [
+          "9 to 7",
+          "9→7",
+          "9->7",
+          "9th to 7th",
+          "from 9 to 7"
+        ]
+      },
+      {
+        "label": "Meetings decline",
+        "anyOf": [
+          "3 to 5",
+          "3→5",
+          "3->5",
+          "3rd to 5th",
+          "from 3 to 5"
+        ]
+      },
+      {
+        "label": "Writing improvement",
+        "anyOf": [
+          "5 to 4",
+          "5→4",
+          "5->4",
+          "5th to 4th",
+          "from 5 to 4"
+        ]
+      },
+      {
+        "label": "Work improvement",
+        "anyOf": [
+          "4 to 3",
+          "4→3",
+          "4->3",
+          "4th to 3rd",
+          "from 4 to 3"
+        ]
+      },
+      {
+        "label": "Exercise decline",
+        "anyOf": [
+          "7 to 8",
+          "7→8",
+          "7->8",
+          "7th to 8th",
+          "from 7 to 8"
+        ]
+      },
+      {
+        "label": "Largest improvement",
+        "anyOf": [
+          "+2",
+          "2 places",
+          "+2 places",
+          "planning and research"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-24",
+    "domain": "timer",
+    "query": "Find completed sessions whose description contains 'SQL' (case-insensitive). For November and December 2026 separately report count, total minutes, minimum and maximum duration, and category breakdown (counts). How many of these are also tagged 'sql', and which sessions with SQL in the description lack the 'sql' tag?",
+    "expected": "November: 7 sessions / 570 min / min 30 / max 270; categories study 5, reading 2; 6 are tagged sql, 1 is not: sess_202611_030 ('Mock exam: distributed systems and SQL'). December: 8 sessions / 780 min / min 30 / max 270; categories study 5, reading 2, coding 1; 7 are tagged sql, 1 is not: sess_202612_012 ('Hackathon warm-up: streaming SQL guard tests'). Combined 15 sessions / 1,350 min.",
+    "checks": [
+      {
+        "label": "Nov count/min",
+        "anyOf": [
+          "570",
+          "7 sessions"
+        ]
+      },
+      {
+        "label": "Dec count/min",
+        "anyOf": [
+          "780",
+          "8 sessions"
+        ]
+      },
+      {
+        "label": "Combined total",
+        "anyOf": [
+          "1350",
+          "1,350",
+          "15 sessions"
+        ]
+      },
+      {
+        "label": "Min/max",
+        "anyOf": [
+          "30",
+          "270"
+        ]
+      },
+      {
+        "label": "Nov categories",
+        "anyOf": [
+          "study 5",
+          "study: 5",
+          "reading 2"
+        ]
+      },
+      {
+        "label": "Dec categories",
+        "anyOf": [
+          "reading 2",
+          "coding 1"
+        ]
+      },
+      {
+        "label": "Untagged Nov",
+        "anyOf": [
+          "sess_202611_030"
+        ]
+      },
+      {
+        "label": "Untagged Dec",
+        "anyOf": [
+          "sess_202612_012"
+        ]
+      },
+      {
+        "label": "Tagged counts",
+        "anyOf": [
+          "6 tagged",
+          "6 are tagged",
+          "six tagged",
+          "7 tagged",
+          "7 are tagged",
+          "seven tagged"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-25",
+    "domain": "timer",
+    "query": "Compute total completed minutes by exact tag for November and December 2026 separately. Report the top 3 tags by total minutes for each month with session counts and minutes. Also identify the tag with the largest absolute increase in total minutes from November to December and the tag with the largest absolute decrease, giving both months' values and the change.",
+    "expected": "November top 3 tags: atlas 20 sessions / 1,875 min; backend 7 / 855; study 9 / 825. December top 3 tags: atlas 19 / 1,545; study 9 / 915; backend 8 / 870. Largest absolute increase: sql, 300→570 (+270). Largest absolute decrease: atlas, 1,875→1,545 (-330).",
+    "checks": [
+      {
+        "label": "Nov top1",
+        "anyOf": [
+          "1875",
+          "1,875"
+        ]
+      },
+      {
+        "label": "Nov top2/3",
+        "anyOf": [
+          "855",
+          "825"
+        ]
+      },
+      {
+        "label": "Dec top1",
+        "anyOf": [
+          "1545",
+          "1,545"
+        ]
+      },
+      {
+        "label": "Dec top2/3",
+        "anyOf": [
+          "915",
+          "870"
+        ]
+      },
+      {
+        "label": "Largest increase tag/value",
+        "anyOf": [
+          "sql",
+          "300",
+          "570",
+          "+270",
+          "270"
+        ]
+      },
+      {
+        "label": "Largest decrease tag/value",
+        "anyOf": [
+          "atlas",
+          "-330",
+          "330",
+          "1545",
+          "1875"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-26",
+    "domain": "timer",
+    "query": "Group all completed sessions across November and December 2026 by Monday-Sunday calendar week based on started_at (use the week's Monday date as week start). For each week report week start date, session count, and total minutes. Identify the week with the most total minutes and all weeks tied for the most sessions.",
+    "expected": "10 weeks: week of 2026-10-26: 1 session / 45 min; 2026-11-02: 16 / 1,130; 2026-11-09: 14 / 1,130; 2026-11-16: 16 / 1,185; 2026-11-23: 15 / 1,190; 2026-11-30: 15 / 1,090; 2026-12-07: 16 / 1,295; 2026-12-14: 15 / 1,075; 2026-12-21: 15 / 1,015; 2026-12-28: 9 / 665. Most minutes: week of 2026-12-07 (1,295 min). Most sessions: 16, tied by weeks of 2026-11-02, 2026-11-16, and 2026-12-07.",
+    "checks": [
+      {
+        "label": "Week count",
+        "anyOf": [
+          "10 weeks",
+          "ten weeks"
+        ]
+      },
+      {
+        "label": "Peak week date",
+        "anyOf": [
+          "2026-12-07",
+          "Dec 7",
+          "December 7"
+        ]
+      },
+      {
+        "label": "Peak week minutes",
+        "anyOf": [
+          "1295",
+          "1,295"
+        ]
+      },
+      {
+        "label": "Tied 16 weeks",
+        "anyOf": [
+          "2026-11-02",
+          "2026-11-16",
+          "three weeks",
+          "3 weeks",
+          "tied"
+        ]
+      },
+      {
+        "label": "Boundary week 10-26",
+        "anyOf": [
+          "2026-10-26",
+          "45"
+        ]
+      },
+      {
+        "label": "Boundary week 12-28",
+        "anyOf": [
+          "2026-12-28",
+          "665"
+        ]
+      },
+      {
+        "label": "Mid weeks",
+        "anyOf": [
+          "1130",
+          "1,130",
+          "1185",
+          "1,185",
+          "1190",
+          "1,190",
+          "1090",
+          "1,090",
+          "1075",
+          "1,075",
+          "1015",
+          "1,015"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-27",
+    "domain": "timer",
+    "query": "List all sessions (including any active session) whose started_at is from 2026-12-14T00:00:00Z through 2026-12-16T23:59:59Z inclusive, in chronological order. For each give id, started_at, stopped_at (or active/NULL), category, and duration in minutes if completed. Report total rows, completed row count, total completed minutes in the window, and identify the active session.",
+    "expected": "6 rows total, 5 completed, totaling 385 completed minutes: sess_202612_030 (2026-12-14T02:20Z-04:05Z, study, 105); sess_202612_031 (12:30Z-13:10Z, planning, 40); sess_202612_032 (2026-12-15T07:30Z, active/NULL, coding); sess_202612_033 (2026-12-15T12:45Z-13:45Z, study, 60); sess_202612_034 (2026-12-16T02:00Z-04:00Z, coding, 120); sess_202612_035 (2026-12-16T12:00Z-13:00Z, meetings, 60). The active session is sess_202612_032.",
+    "checks": [
+      {
+        "label": "Row count",
+        "anyOf": [
+          "6 rows",
+          "6 sessions",
+          "total rows 6",
+          "six rows"
+        ]
+      },
+      {
+        "label": "Completed count",
+        "anyOf": [
+          "5 completed",
+          "5 rows completed",
+          "five completed"
+        ]
+      },
+      {
+        "label": "Completed minutes",
+        "anyOf": [
+          "385"
+        ]
+      },
+      {
+        "label": "Active id",
+        "anyOf": [
+          "sess_202612_032"
+        ]
+      },
+      {
+        "label": "Row ids",
+        "anyOf": [
+          "sess_202612_030",
+          "sess_202612_031",
+          "sess_202612_033",
+          "sess_202612_034",
+          "sess_202612_035"
+        ]
+      },
+      {
+        "label": "Active status",
+        "anyOf": [
+          "active",
+          "null",
+          "unfinished"
+        ]
+      },
+      {
+        "label": "Durations",
+        "anyOf": [
+          "105",
+          "40",
+          "60",
+          "120"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-28",
+    "domain": "timer",
+    "query": "For November and December 2026 separately, count how many calendar dates had exactly 1, 2, 3, or 4 completed sessions, and state how many dates had zero completed sessions. Also report how many dates in each month had at least 3 completed sessions and which month had more such multi-session days.",
+    "expected": "November (all 30 dates had at least 1 session, 0 zero-session dates): 1 session on 4 dates, 2 sessions on 19 dates, 3 sessions on 6 dates, 4 sessions on 1 date (Nov 18); 7 dates had at least 3 sessions. December (all 31 dates covered, 0 zero-session dates): 1 session on 3 dates, 2 on 19 dates, 3 on 9 dates, 4 on 0 dates; 9 dates had at least 3 sessions. December has more multi-session (>=3) dates (9 vs 7).",
+    "checks": [
+      {
+        "label": "Zero days",
+        "anyOf": [
+          "0 zero",
+          "no zero",
+          "zero-session dates: 0",
+          "all 30",
+          "all 31",
+          "0 dates"
+        ]
+      },
+      {
+        "label": "Nov distribution",
+        "anyOf": [
+          "4 dates",
+          "19 dates",
+          "6 dates",
+          "1 date"
+        ]
+      },
+      {
+        "label": "Dec distribution",
+        "anyOf": [
+          "3 dates",
+          "19 dates",
+          "9 dates"
+        ]
+      },
+      {
+        "label": "Nov >=3",
+        "anyOf": [
+          "7 dates",
+          "seven dates",
+          "7 days"
+        ]
+      },
+      {
+        "label": "Dec >=3",
+        "anyOf": [
+          "9 dates",
+          "nine dates",
+          "9 days"
+        ]
+      },
+      {
+        "label": "More month",
+        "anyOf": [
+          "December",
+          "Dec"
+        ]
+      },
+      {
+        "label": "Max Nov",
+        "anyOf": [
+          "2026-11-18",
+          "Nov 18",
+          "November 18"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-29",
+    "domain": "timer",
+    "query": "Find the top 5 longest completed sessions across November and December 2026 combined, ordering ties by started_at ascending. For each give id, started_at, duration, category, and description, and report the sum of their durations.",
+    "expected": "1) sess_202611_030 2026-11-14T09:00:00Z 270 study 'Mock exam: distributed systems and SQL'; 2) sess_202611_061 2026-11-28T09:30:00Z 270 coding 'Coding sprint: benchmark query runner prototype'; 3) sess_202612_029 2026-12-13T09:00:00Z 270 study 'Deep study: SQL window functions practice'; 4) sess_202612_012 2026-12-05T22:45:00Z 210 coding 'Hackathon warm-up: streaming SQL guard tests'; 5) sess_202612_045 2026-12-20T09:00:00Z 210 research 'Research: agent tooling evaluation notes'. Sum = 1,230 minutes.",
+    "checks": [
+      {
+        "label": "Id 030",
+        "anyOf": [
+          "sess_202611_030"
+        ]
+      },
+      {
+        "label": "Id 061",
+        "anyOf": [
+          "sess_202611_061"
+        ]
+      },
+      {
+        "label": "Id 029",
+        "anyOf": [
+          "sess_202612_029"
+        ]
+      },
+      {
+        "label": "Id 012",
+        "anyOf": [
+          "sess_202612_012"
+        ]
+      },
+      {
+        "label": "Id 045",
+        "anyOf": [
+          "sess_202612_045"
+        ]
+      },
+      {
+        "label": "Sum",
+        "anyOf": [
+          "1230",
+          "1,230"
+        ]
+      },
+      {
+        "label": "Durations",
+        "anyOf": [
+          "270",
+          "210"
+        ]
+      },
+      {
+        "label": "Categories",
+        "anyOf": [
+          "coding",
+          "research",
+          "study"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-30",
+    "domain": "timer",
+    "query": "Analyze completed sessions tagged with BOTH 'atlas' and 'backend'. Report November and December 2026 counts, total minutes, average duration, and whether all such sessions are category coding. Compare their minutes and session counts to total coding-category sessions each month (percentages), and give combined totals for the intersection.",
+    "expected": "Intersection: November 7 sessions / 855 min / avg 122.14, all coding; December 8 / 870 / avg 108.75, all coding; combined 15 sessions / 1,725 min / avg 115.00, all coding. November coding total: 11 sessions / 1,530 min, so intersection is 7/11 = 63.64% of coding sessions and 855/1,530 = 55.88% of coding minutes. December coding total: 10 sessions / 1,200 min, so intersection is 8/10 = 80.00% of coding sessions and 870/1,200 = 72.50% of coding minutes. Combined share: 15/21 = 71.43% of coding sessions, 1,725/2,730 = 63.19% of coding minutes.",
+    "checks": [
+      {
+        "label": "Nov intersection",
+        "anyOf": [
+          "855",
+          "7 sessions"
+        ]
+      },
+      {
+        "label": "Dec intersection",
+        "anyOf": [
+          "870",
+          "8 sessions"
+        ]
+      },
+      {
+        "label": "Combined intersection",
+        "anyOf": [
+          "1725",
+          "1,725",
+          "15 sessions"
+        ]
+      },
+      {
+        "label": "Combined avg",
+        "anyOf": [
+          "115.00",
+          "115.0",
+          "115 min"
+        ]
+      },
+      {
+        "label": "All coding",
+        "anyOf": [
+          "all coding",
+          "all are coding",
+          "all such sessions are coding",
+          "100% coding"
+        ]
+      },
+      {
+        "label": "Nov coding shares",
+        "anyOf": [
+          "55.88",
+          "55.9",
+          "63.64",
+          "63.6"
+        ]
+      },
+      {
+        "label": "Dec coding shares",
+        "anyOf": [
+          "72.50",
+          "72.5",
+          "80.00",
+          "80%"
+        ]
+      },
+      {
+        "label": "Combined shares",
+        "anyOf": [
+          "63.19",
+          "63.2",
+          "71.43",
+          "71.4"
+        ]
+      }
+    ],
+    "mustNot": []
+  }
+]

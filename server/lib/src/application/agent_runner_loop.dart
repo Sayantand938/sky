@@ -1,17 +1,22 @@
 part of 'agent_runner.dart';
 
-String _joinContinuation(String prefix, String next) {
-  if (prefix.isEmpty) return next;
-  if (next.isEmpty) return prefix;
+String _continuationJoiner(String prefix, String next) {
+  if (prefix.isEmpty || next.isEmpty) return '';
   if (prefix.endsWith(' ') ||
       prefix.endsWith('\n') ||
       next.startsWith(' ') ||
       next.startsWith('\n')) {
-    return '$prefix$next';
+    return '';
   }
   const noSpaceBefore = ['.', ',', '!', '?', ';', ':', ')', ']', '}'];
-  if (noSpaceBefore.any(next.startsWith)) return '$prefix$next';
-  return '$prefix $next';
+  if (noSpaceBefore.any(next.startsWith)) return '';
+  return ' ';
+}
+
+String _joinContinuation(String prefix, String next) {
+  if (prefix.isEmpty) return next;
+  if (next.isEmpty) return prefix;
+  return '$prefix${_continuationJoiner(prefix, next)}$next';
 }
 
 void _addLoopMessage(
@@ -45,6 +50,7 @@ final totalWatch = Stopwatch()..start();
   final callStats = <AgentCallStats>[];
   final parkedActions = <ParkedAction>[];
   final parkedByKey = <String, ParkedAction>{};
+  final toolCounts = <String, int>{};
   var toolCallsUsed = 0;
   var budgetExhausted = false;
   var toolResultCharsUsed = 0;
@@ -92,11 +98,19 @@ final totalWatch = Stopwatch()..start();
       var accumulated = '';
       var emittedLength = 0;
       var resetSent = false;
+      var joinerChecked = false;
+      final priorContent = carriedContent;
       void Function(String)? onText;
       if (sink != null && sink.onDelta != null) {
         onText = (chunk) {
           if (firstTokenMs < 0) firstTokenMs = callWatch.elapsedMilliseconds;
-          accumulated += chunk;
+          var addition = chunk;
+          if (!joinerChecked && priorContent.isNotEmpty) {
+            joinerChecked = true;
+            final joiner = _continuationJoiner(priorContent, chunk);
+            if (joiner.isNotEmpty) addition = '$joiner$chunk';
+          }
+          accumulated += addition;
           if (accumulated.contains(_dsmlMarker)) {
             if (!resetSent) {
               resetSent = true;
@@ -145,11 +159,37 @@ final totalWatch = Stopwatch()..start();
       calls = allowTools
           ? runner._sanitizeToolCalls(assistant['tool_calls'])
           : <_ToolCall>[];
+      if (allowTools && calls.isEmpty) {
+        final legacy = assistant['function_call'];
+        if (legacy is Map) {
+          final name = legacy['name'];
+          if (name is String && name.isNotEmpty) {
+            final rawArgs = legacy['arguments'];
+            calls = [
+              _ToolCall(
+                id: 'function_call_0',
+                name: name,
+                arguments: rawArgs is String
+                    ? rawArgs
+                    : rawArgs == null
+                        ? '{}'
+                        : jsonEncode(rawArgs),
+              ),
+            ];
+          }
+        }
+      }
+      final allowedFinish = finishReason == null ||
+          finishReason == 'stop' ||
+          finishReason == 'tool_calls' ||
+          finishReason == 'function_call' ||
+          finishReason == 'length';
+      final unknownFinish = !allowedFinish && finishReason != 'content_filter';
+      if (unknownFinish && (content.isNotEmpty || calls.isNotEmpty)) {
+        runner._onWarning?.call('finish_reason=$finishReason');
+      }
       if (finishReason == 'content_filter' ||
-          (finishReason != null &&
-              finishReason != 'stop' &&
-              finishReason != 'tool_calls' &&
-              finishReason != 'length')) {
+          (unknownFinish && content.isEmpty && calls.isEmpty)) {
         callStats.add(AgentCallStats(
           round: round,
           attempt: attempt,
@@ -198,6 +238,7 @@ final totalWatch = Stopwatch()..start();
               budgetExhausted: budgetExhausted,
               totalMs: totalWatch.elapsedMilliseconds,
               actions: List.unmodifiable(parkedActions),
+              toolCounts: Map.unmodifiable(toolCounts),
             );
           }
           throw const ReplyException(
@@ -295,6 +336,7 @@ final totalWatch = Stopwatch()..start();
           budgetExhausted: budgetExhausted,
           totalMs: totalWatch.elapsedMilliseconds,
           actions: List.unmodifiable(parkedActions),
+          toolCounts: Map.unmodifiable(toolCounts),
         );
       }
 
@@ -325,6 +367,7 @@ final totalWatch = Stopwatch()..start();
           budgetExhausted: budgetExhausted,
           totalMs: totalWatch.elapsedMilliseconds,
           actions: List.unmodifiable(parkedActions),
+          toolCounts: Map.unmodifiable(toolCounts),
         );
       }
       throw const ReplyException('Sky returned an empty reply.');
@@ -340,6 +383,7 @@ final totalWatch = Stopwatch()..start();
 
     final prepared = <_PreparedCall>[];
     for (final call in calls) {
+      toolCounts[call.name] = (toolCounts[call.name] ?? 0) + 1;
       final tool = toolsByName[call.name];
       final parsed = runner._parseArguments(call.arguments);
       var effect = ToolEffect.read;
@@ -505,6 +549,7 @@ final totalWatch = Stopwatch()..start();
         budgetExhausted: budgetExhausted,
         totalMs: totalWatch.elapsedMilliseconds,
         actions: List.unmodifiable(parkedActions),
+        toolCounts: Map.unmodifiable(toolCounts),
       );
     }
   }
@@ -517,6 +562,7 @@ final totalWatch = Stopwatch()..start();
         budgetExhausted: budgetExhausted,
         totalMs: totalWatch.elapsedMilliseconds,
         actions: List.unmodifiable(parkedActions),
+        toolCounts: Map.unmodifiable(toolCounts),
       ),
       error,
     );

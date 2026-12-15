@@ -44,14 +44,16 @@
   another model call while turns with text continue, and a forced final no-tools
   call (tool schemas omitted plus a nudge to answer from gathered data, with
   stray DSML stripped) is the safety net. Transient model-call failures retry up
-  to 3 times (honoring Retry-After) before streaming text; finish_reason length
-  continues twice, and content_filter/unknown reasons fail clearly.
-  Tool results are capped at 8000 chars each and 40000 chars accumulated per
+  to 3 times (honoring Retry-After) within a 3-minute overall call deadline before
+  streaming text; finish_reason length continues twice, function_call/end_turn
+  are accepted appropriately, and content_filter/empty unknown stops fail clearly.
+  Tool results are capped at 16000 chars each and 80000 chars accumulated per
   reply as a hard stop, with query_data rows dropped whole when truncated;
   document reads cap at 7000 chars per call. Per-reply logs include calls, tokens,
-  cached tokens, timings and ttft, and are appended to `SKY_RUN_LOG`
-  (`data/runs.log` by default); failed replies log the same stats plus the
-  error instead of staying silent. Stored timestamps are UTC and prompts make UTC
+  cached tokens, timings, ttft, and per-tool call counts, and are appended to
+  `SKY_RUN_LOG` (`data/runs.log` by default); failed replies log the same stats
+  plus the error instead of staying silent, and unrecognised accepted stop
+  reasons log `finish_reason=...`. Stored timestamps are UTC and prompts make UTC
   the analytical default unless the user asks for local time.
 - Stable prompt prefix (static system prompt + tool schemas), trailing per-request
   context with clock and live snapshot (timer, today/week/month/last-month totals,
@@ -67,9 +69,12 @@
   `transactions` (`type`, `amount_minor`, `category`, `person`, `place`,
   `method`, `description`, `tags`, `occurred_at`, soft `deleted_at`) and typed
   tools for income/expense/list/update/delete/restore/balance.
+- Safe arithmetic verification via `calculator` (totals, percentages,
+  rounding; no code execution).
 - Read-only analytics via `query_data` and `describe_schema` (read-only SQLite
   connection, single SELECT/WITH, row/cell caps). Consolidated tools are injected
-  in order: `finance`, `timer`, `documents`, `query_data`, `describe_schema`;
+  in order: `finance`, `timer`, `documents`, `query_data`, `describe_schema`,
+  `calculator`;
   `finance` also has a `summarize` aggregate op.
 - Pending destructive actions expire after 15 minutes; `POST /api/actions/{id}/confirm`
   and `/cancel` execute or cancel them without a model call and append a bot

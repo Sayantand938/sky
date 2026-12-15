@@ -1,0 +1,15 @@
+action_id,created_date,owner,due_date,status,priority,source_doc,related_doc,notes
+A-101,2026-11-03,Kabir Rao,2026-11-10,Done,High,meetings/2026-11-03-project-kickoff.md,projects/atlas-roadmap.md,Event schema map completed 2026-11-09; two legacy fields documented.
+A-102,2026-11-03,Arjun Nair,2026-12-02,In Progress,Critical,meetings/2026-11-03-project-kickoff.md,projects/atlas-status-2026-12-14.md,Auth token refresh still being hardened; client review note conflicts with status report.
+A-103,2026-11-03,Kabir Rao,2026-11-24,In Progress,High,meetings/2026-11-03-project-kickoff.md,meetings/2026-11-17-infra-review.md,QA fixtures and migration checks still open at Dec 15.
+A-104,2026-11-03,Ritu Sen,2026-11-28,In Progress,Medium,meetings/2026-11-03-project-kickoff.md,finance/budget-2026-11.md,"Retro on Nov 24 says done, but register still awaits December rent confirmation."
+A-105,2026-11-03,Ananya Rao,2026-12-04,Done,High,meetings/2026-11-03-project-kickoff.md,projects/sky-benchmark-plan.md,Dashboard export API shape finalized 2026-12-04.
+A-106,2026-11-10,Meera Iyer,2026-12-04,Done,High,meetings/2026-11-10-weekly-sync.md,meetings/2026-12-08-client-review.md,Client review deck delivered 2026-12-08.
+A-107,2026-11-17,Ananya Rao,2026-12-10,Done,High,meetings/2026-11-17-infra-review.md,projects/sky-benchmark-plan.md,Benchmark plan and query families frozen.
+A-108,2026-12-01,Priya Shah,2026-12-15,Blocked,Medium,meetings/2026-12-01-sprint-planning.md,meetings/2026-12-08-client-review.md,Blocked on document fixture examples; export copy change took priority.
+A-109,2026-12-08,Meera Iyer,2026-12-19,Done,Low,meetings/2026-12-08-client-review.md,meetings/2026-12-15-midmonth-checkin.md,CSV export request added to backlog.
+A-110,2026-12-08,Arjun Nair,2026-12-15,Done,Medium,meetings/2026-12-08-client-review.md,projects/risks-register.md,Risk register updated 2026-12-15.
+A-111,2026-12-22,Ananya Rao,2026-12-28,Not Started,Medium,meetings/2026-12-22-year-end-prep.md,finance/reimbursements-tracker-2026-12-16.md,Collect December receipts and file them.
+A-112,2026-12-01,Ritu Sen,2026-12-23,Overdue,Medium,meetings/2026-12-01-sprint-planning.md,finance/subscriptions-audit-2026-11-18.md,Netflix still charged Dec 7; support ticket not raised yet.
+A-113,2026-12-22,Meera Iyer,2026-12-29,Not Started,Medium,meetings/2026-12-22-year-end-prep.md,finance/reimbursements-tracker-2026-12-16.md,Follow up RE-04 with Nimbus Labs.
+A-114,2026-12-22,Kabir Rao,2027-01-05,Not Started,Low,meetings/2026-12-22-year-end-prep.md,projects/sky-benchmark-plan.md,Archive Nov-Dec benchmark run notes.

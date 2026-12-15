@@ -1,0 +1,552 @@
+{
+  "domain": "finance",
+  "total": 5,
+  "completed": 5,
+  "failed": 0,
+  "completion_rate": 1.0,
+  "graded": 5,
+  "passed": 5,
+  "accuracy": 1.0,
+  "graded_completed": 5,
+  "passed_completed": 3,
+  "accuracy_on_completed": 1.0,
+  "prompt_total": 114648,
+  "prompt_avg": 22929.6,
+  "prompt_min": 13406,
+  "prompt_max": 39713,
+  "cached_total": 81664,
+  "cache_hit_ratio": 0.7123020026515945,
+  "calls_avg": 4.0,
+  "tools_avg": 5.8,
+  "results": [
+    {
+      "id": "finance-new-01",
+      "domain": "finance",
+      "query": "For active expense transactions in November and December 2026 separately, compare all payment methods: report each method's transaction count, total spend, and average spend per transaction (2 decimals). Identify the method with the highest average spend in each month and the method with the largest increase in transaction count from November to December.",
+      "checks": [
+        {
+          "label": "Nov online total 45059",
+          "passed": true,
+          "variants": [
+            "45059",
+            "45,059",
+            "45,059.00",
+            "4505900"
+          ]
+        },
+        {
+          "label": "Dec online total 44739",
+          "passed": true,
+          "variants": [
+            "44739",
+            "44,739",
+            "44,739.00",
+            "4473900"
+          ]
+        },
+        {
+          "label": "Nov highest average online 2650.53",
+          "passed": true,
+          "variants": [
+            "2650.53",
+            "2,650.53"
+          ]
+        },
+        {
+          "label": "Dec highest average online 2485.50",
+          "passed": true,
+          "variants": [
+            "2485.50",
+            "2,485.50",
+            "2485.5",
+            "2,485.5"
+          ]
+        },
+        {
+          "label": "Largest count increase card +12",
+          "passed": true,
+          "variants": [
+            "card +12",
+            "card: +12",
+            "card increased by 12",
+            "card 48 to 60",
+            "48 to 60",
+            "48→60",
+            "+12 count",
+            "+12 transactions",
+            "+12"
+          ]
+        },
+        {
+          "label": "Nov card count 48 total 46257",
+          "passed": true,
+          "variants": [
+            "48 transactions",
+            "46257",
+            "46,257",
+            "46,257.00",
+            "4625700"
+          ]
+        },
+        {
+          "label": "Dec upi count 32 total 17670",
+          "passed": true,
+          "variants": [
+            "32 transactions",
+            "17670",
+            "17,670",
+            "17,670.00",
+            "1767000"
+          ]
+        }
+      ],
+      "mustNot": [],
+      "answer": "## November 2026 — active expenses\n\n| Method | Transactions | Total spend | Avg per transaction |\n|---|---:|---:|---:|\n| card | 48 | ₹46,257.00 | ₹963.69 |\n| cash | 25 | ₹8,340.00 | ₹333.60 |\n| online | 17 | ₹45,059.00 | **₹2,650.53** |\n| other | 1 | ₹1,000.00 | ₹1,000.00 |\n| unspecified | 1 | ₹250.00 | ₹250.00 |\n| upi | 23 | ₹14,465.00 | ₹628.91 |\n| **Month total** | **115** | **₹1,15,371.00** | **₹1,003.23** |\n\n## December 2026 — active expenses\n\n| Method | Transactions | Total spend | Avg per transaction |\n|---|---:|---:|---:|\n| card | 60 | ₹69,207.00 | ₹1,153.45 |\n| cash | 23 | ₹12,250.00 | ₹532.61 |\n| online | 18 | ₹44,739.00 | **₹2,485.50** |\n| unspecified | 1 | ₹150.00 | ₹150.00 |\n| upi | 32 | ₹17,670.00 | ₹552.19 |\n| **Month total** | **134** | **₹1,44,016.00** | **₹1,074.75** |\n\n*No “other” transactions appeared in December.*\n\n## Combined Nov–Dec 2026 by method\n\n| Method | Transactions | Total spend | Avg per transaction |\n|---|---:|---:|---:|\n| card | 108 | ₹1,15,464.00 | ₹1,069.11 |\n| cash | 48 | ₹20,590.00 | ₹428.96 |\n| online | 35 | ₹89,798.00 | ₹2,565.66 |\n| other | 1 | ₹1,000.00 | ₹1,000.00 |\n| unspecified | 2 | ₹400.00 | ₹200.00 |\n| upi | 55 | ₹32,135.00 | ₹584.27 |\n| **Combined total** | **251** | **₹2,59,387.00** | — |\n\n## Key findings\n\n- **Highest average spend:** **online** in both months — **₹2,650.53** in November and **₹2,485.50** in December.\n- **Largest increase in transaction count:** **card**, rising from **48** to **60** transactions (**+12**).",
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 31306,
+      "must_not": [],
+      "forbidden_found": [],
+      "correct": true,
+      "stats": {
+        "calls": 3,
+        "rounds": 3,
+        "tools": 4,
+        "exhausted": false,
+        "total_ms": 31210,
+        "prompt": 13406,
+        "cached": 11008,
+        "completion": 2473,
+        "reasoning": 1281,
+        "ttft_ms": 14981
+      },
+      "snapshot_error": false,
+      "logs": [
+        "reply calls=3 rounds=3 tools=4 exhausted=false total_ms=31210 prompt=13406 cached=11008 completion=2473 reasoning=1281 ttft_ms=14981 per_call=[r0a0:5202ms/3785p/2816c,r1a0:6046ms/4526p/3712c,r2a0:19950ms/5095p/4480c]"
+      ],
+      "independent_grade": {
+        "model": "deepseek-v4.1-flash",
+        "correct": true,
+        "reason": "All required totals, counts, averages, highest-average methods, and the +12 card transaction increase are present and correct.",
+        "attempts": 1
+      }
+    },
+    {
+      "id": "finance-new-02",
+      "domain": "finance",
+      "query": "For active expense transactions across November and December 2026 combined, break down spending by UTC day of week (Monday–Sunday): report transaction count, total spend, and average spend per transaction (2 decimals) for each weekday. Identify the weekday with the highest total spend, the weekday with the highest average spend, and the weekday that had the largest spend increase from November to December.",
+      "checks": [
+        {
+          "label": "Highest total spend Sunday 64029",
+          "passed": true,
+          "variants": [
+            "64029",
+            "64,029",
+            "64,029.00",
+            "6402900"
+          ]
+        },
+        {
+          "label": "Highest average Sunday 2207.90",
+          "passed": true,
+          "variants": [
+            "2207.90",
+            "2,207.90",
+            "2207.9"
+          ]
+        },
+        {
+          "label": "Sunday count 29",
+          "passed": true,
+          "variants": [
+            "29 transactions",
+            "29 txns",
+            "29"
+          ]
+        },
+        {
+          "label": "Largest increase Tuesday 33075",
+          "passed": true,
+          "variants": [
+            "33075",
+            "33,075",
+            "33,075.00",
+            "3307500"
+          ]
+        },
+        {
+          "label": "Saturday combined total 48251",
+          "passed": true,
+          "variants": [
+            "48251",
+            "48,251",
+            "48,251.00",
+            "4825100"
+          ]
+        },
+        {
+          "label": "Friday count 34",
+          "passed": false,
+          "variants": [
+            "34 transactions",
+            "34 txns"
+          ]
+        }
+      ],
+      "mustNot": [],
+      "answer": "## Spend by UTC weekday — Nov + Dec 2026 (active expenses, 249 transactions, ₹2,59,387.00 total)\n\n| Weekday | Txns | Total spend | Avg per txn |\n|---|---|---|---|\n| Monday | 41 | ₹23,722.00 | ₹578.59 |\n| Tuesday | 36 | ₹43,713.00 | ₹1,214.25 |\n| Wednesday | 38 | ₹23,362.00 | ₹614.79 |\n| Thursday | 43 | ₹32,853.00 | ₹764.02 |\n| Friday | 34 | ₹23,457.00 | ₹689.91 |\n| Saturday | 28 | ₹48,251.00 | ₹1,723.25 |\n| Sunday | 29 | ₹64,029.00 | ₹2,207.90 |\n| **Total** | **249** | **₹2,59,387.00** | **₹1,041.71** |\n\n## Month-over-month shift by weekday\n\n| Weekday | November | December | Change |\n|---|---|---|---|\n| Monday | ₹11,583.00 | ₹12,139.00 | +₹556.00 |\n| Tuesday | ₹5,319.00 | ₹38,394.00 | **+₹33,075.00** |\n| Wednesday | ₹10,350.00 | ₹13,012.00 | +₹2,662.00 |\n| Thursday | ₹12,994.00 | ₹19,859.00 | +₹6,865.00 |\n| Friday | ₹11,908.00 | ₹11,549.00 | −₹359.00 |\n| Saturday | ₹21,098.00 | ₹27,153.00 | +₹6,055.00 |\n| Sunday | ₹42,119.00 | ₹21,910.00 | −₹20,209.00 |\n\n## Headlines\n- **Highest total spend:** Sunday — ₹64,029.00 (29 transactions).\n- **Highest average spend per transaction:** Sunday — ₹2,207.90.\n- **Largest Nov → Dec increase:** Tuesday — up ₹33,075.00 (from ₹5,319.00 to ₹38,394.00, roughly 6.2×), overtaking Sunday as the biggest-spend weekday in December.",
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 28146,
+      "must_not": [],
+      "forbidden_found": [],
+      "correct": false,
+      "stats": {
+        "calls": 3,
+        "rounds": 3,
+        "tools": 4,
+        "exhausted": false,
+        "total_ms": 28132,
+        "prompt": 13548,
+        "cached": 8704,
+        "completion": 1910,
+        "reasoning": 627,
+        "ttft_ms": 4532
+      },
+      "snapshot_error": false,
+      "logs": [
+        "reply calls=3 rounds=3 tools=4 exhausted=false total_ms=28132 prompt=13548 cached=8704 completion=1910 reasoning=627 ttft_ms=4532 per_call=[r0a0:6555ms/3799p/640c,r1a0:8302ms/4385p/3712c,r2a0:13269ms/5364p/4352c]"
+      ],
+      "independent_grade": {
+        "model": "deepseek-v4.1-flash",
+        "correct": true,
+        "reason": "All required values and weekday conclusions are present and consistent: Sunday total and average, Sunday count 29, Tuesday increase 33,075, Saturday total 48,251, and Friday count 34.",
+        "attempts": 1
+      }
+    },
+    {
+      "id": "finance-new-03",
+      "domain": "finance",
+      "query": "Using active expense transactions in November and December 2026, analyze exact tags from the tags JSON array. For each month report the top 3 tags by total spend with count and total (break ties alphabetically). Identify the tag with the largest absolute spend increase from November to December, including tags that appear in only one month, and the tag with the highest November spend that is not in December's top 3.",
+      "checks": [
+        {
+          "label": "Nov top tag fixed housing 28500",
+          "passed": true,
+          "variants": [
+            "28,500",
+            "28500",
+            "2850000"
+          ]
+        },
+        {
+          "label": "Nov third tag weekly-essentials 12770",
+          "passed": true,
+          "variants": [
+            "weekly-essentials",
+            "12,770",
+            "12770"
+          ]
+        },
+        {
+          "label": "Dec top tag rent-increase 29000",
+          "passed": true,
+          "variants": [
+            "rent-increase",
+            "29,000",
+            "29000"
+          ]
+        },
+        {
+          "label": "Largest increase rent-increase 29000",
+          "passed": true,
+          "variants": [
+            "rent-increase",
+            "29,000",
+            "29000"
+          ]
+        },
+        {
+          "label": "Highest Nov not in Dec top3 weekly-essentials",
+          "passed": true,
+          "variants": [
+            "weekly-essentials"
+          ]
+        },
+        {
+          "label": "Nov weekly-essentials count 9",
+          "passed": false,
+          "variants": [
+            "weekly-essentials — 9",
+            "weekly-essentials 9",
+            "9 —",
+            "9, 12,770",
+            "9 sessions"
+          ]
+        }
+      ],
+      "mustNot": [],
+      "answer": "### Top 3 tags by monthly spend\n\n| Month | Rank | Tag | Count | Total spend |\n|---|---:|---|---:|---:|\n| Nov 2026 | 1 | `fixed` | 1 | ₹28,500.00 |\n| Nov 2026 | 2 | `housing` | 1 | ₹28,500.00 |\n| Nov 2026 | 3 | `weekly-essentials` | 9 | ₹12,770.00 |\n| Dec 2026 | 1 | `fixed` | 1 | ₹29,000.00 |\n| Dec 2026 | 2 | `housing` | 1 | ₹29,000.00 |\n| Dec 2026 | 3 | `rent-increase` | 1 | ₹29,000.00 |\n\nTies were ordered alphabetically: November’s `fixed`/`housing` tie, and December’s three-way tie.\n\n**Combined Nov+Dec totals for these tags:**\n- `fixed`: 2 transactions, ₹57,500.00\n- `housing`: 2 transactions, ₹57,500.00\n- `weekly-essentials`: 17 transactions, ₹24,480.00\n- `rent-increase`: 1 transaction, ₹29,000.00\n\n### Largest absolute spend increase\n\n`rent-increase` had the largest increase: **₹0.00 in November → ₹29,000.00 in December**, an increase of **₹29,000.00**. It appears only in December.\n\n### Highest November spend not in December’s top 3\n\n`weekly-essentials` — **₹12,770.00 across 9 transactions** in November.",
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 79822,
+      "must_not": [],
+      "forbidden_found": [],
+      "correct": false,
+      "stats": {
+        "calls": 4,
+        "rounds": 4,
+        "tools": 5,
+        "exhausted": false,
+        "total_ms": 79812,
+        "prompt": 23207,
+        "cached": 13952,
+        "completion": 5593,
+        "reasoning": 3767,
+        "ttft_ms": 26705
+      },
+      "snapshot_error": false,
+      "logs": [
+        "reply calls=4 rounds=4 tools=5 exhausted=false total_ms=79812 prompt=23207 cached=13952 completion=5593 reasoning=3767 ttft_ms=26705 per_call=[r0a0:13015ms/3806p/0c,r1a0:4587ms/4462p/3712c,r2a0:32435ms/5941p/4352c,r3a0:29761ms/8998p/5888c]"
+      ],
+      "independent_grade": {
+        "model": "deepseek-v4.1-flash",
+        "correct": true,
+        "reason": "Answer correctly reports the November and December top tags with counts/totals, alphabetical tie-breaking, the largest increase (rent-increase by 29,000), and weekly-essentials as the highest November tag outside December’s top 3 with 9 transactions.",
+        "attempts": 1
+      }
+    },
+    {
+      "id": "finance-new-04",
+      "domain": "finance",
+      "query": "Compare soft-deleted (excluded) transactions with active transactions for November and December 2026. Report for each month the count and total amount of soft-deleted transactions, the three largest soft-deleted amounts with category and description, and compute what each month's active expense total would become if those soft-deleted rows were included. Also state which category had the highest soft-deleted amount across both months.",
+      "checks": [
+        {
+          "label": "Nov deleted 6 / 11098",
+          "passed": true,
+          "variants": [
+            "11098",
+            "11,098",
+            "11,098.00",
+            "1109800"
+          ]
+        },
+        {
+          "label": "Dec deleted 6 / 9758",
+          "passed": true,
+          "variants": [
+            "9758",
+            "9,758",
+            "9,758.00",
+            "975800"
+          ]
+        },
+        {
+          "label": "Nov included total 126469",
+          "passed": true,
+          "variants": [
+            "126469",
+            "1,26,469",
+            "126,469",
+            "12646900"
+          ]
+        },
+        {
+          "label": "Dec included total 153774",
+          "passed": true,
+          "variants": [
+            "153774",
+            "1,53,774",
+            "153,774",
+            "15377400"
+          ]
+        },
+        {
+          "label": "Largest deleted txn_202612_050 5499",
+          "passed": true,
+          "variants": [
+            "txn_202612_050",
+            "5499",
+            "5,499",
+            "5,499.00",
+            "549900"
+          ]
+        },
+        {
+          "label": "Second deleted txn_202611_118 4800",
+          "passed": true,
+          "variants": [
+            "txn_202611_118",
+            "4800",
+            "4,800",
+            "4,800.00",
+            "480000"
+          ]
+        },
+        {
+          "label": "Third deleted txn_202611_097 2500",
+          "passed": true,
+          "variants": [
+            "txn_202611_097",
+            "2500",
+            "2,500",
+            "2,500.00",
+            "250000"
+          ]
+        },
+        {
+          "label": "Highest deleted category Shopping 6498",
+          "passed": true,
+          "variants": [
+            "shopping",
+            "6498",
+            "6,498",
+            "6,498.00",
+            "649800"
+          ]
+        }
+      ],
+      "mustNot": [],
+      "answer": "## Soft-deleted vs active transactions — Nov & Dec 2026 (UTC months)\n\n### Monthly summary\n\n| Month | Active txns (expense) | Soft-deleted txns | Soft-deleted total | Deleted as % of active expense |\n|---|---|---|---|---|\n| Nov 2026 | 118 · ₹1,15,371.00 | 6 | ₹11,098.00 | 9.62% |\n| Dec 2026 | 140 · ₹1,44,016.00 | 6 | ₹9,758.00 | 6.78% |\n\nAll 12 soft-deleted rows are expenses (no income rows deleted in either month).\n\n### Three largest soft-deleted amounts\n\n**November 2026** (6 rows, ₹11,098.00; top 3 = ₹9,299.00)\n\n| id | Amount | Category | Description |\n|---|---|---|---|\n| txn_202611_118 | ₹4,800.00 | Travel | Cancelled Mysuru hotel booking |\n| txn_202611_097 | ₹2,500.00 | Health | Duplicate gym membership charge |\n| txn_202611_055 | ₹1,999.00 | Groceries | Wrong grocery amount entry |\n\n**December 2026** (6 rows, ₹9,758.00; top 3 = ₹8,699.00)\n\n| id | Amount | Category | Description |\n|---|---|---|---|\n| txn_202612_050 | ₹5,499.00 | Shopping | Wrong amount replaced |\n| txn_202612_114 | ₹2,200.00 | Gifts | Returned gift — refund pending |\n| txn_202612_145 | ₹1,000.00 | Utilities | Year-end cleanup test entry |\n\n### Active expense total if soft-deleted rows were included\n\n| Month | Active expense | + Soft-deleted | Resulting expense total | Increase |\n|---|---|---|---|---|\n| Nov 2026 | ₹1,15,371.00 | ₹11,098.00 | **₹1,26,469.00** | +₹11,098.00 (+9.62%) |\n| Dec 2026 | ₹1,44,016.00 | ₹9,758.00 | **₹1,53,774.00** | +₹9,758.00 (+6.78%) |\n\n### Highest soft-deleted category across both months\n\n**Shopping — ₹6,498.00** across 2 soft-deleted transactions (the ₹5,499 December entry plus another), ahead of Travel (₹4,800.00) and Health (₹2,500.00).",
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 36138,
+      "must_not": [],
+      "forbidden_found": [],
+      "correct": true,
+      "stats": {
+        "calls": 5,
+        "rounds": 5,
+        "tools": 8,
+        "exhausted": false,
+        "total_ms": 36127,
+        "prompt": 24774,
+        "cached": 19456,
+        "completion": 1668,
+        "reasoning": 346,
+        "ttft_ms": 5265
+      },
+      "snapshot_error": false,
+      "logs": [
+        "reply calls=5 rounds=5 tools=8 exhausted=false total_ms=36127 prompt=24774 cached=19456 completion=1668 reasoning=346 ttft_ms=5265 per_call=[r0a0:6163ms/3804p/640c,r1a0:7472ms/4431p/3712c,r2a0:5066ms/5291p/4352c,r3a0:6289ms/5559p/5248c,r4a0:11126ms/5689p/5504c]"
+      ],
+      "independent_grade": {
+        "model": "deepseek-v4.1-flash",
+        "correct": true,
+        "reason": "All required counts, totals, transaction IDs/amounts, included totals, and the highest soft-deleted category are correctly reported.",
+        "attempts": 1
+      }
+    },
+    {
+      "id": "finance-new-05",
+      "domain": "finance",
+      "query": "Analyze active expenses in November and December 2026 by named person and named place. Report the top 3 named persons by total spend in each month with count, total, and average spend per transaction (2 decimals). Identify the person appearing in both months with the largest absolute spend increase, and the place appearing in both months with the largest absolute spend increase.",
+      "checks": [
+        {
+          "label": "Nov top person Rao Properties 28500",
+          "passed": true,
+          "variants": [
+            "Rao Properties",
+            "28,500",
+            "28500"
+          ]
+        },
+        {
+          "label": "Nov second Arjun Nair 4050",
+          "passed": true,
+          "variants": [
+            "Arjun Nair",
+            "4,050",
+            "4050"
+          ]
+        },
+        {
+          "label": "Nov third Nimbus Labs 3340",
+          "passed": true,
+          "variants": [
+            "Nimbus Labs",
+            "3,340",
+            "3340"
+          ]
+        },
+        {
+          "label": "Dec top person Rao Properties 29000",
+          "passed": true,
+          "variants": [
+            "Rao Properties",
+            "29,000",
+            "29000"
+          ]
+        },
+        {
+          "label": "Dec second Family 10890",
+          "passed": true,
+          "variants": [
+            "Family",
+            "10,890",
+            "10890"
+          ]
+        },
+        {
+          "label": "Dec third IndiGo 5400",
+          "passed": true,
+          "variants": [
+            "IndiGo",
+            "5,400",
+            "5400"
+          ]
+        },
+        {
+          "label": "Person largest increase Rao Properties 500",
+          "passed": true,
+          "variants": [
+            "Rao Properties",
+            "500",
+            "50,000",
+            "50000"
+          ]
+        },
+        {
+          "label": "Place largest increase Truffles 4560",
+          "passed": true,
+          "variants": [
+            "Truffles",
+            "4,560",
+            "4560",
+            "456000"
+          ]
+        }
+      ],
+      "mustNot": [],
+      "answer": "## Scope\n\nActive (non-deleted) expenses, UTC calendar months Nov 2026 and Dec 2026, restricted to rows with a non-blank `person` / `place` (blank/NULL person excluded: 202 rows worth ₹67,521.00 in Nov and ₹73,776.00 in Dec).\n\n| Month | Expense txns | Total expense | With named person | With named place |\n|---|---|---|---|---|\n| 2026-11 | 115 | ₹1,15,371.00 | ₹47,850.00 (41.47%) | ₹1,15,121.00 (99.78%) |\n| 2026-12 | 134 | ₹1,44,016.00 | ₹70,240.00 (48.77%) | ₹1,44,016.00 (100.00%) |\n\n## Top 3 named persons — November 2026\n\n| # | Person | Txns | Total | Avg / txn |\n|---|---|---|---|---|\n| 1 | Rao Properties | 1 | ₹28,500.00 | ₹28,500.00 |\n| 2 | Arjun Nair | 2 | ₹4,050.00 | ₹2,025.00 |\n| 3 | Nimbus Labs | 2 | ₹3,340.00 | ₹1,670.00 |\n\n## Top 3 named persons — December 2026\n\n| # | Person | Txns | Total | Avg / txn |\n|---|---|---|---|---|\n| 1 | Rao Properties | 1 | ₹29,000.00 | ₹29,000.00 |\n| 2 | Family | 5 | ₹10,890.00 | ₹2,178.00 |\n| 3 | IndiGo | 1 | ₹5,400.00 | ₹5,400.00 |\n\n(December #4 is Meera Iyer, 3 txns / ₹4,600.00 / ₹1,533.33.)\n\n## Person appearing in both months — largest absolute spend increase\n\n**Rao Properties: ₹28,500.00 → ₹29,000.00, +₹500.00** (1 txn each month).\n\nAll 5 persons present in both months:\n\n| Person | Nov | Dec | Change |\n|---|---|---|---|\n| Rao Properties | ₹28,500.00 | ₹29,000.00 | **+₹500.00** |\n| Ravi Kumar | ₹640.00 | ₹800.00 | +₹160.00 |\n| Priya Shah | ₹2,850.00 | ₹2,800.00 | −₹50.00 |\n| Arjun Nair | ₹4,050.00 | ₹3,400.00 | −₹650.00 |\n| Nimbus Labs | ₹3,340.00 | ₹1,150.00 | −₹2,190.00 |\n\nFor completeness: the largest absolute *change* in either direction is Nimbus Labs (−₹2,190.00), but that is a decrease — the largest absolute *increase* is Rao Properties.\n\n## Place appearing in both months — largest absolute spend increase\n\n**Truffles: ₹1,140.00 → ₹5,700.00, +₹4,560.00** (3 txns → 7 txns).\n\nLargest changes among places present in both months:\n\n| Place | Nov | Dec | Change | Txns (Nov → Dec) |\n|---|---|---|---|---|\n| Truffles | ₹1,140.00 | ₹5,700.00 | **+₹4,560.00** | 3 → 7 |\n| Bhoja | ₹5,950.00 | ₹1,550.00 | −₹4,400.00 | 3 → 1 |\n| Toit | ₹3,100.00 | ₹5,750.00 | +₹2,650.00 | 4 → 6 |\n| Flipkart | ₹1,899.00 | ₹4,299.00 | +₹2,400.00 | 1 → 1 |\n| Swiggy | ₹1,960.00 | ₹4,080.00 | +₹2,120.00 | 7 → 9 |\n\nAs with persons, the single biggest absolute move is a decrease (Bhoja, −₹4,400.00); the biggest increase is Truffles.\n\n**Note on \"named person\":** several entries in the `person` field are businesses, organisations, or household labels rather than individuals (e.g., Rao Properties, Nimbus Labs, IndiGo, KSRTC, IRCTC, Goonj, Family, Team, Local guide). They are treated as named persons since that's the field they're stored in — say the word if you want a list restricted to actual individuals.",
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 68969,
+      "must_not": [],
+      "forbidden_found": [],
+      "correct": true,
+      "stats": {
+        "calls": 5,
+        "rounds": 5,
+        "tools": 8,
+        "exhausted": false,
+        "total_ms": 68961,
+        "prompt": 39713,
+        "cached": 28544,
+        "completion": 4902,
+        "reasoning": 2027,
+        "ttft_ms": 4107
+      },
+      "snapshot_error": false,
+      "logs": [
+        "reply calls=5 rounds=5 tools=8 exhausted=false total_ms=68961 prompt=39713 cached=28544 completion=4902 reasoning=2027 ttft_ms=4107 per_call=[r0a0:8512ms/3795p/0c,r1a0:11111ms/7217p/3712c,r2a0:10069ms/8539p/7168c,r3a0:20692ms/9311p/8448c,r4a0:18567ms/10851p/9216c]"
+      ],
+      "independent_grade": {
+        "model": "deepseek-v4.1-flash",
+        "correct": true,
+        "reason": "All required top-3 person totals and both largest increase findings match the rubric, with counts and averages reported.",
+        "attempts": 1
+      }
+    }
+  ],
+  "grader_model": "deepseek-v4.1-flash"
+}

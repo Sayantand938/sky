@@ -1,0 +1,3180 @@
+[
+  {
+    "id": "documents-01",
+    "domain": "documents",
+    "query": "Survey the documents collection. Report the total number of documents, the count in each folder, the count of each file extension (md, csv, json), the total byte size of all documents and the average bytes per file, and identify the largest and smallest files by byte size with exact relative paths and sizes. Also name the two JSON files and the four CSV files.",
+    "expected": "40 documents total. Folder counts: meetings 9, finance 8, projects 7, reviews 4, study 4, journal 3, data 2, research 2, notes 1. Extensions: 34 markdown (.md), 4 CSV (.csv), 2 JSON (.json). Total size 65,203 bytes; average 1,630.075 bytes per file. Largest: data/time-log-2026-11.csv (9,363 bytes). Smallest: study/study-log-2026-11.csv (791 bytes). JSON files: data/time-summary-2026-12.json and finance/budgets-nov-dec-2026.json. CSV files: data/time-log-2026-11.csv, finance/finance-summary-nov-dec-2026.csv, meetings/action-items-register.csv, study/study-log-2026-11.csv.",
+    "checks": [
+      {
+        "label": "total 40 documents",
+        "anyOf": [
+          "40 documents",
+          "40 files",
+          "total of 40",
+          "total: 40",
+          "total 40"
+        ]
+      },
+      {
+        "label": "meetings has 9 documents",
+        "anyOf": [
+          "meetings: 9",
+          "meetings (9)",
+          "meetings — 9",
+          "meetings - 9",
+          "9 in meetings",
+          "9 meetings",
+          "| meetings | 9"
+        ]
+      },
+      {
+        "label": "finance has 8 documents",
+        "anyOf": [
+          "finance: 8",
+          "finance (8)",
+          "finance — 8",
+          "finance - 8",
+          "8 in finance",
+          "8 finance",
+          "| finance | 8"
+        ]
+      },
+      {
+        "label": "projects has 7 documents",
+        "anyOf": [
+          "projects: 7",
+          "projects (7)",
+          "projects — 7",
+          "projects - 7",
+          "7 in projects",
+          "7 projects",
+          "| projects | 7"
+        ]
+      },
+      {
+        "label": "34 markdown files",
+        "anyOf": [
+          "34 md",
+          "34 markdown",
+          "md: 34",
+          "markdown: 34",
+          "md (34)",
+          "markdown (34)",
+          "| md | 34",
+          "| markdown | 34"
+        ]
+      },
+      {
+        "label": "4 CSV files",
+        "anyOf": [
+          "4 csv",
+          "csv: 4",
+          "csv (4)",
+          "| csv | 4",
+          "four csv"
+        ]
+      },
+      {
+        "label": "2 JSON files",
+        "anyOf": [
+          "2 json",
+          "json: 2",
+          "json (2)",
+          "| json | 2",
+          "two json"
+        ]
+      },
+      {
+        "label": "total bytes 65203",
+        "anyOf": [
+          "65203",
+          "65,203"
+        ]
+      },
+      {
+        "label": "average bytes 1630",
+        "anyOf": [
+          "1630",
+          "1,630"
+        ]
+      },
+      {
+        "label": "largest file path",
+        "anyOf": [
+          "time-log-2026-11.csv"
+        ]
+      },
+      {
+        "label": "largest file size 9363",
+        "anyOf": [
+          "9363",
+          "9,363"
+        ]
+      },
+      {
+        "label": "smallest file path",
+        "anyOf": [
+          "study-log-2026-11.csv"
+        ]
+      },
+      {
+        "label": "smallest file size 791",
+        "anyOf": [
+          "791"
+        ]
+      },
+      {
+        "label": "JSON files named",
+        "anyOf": [
+          "time-summary-2026-12.json",
+          "budgets-nov-dec-2026.json"
+        ]
+      },
+      {
+        "label": "CSV files named",
+        "anyOf": [
+          "finance-summary-nov-dec-2026.csv",
+          "action-items-register.csv"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-02",
+    "domain": "documents",
+    "query": "Using meetings/action-items-register.csv, summarize all actions: report the total count, the count for each status (Done, In Progress, Not Started, Blocked, Overdue), the count per owner, the count of actions due in November 2026, December 2026, and January 2027, and identify the only Critical-priority action with its owner, due date, and status.",
+    "expected": "14 actions. Status counts: Done 6, In Progress 3, Not Started 3, Blocked 1, Overdue 1. Owner counts: Kabir Rao 3, Ananya Rao 3, Meera Iyer 3, Arjun Nair 2, Ritu Sen 2, Priya Shah 1. Due dates by month: November 2026 = 3 (A-101 2026-11-10, A-103 2026-11-24, A-104 2026-11-28); December 2026 = 10; January 2027 = 1 (A-114 due 2027-01-05). The only Critical action is A-102, owned by Arjun Nair, due 2026-12-02, status In Progress.",
+    "checks": [
+      {
+        "label": "14 actions",
+        "anyOf": [
+          "14 actions",
+          "14 total",
+          "total: 14",
+          "14 rows",
+          "| 14"
+        ]
+      },
+      {
+        "label": "Done count 6",
+        "anyOf": [
+          "done: 6",
+          "done (6)",
+          "done — 6",
+          "done - 6",
+          "done = 6",
+          "6 done",
+          "6 are done",
+          "| done | 6",
+          "**done**: 6",
+          "**done** — 6"
+        ]
+      },
+      {
+        "label": "In Progress count 3",
+        "anyOf": [
+          "in progress: 3",
+          "in progress (3)",
+          "in progress — 3",
+          "in progress - 3",
+          "in progress = 3",
+          "3 in progress",
+          "| in progress | 3",
+          "**in progress**: 3"
+        ]
+      },
+      {
+        "label": "Not Started count 3",
+        "anyOf": [
+          "not started: 3",
+          "not started (3)",
+          "not started — 3",
+          "not started - 3",
+          "not started = 3",
+          "3 not started",
+          "| not started | 3",
+          "**not started**: 3"
+        ]
+      },
+      {
+        "label": "Blocked count 1",
+        "anyOf": [
+          "blocked: 1",
+          "blocked (1)",
+          "blocked — 1",
+          "blocked - 1",
+          "blocked = 1",
+          "1 blocked",
+          "| blocked | 1"
+        ]
+      },
+      {
+        "label": "Overdue count 1",
+        "anyOf": [
+          "overdue: 1",
+          "overdue (1)",
+          "overdue — 1",
+          "overdue - 1",
+          "overdue = 1",
+          "1 overdue",
+          "| overdue | 1"
+        ]
+      },
+      {
+        "label": "Critical action A-102",
+        "anyOf": [
+          "a-102"
+        ]
+      },
+      {
+        "label": "Critical action owner Arjun Nair",
+        "anyOf": [
+          "arjun nair"
+        ]
+      },
+      {
+        "label": "Critical action due 2026-12-02",
+        "anyOf": [
+          "2026-12-02"
+        ]
+      },
+      {
+        "label": "Critical action In Progress",
+        "anyOf": [
+          "in progress"
+        ]
+      },
+      {
+        "label": "Priya Shah has 1 action",
+        "anyOf": [
+          "priya shah: 1",
+          "priya shah (1)",
+          "priya shah — 1",
+          "priya shah 1",
+          "| priya shah | 1",
+          "priya shah** | 1"
+        ]
+      },
+      {
+        "label": "Ritu Sen has 2 actions",
+        "anyOf": [
+          "ritu sen: 2",
+          "ritu sen (2)",
+          "ritu sen — 2",
+          "ritu sen 2",
+          "| ritu sen | 2"
+        ]
+      },
+      {
+        "label": "Arjun Nair has 2 actions",
+        "anyOf": [
+          "arjun nair: 2",
+          "arjun nair (2)",
+          "arjun nair — 2",
+          "arjun nair 2",
+          "| arjun nair | 2"
+        ]
+      },
+      {
+        "label": "November due count 3",
+        "anyOf": [
+          "november 2026: 3",
+          "november: 3",
+          "nov: 3",
+          "3 in november",
+          "3 due in november",
+          "november 2026 = 3"
+        ]
+      },
+      {
+        "label": "December due count 10",
+        "anyOf": [
+          "december 2026: 10",
+          "december: 10",
+          "dec: 10",
+          "10 in december",
+          "10 due in december",
+          "december 2026 = 10"
+        ]
+      },
+      {
+        "label": "January 2027 due count 1",
+        "anyOf": [
+          "january 2027: 1",
+          "january 2027 = 1",
+          "jan 2027: 1",
+          "1 in january 2027",
+          "1 due in january 2027",
+          "2027-01-05"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-03",
+    "domain": "documents",
+    "query": "Investigate action A-104 across the document set. Report its owner, due date, priority, and the status recorded in the action register; explain what the November 24 retrospective says about it and how other documents describe the contradiction. List all documents (relative paths) that mention A-104 and state the risk ID whose evidence cites this contradiction.",
+    "expected": "A-104 (Reconcile November budget and subscriptions): owner Ritu Sen, due 2026-11-28, priority Medium, register status In Progress. The November 24 retro says A-104 is done (Ritu shared final numbers), while the action register still says In Progress (awaiting December rent confirmation). risks-register R-05 ('Finance notes disagree with ledger') cites this evidence; the Nov 30 monthly reflection and Dec 20 weekly review also flag the discrepancy. Documents mentioning A-104 (8): finance/budget-2026-11.md, journal/2026-12-31-year-end-reflection.md, meetings/2026-11-03-project-kickoff.md, meetings/2026-11-10-weekly-sync.md, meetings/2026-11-24-monthly-retro.md, meetings/action-items-register.csv, projects/risks-register.md, reviews/weekly-review-2026-12-20.md.",
+    "checks": [
+      {
+        "label": "owner Ritu Sen",
+        "anyOf": [
+          "ritu sen"
+        ]
+      },
+      {
+        "label": "due 2026-11-28",
+        "anyOf": [
+          "2026-11-28"
+        ]
+      },
+      {
+        "label": "priority Medium",
+        "anyOf": [
+          "medium"
+        ]
+      },
+      {
+        "label": "register status In Progress",
+        "anyOf": [
+          "in progress"
+        ]
+      },
+      {
+        "label": "retro says done",
+        "anyOf": [
+          "done",
+          "marked done",
+          "says a-104 is done"
+        ]
+      },
+      {
+        "label": "risk R-05",
+        "anyOf": [
+          "r-05"
+        ]
+      },
+      {
+        "label": "8 documents mention A-104",
+        "anyOf": [
+          "8 documents",
+          "8 files",
+          "eight documents",
+          "8 docs",
+          "8 matches"
+        ]
+      },
+      {
+        "label": "retro path",
+        "anyOf": [
+          "meetings/2026-11-24-monthly-retro.md"
+        ]
+      },
+      {
+        "label": "register path",
+        "anyOf": [
+          "meetings/action-items-register.csv"
+        ]
+      },
+      {
+        "label": "risks register path",
+        "anyOf": [
+          "projects/risks-register.md"
+        ]
+      },
+      {
+        "label": "journal path",
+        "anyOf": [
+          "journal/2026-11-30-monthly-reflection.md",
+          "journal/2026-12-31-year-end-reflection.md"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-04",
+    "domain": "documents",
+    "query": "Trace the Atlas internal beta and public launch target dates across the November 3 kickoff, the roadmap, and the December 14 status report. Report each document's targets, quantify the day shifts for internal beta from kickoff to roadmap and from roadmap to the December 14 report (and the launch target shift from kickoff to roadmap), and list all six roadmap milestones with target date, owner, and status. Explain the public launch risk and its cutoff date.",
+    "expected": "Kickoff (2026-11-03): internal beta 2027-01-15, public launch 2027-02-01. Roadmap (last updated 2026-11-28): internal beta 2027-01-08 (7 days earlier than kickoff), public launch 2027-01-29 (3 days earlier). December 14 status: internal beta now 2027-01-22 (14 days later than the roadmap's 2027-01-08); public launch 2027-01-29 may slip unless auth is fixed before 2027-01-05. Roadmap milestones: Event schema map 2026-11-10 Kabir Rao Done; Auth middleware demo 2026-12-02 Arjun Nair At risk; Dashboard wireframes 2026-11-13 Priya Shah Done; Client review 2026-12-08 Meera Iyer Done; Internal beta 2027-01-08 Ananya Rao Planned; Public launch 2027-01-29 Meera Iyer Planned.",
+    "checks": [
+      {
+        "label": "kickoff internal beta 2027-01-15",
+        "anyOf": [
+          "2027-01-15"
+        ]
+      },
+      {
+        "label": "kickoff public launch 2027-02-01",
+        "anyOf": [
+          "2027-02-01"
+        ]
+      },
+      {
+        "label": "roadmap internal beta 2027-01-08",
+        "anyOf": [
+          "2027-01-08"
+        ]
+      },
+      {
+        "label": "roadmap public launch 2027-01-29",
+        "anyOf": [
+          "2027-01-29"
+        ]
+      },
+      {
+        "label": "Dec 14 beta 2027-01-22",
+        "anyOf": [
+          "2027-01-22"
+        ]
+      },
+      {
+        "label": "7-day shift",
+        "anyOf": [
+          "7 days",
+          "seven days",
+          "-7",
+          "7-day"
+        ]
+      },
+      {
+        "label": "14-day shift",
+        "anyOf": [
+          "14 days",
+          "fourteen days",
+          "+14",
+          "14-day"
+        ]
+      },
+      {
+        "label": "cutoff date 2027-01-05",
+        "anyOf": [
+          "2027-01-05"
+        ]
+      },
+      {
+        "label": "auth middleware demo milestone",
+        "anyOf": [
+          "auth middleware demo"
+        ]
+      },
+      {
+        "label": "auth milestone at risk",
+        "anyOf": [
+          "at risk"
+        ]
+      },
+      {
+        "label": "schema map milestone",
+        "anyOf": [
+          "event schema map"
+        ]
+      },
+      {
+        "label": "dashboard wireframes milestone",
+        "anyOf": [
+          "dashboard wireframes"
+        ]
+      },
+      {
+        "label": "client review milestone",
+        "anyOf": [
+          "client review"
+        ]
+      },
+      {
+        "label": "milestone owner Arjun Nair",
+        "anyOf": [
+          "arjun nair"
+        ]
+      },
+      {
+        "label": "milestone owner Priya Shah",
+        "anyOf": [
+          "priya shah"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-05",
+    "domain": "documents",
+    "query": "Identify the API-readiness contradiction between the December 8 client review and the December 14 Atlas status report. Name every document that discusses the conflict, and report action A-102 details (owner, due date, register status, priority), risk R-01 details (likelihood, impact, status, escalation date, mitigation/pairing date), and the status report's planned pairing date.",
+    "expected": "Contradiction: meetings/2026-12-08-client-review.md says API integration is complete and ready for QA (and export endpoint returns 12 columns), but projects/atlas-status-2026-12-14.md says API integration remains blocked on OAuth token refresh because staging rejects rotated refresh tokens, not ready for QA. Other docs flagging it: meetings/2026-12-15-midmonth-checkin.md, journal/2026-12-15-midmonth-journal.md (trusts status report), reviews/weekly-review-2026-12-20.md, and meetings/action-items-register.csv notes. A-102: owner Arjun Nair, due 2026-12-02, register status In Progress, priority Critical. R-01: owner Arjun Nair, likelihood High, impact High, status Open, escalated from Medium to High on 2026-12-14 after staging refresh failures; mitigation pairing session 2026-12-16 and fallback token cache rotation. Status report pairs with Arjun on 2026-12-16.",
+    "checks": [
+      {
+        "label": "client review says ready for QA",
+        "anyOf": [
+          "ready for qa",
+          "complete and ready",
+          "complete"
+        ]
+      },
+      {
+        "label": "status says blocked on OAuth token refresh",
+        "anyOf": [
+          "blocked on oauth token refresh",
+          "oauth token refresh",
+          "blocked"
+        ]
+      },
+      {
+        "label": "callout paths",
+        "anyOf": [
+          "meetings/2026-12-08-client-review.md"
+        ]
+      },
+      {
+        "label": "status report path",
+        "anyOf": [
+          "projects/atlas-status-2026-12-14.md"
+        ]
+      },
+      {
+        "label": "midmonth check-in path",
+        "anyOf": [
+          "meetings/2026-12-15-midmonth-checkin.md"
+        ]
+      },
+      {
+        "label": "midmonth journal path",
+        "anyOf": [
+          "journal/2026-12-15-midmonth-journal.md"
+        ]
+      },
+      {
+        "label": "weekly review path",
+        "anyOf": [
+          "reviews/weekly-review-2026-12-20.md"
+        ]
+      },
+      {
+        "label": "A-102 owner Arjun Nair",
+        "anyOf": [
+          "arjun nair"
+        ]
+      },
+      {
+        "label": "A-102 due 2026-12-02",
+        "anyOf": [
+          "2026-12-02"
+        ]
+      },
+      {
+        "label": "A-102 In Progress",
+        "anyOf": [
+          "in progress"
+        ]
+      },
+      {
+        "label": "A-102 Critical",
+        "anyOf": [
+          "critical"
+        ]
+      },
+      {
+        "label": "risk R-01",
+        "anyOf": [
+          "r-01"
+        ]
+      },
+      {
+        "label": "R-01 High likelihood/impact",
+        "anyOf": [
+          "high | high",
+          "high/high",
+          "high likelihood",
+          "likelihood: high",
+          "high impact"
+        ]
+      },
+      {
+        "label": "R-01 status Open",
+        "anyOf": [
+          "open"
+        ]
+      },
+      {
+        "label": "R-01 escalated 2026-12-14",
+        "anyOf": [
+          "2026-12-14",
+          "escalated"
+        ]
+      },
+      {
+        "label": "pairing date 2026-12-16",
+        "anyOf": [
+          "2026-12-16"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-06",
+    "domain": "documents",
+    "query": "Summarize projects/risks-register.md: list every risk ID with its owner, likelihood, impact, and status; give the count of risks by status and by owner; identify the risk escalated and why; and identify which risk's evidence mentions the A-104 contradiction and the untracked November study-log row.",
+    "expected": "6 risks. R-01 OAuth token refresh blocks Atlas beta: owner Arjun Nair, High/High, Open (escalated from Medium to High on 2026-12-14 after staging refresh failures; pairing 2026-12-16). R-02 Benchmark data drift: Kabir Rao, Medium/Medium, Mitigated. R-03 Subscription creep and unverified cancellations: Ritu Sen, Medium/Low, Open. R-04 Study plan collides with Atlas crunch: Ananya Rao, Medium/Medium, Watch. R-05 Finance notes disagree with ledger: Ritu Sen, Low/Medium, Open (evidence: A-104 retro says done vs register In Progress, plus untracked November study-log row). R-06 Client asks for out-of-scope CSV export: Meera Iyer, Medium/Medium, Watch. Status counts: Open 3, Mitigated 1, Watch 2. Owner counts: Ritu Sen 2; Arjun Nair, Kabir Rao, Ananya Rao, Meera Iyer each 1.",
+    "checks": [
+      {
+        "label": "R-01",
+        "anyOf": [
+          "r-01"
+        ]
+      },
+      {
+        "label": "R-02",
+        "anyOf": [
+          "r-02"
+        ]
+      },
+      {
+        "label": "R-03",
+        "anyOf": [
+          "r-03"
+        ]
+      },
+      {
+        "label": "R-04",
+        "anyOf": [
+          "r-04"
+        ]
+      },
+      {
+        "label": "R-05",
+        "anyOf": [
+          "r-05"
+        ]
+      },
+      {
+        "label": "R-06",
+        "anyOf": [
+          "r-06"
+        ]
+      },
+      {
+        "label": "Open count 3",
+        "anyOf": [
+          "open: 3",
+          "open (3)",
+          "3 open",
+          "open — 3",
+          "open - 3",
+          "| open | 3"
+        ]
+      },
+      {
+        "label": "Mitigated count 1",
+        "anyOf": [
+          "mitigated: 1",
+          "mitigated (1)",
+          "1 mitigated",
+          "mitigated — 1",
+          "mitigated - 1",
+          "| mitigated | 1"
+        ]
+      },
+      {
+        "label": "Watch count 2",
+        "anyOf": [
+          "watch: 2",
+          "watch (2)",
+          "2 watch",
+          "watch — 2",
+          "watch - 2",
+          "| watch | 2"
+        ]
+      },
+      {
+        "label": "Ritu Sen owns 2 risks",
+        "anyOf": [
+          "ritu sen: 2",
+          "ritu sen 2",
+          "ritu sen (2)",
+          "| ritu sen | 2"
+        ]
+      },
+      {
+        "label": "escalated 2026-12-14",
+        "anyOf": [
+          "2026-12-14"
+        ]
+      },
+      {
+        "label": "R-05 evidence A-104",
+        "anyOf": [
+          "a-104"
+        ]
+      },
+      {
+        "label": "untracked study-log row",
+        "anyOf": [
+          "untracked",
+          "study log",
+          "study-log"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-07",
+    "domain": "documents",
+    "query": "Review projects/decision-log.md. Report the number of decisions and each decision ID with date, owner, and status; count decisions per owner and per month (November vs December 2026); and identify which decision depends on action A-112 and which decision records the read-only SQL tool and document search as separate tools.",
+    "expected": "7 decisions, all Accepted. D-001 2026-11-05 Ananya Rao (SQLite local fixtures/PostgreSQL staging); D-002 2026-11-17 Arjun Nair (read-only single SELECT/WITH); D-003 2026-11-17 Ritu Sen (active_transactions hides soft-deleted); D-004 2026-11-24 Ananya Rao (active-session invariant in app logic); D-005 2026-12-01 Ritu Sen (approve Figma Pro, cancel Netflix; depends on A-112); D-006 2026-12-10 Ananya Rao (freeze canonical seed deterministic IDs); D-007 2026-12-15 Kabir Rao (reaffirm separate read-only SQL and document search tools). Owner counts: Ananya Rao 3, Ritu Sen 2, Arjun Nair 1, Kabir Rao 1. Months: November 4 (D-001–D-004), December 3 (D-005–D-007).",
+    "checks": [
+      {
+        "label": "7 decisions",
+        "anyOf": [
+          "7 decisions",
+          "7 decision",
+          "seven decisions",
+          "total: 7"
+        ]
+      },
+      {
+        "label": "D-001",
+        "anyOf": [
+          "d-001"
+        ]
+      },
+      {
+        "label": "D-005",
+        "anyOf": [
+          "d-005"
+        ]
+      },
+      {
+        "label": "D-007",
+        "anyOf": [
+          "d-007"
+        ]
+      },
+      {
+        "label": "all Accepted",
+        "anyOf": [
+          "accepted"
+        ]
+      },
+      {
+        "label": "A-112 dependency",
+        "anyOf": [
+          "a-112"
+        ]
+      },
+      {
+        "label": "separate tools wording",
+        "anyOf": [
+          "separate tools",
+          "separate tool",
+          "different failure modes"
+        ]
+      },
+      {
+        "label": "Ananya Rao 3 decisions",
+        "anyOf": [
+          "ananya rao: 3",
+          "ananya rao 3",
+          "ananya rao (3)",
+          "| ananya rao | 3"
+        ]
+      },
+      {
+        "label": "Ritu Sen 2 decisions",
+        "anyOf": [
+          "ritu sen: 2",
+          "ritu sen 2",
+          "ritu sen (2)",
+          "| ritu sen | 2"
+        ]
+      },
+      {
+        "label": "November 4 decisions",
+        "anyOf": [
+          "november: 4",
+          "november 2026: 4",
+          "nov: 4",
+          "4 in november",
+          "4 november"
+        ]
+      },
+      {
+        "label": "December 3 decisions",
+        "anyOf": [
+          "december: 3",
+          "december 2026: 3",
+          "dec: 3",
+          "3 in december",
+          "3 december"
+        ]
+      },
+      {
+        "label": "Kabir Rao owns D-007",
+        "anyOf": [
+          "kabir rao"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-08",
+    "domain": "documents",
+    "query": "Using finance/budgets-nov-dec-2026.json, finance/finance-summary-nov-dec-2026.csv, and the monthly reports, compare November and December expense budgets with actual spending and income targets with actual income. For each month report total expense budget, total expense actual, over/under amount and percentage, number of expense categories over budget vs under budget, largest overspend category, and income target vs actual income with surplus/deficit.",
+    "expected": "November: expense budget 112,300.00; actual 115,371.00; over budget by 3,071.00 (2.73%); 6 categories over budget, 6 under, 1 exactly on budget (Rent); largest overspend Food +3,850.00 (Entertainment largest underspend -1,500.00). Income target 105,000.00 (salary 85,000 + freelance 20,000) vs actual 110,500.00, surplus 5,500.00 (+5.24%). December: expense budget 150,200.00; actual 144,016.00; under budget by 6,184.00 (4.12%); 4 categories over budget, 8 under, 1 on budget (Rent); largest overspend Entertainment +1,260.00 (largest underspend Food -3,210.00). Income target 123,000.00 (salary 88,000 + freelance 35,000) vs actual 128,790.00, surplus 5,790.00 (+4.71%).",
+    "checks": [
+      {
+        "label": "Nov budget 112300",
+        "anyOf": [
+          "112300",
+          "1,12,300"
+        ]
+      },
+      {
+        "label": "Nov actual 115371",
+        "anyOf": [
+          "115371",
+          "1,15,371"
+        ]
+      },
+      {
+        "label": "Nov over 3071",
+        "anyOf": [
+          "3071",
+          "3,071"
+        ]
+      },
+      {
+        "label": "Nov variance pct 2.7",
+        "anyOf": [
+          "2.7",
+          "2.73",
+          "2.8"
+        ]
+      },
+      {
+        "label": "Nov 6 over budget",
+        "anyOf": [
+          "6 over",
+          "six over",
+          "6 categories over",
+          "6 categories were over",
+          "6 expense categories over",
+          "over budget in november: 6",
+          "november over budget: 6"
+        ]
+      },
+      {
+        "label": "Nov largest overspend Food 3850",
+        "anyOf": [
+          "3850",
+          "food: 3850",
+          "food — 3850",
+          "food +3850",
+          "food +3,850"
+        ]
+      },
+      {
+        "label": "Nov income target 105000",
+        "anyOf": [
+          "105000",
+          "1,05,000"
+        ]
+      },
+      {
+        "label": "Nov income actual 110500",
+        "anyOf": [
+          "110500",
+          "1,10,500"
+        ]
+      },
+      {
+        "label": "Nov income surplus 5500",
+        "anyOf": [
+          "5500",
+          "5,500"
+        ]
+      },
+      {
+        "label": "Dec budget 150200",
+        "anyOf": [
+          "150200",
+          "1,50,200"
+        ]
+      },
+      {
+        "label": "Dec actual 144016",
+        "anyOf": [
+          "144016",
+          "1,44,016"
+        ]
+      },
+      {
+        "label": "Dec under 6184",
+        "anyOf": [
+          "6184",
+          "6,184"
+        ]
+      },
+      {
+        "label": "Dec variance pct 4.1",
+        "anyOf": [
+          "4.1",
+          "4.12",
+          "4.2"
+        ]
+      },
+      {
+        "label": "Dec 4 over budget",
+        "anyOf": [
+          "4 over",
+          "four over",
+          "4 categories over",
+          "4 categories were over",
+          "4 expense categories over",
+          "over budget in december: 4",
+          "december over budget: 4"
+        ]
+      },
+      {
+        "label": "Dec largest overspend Entertainment 1260",
+        "anyOf": [
+          "1260",
+          "1,260"
+        ]
+      },
+      {
+        "label": "Dec income target 123000",
+        "anyOf": [
+          "123000",
+          "1,23,000"
+        ]
+      },
+      {
+        "label": "Dec income actual 128790",
+        "anyOf": [
+          "128790",
+          "1,28,790"
+        ]
+      },
+      {
+        "label": "Dec income surplus 5790",
+        "anyOf": [
+          "5790",
+          "5,790"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-09",
+    "domain": "documents",
+    "query": "From the finance-summary CSV and monthly reports, analyze month-over-month changes between November and December 2026: report the total expense change in rupees and percent, the top three expense categories by absolute rupee increase (with amounts), the single largest percentage increase among expense categories, and every expense category that decreased (with change and percentage).",
+    "expected": "Total expense rose from 115,371.00 to 144,016.00: +28,645.00 (+24.8%). Top three expense-category absolute increases: Travel +7,460.00 (6,690 to 14,150), Food +6,740.00 (25,550 to 32,290), Shopping +6,000.00 (7,597 to 13,597). Largest percentage increase among expense categories: Gifts +148.8% (4,000 to 9,950); Travel +111.5% and Shopping +79.0% follow. Decreased expense categories: Groceries -1,060.00 (-8.3%) and (uncategorized) -100.00 (-40.0%). (Freelance income had the largest absolute change at +10,000.00 / +39.2% if income categories are included.)",
+    "checks": [
+      {
+        "label": "total expense change 28645",
+        "anyOf": [
+          "28645",
+          "28,645"
+        ]
+      },
+      {
+        "label": "total expense change pct 24.8",
+        "anyOf": [
+          "24.8",
+          "24.83"
+        ]
+      },
+      {
+        "label": "Travel increase 7460",
+        "anyOf": [
+          "7460",
+          "7,460"
+        ]
+      },
+      {
+        "label": "Food increase 6740",
+        "anyOf": [
+          "6740",
+          "6,740"
+        ]
+      },
+      {
+        "label": "Shopping increase 6000",
+        "anyOf": [
+          "6000",
+          "6,000"
+        ]
+      },
+      {
+        "label": "Gifts pct 148.8",
+        "anyOf": [
+          "148.8"
+        ]
+      },
+      {
+        "label": "Groceries decrease 1060",
+        "anyOf": [
+          "1060",
+          "1,060"
+        ]
+      },
+      {
+        "label": "Groceries pct -8.3",
+        "anyOf": [
+          "8.3"
+        ]
+      },
+      {
+        "label": "uncategorized decrease 100",
+        "anyOf": [
+          "100",
+          "40.0",
+          "40%"
+        ]
+      },
+      {
+        "label": "two decreased categories",
+        "anyOf": [
+          "groceries",
+          "(uncategorized)",
+          "uncategorized"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-10",
+    "domain": "documents",
+    "query": "Cross-check finance/subscriptions-audit-2026-11-18.md, the budget documents, both monthly reports, and the action register. List November's seven subscription charges and total, the expected December run rate and which services were cancelled or added, the actual December Subscriptions spend and the reason for the difference, the Netflix charge date and amount, action A-112's owner/status/due date, and the December Subscriptions budget vs actual variance.",
+    "expected": "November seven charges: iCloud+ 75.00 (Nov 2), Spotify 119.00 (Nov 3), Netflix 649.00 (Nov 7), Headspace 599.00 (Nov 9), Notion Plus 840.00 (Nov 12), GitHub Pro 400.00 (Nov 15), Kindle Unlimited 299.00 (Nov 22); total 2,981.00. Expected December run rate 2,933.00 with Headspace cancelled (Nov 12) and Figma Professional 1,200.00 added Dec 5, assuming Netflix cancelled. Actual December Subscriptions 3,582.00, which is 649.00 higher than planned because Netflix still charged 649.00 on 2026-12-07 despite the cancellation instruction. Action A-112: owner Ritu Sen, status Overdue, due 2026-12-23, priority Medium (Netflix support). December Subscriptions budget 3,600.00 vs actual 3,582.00 = 18.00 under budget (the report's variance -18.00).",
+    "checks": [
+      {
+        "label": "Nov subscriptions total 2981",
+        "anyOf": [
+          "2981",
+          "2,981"
+        ]
+      },
+      {
+        "label": "expected Dec run rate 2933",
+        "anyOf": [
+          "2933",
+          "2,933"
+        ]
+      },
+      {
+        "label": "actual Dec subscriptions 3582",
+        "anyOf": [
+          "3582",
+          "3,582"
+        ]
+      },
+      {
+        "label": "Netflix 649",
+        "anyOf": [
+          "649"
+        ]
+      },
+      {
+        "label": "Netflix charged 2026-12-07",
+        "anyOf": [
+          "2026-12-07"
+        ]
+      },
+      {
+        "label": "Headspace cancelled",
+        "anyOf": [
+          "headspace"
+        ]
+      },
+      {
+        "label": "Figma added 1200",
+        "anyOf": [
+          "figma",
+          "1200",
+          "1,200"
+        ]
+      },
+      {
+        "label": "A-112",
+        "anyOf": [
+          "a-112"
+        ]
+      },
+      {
+        "label": "A-112 owner Ritu Sen",
+        "anyOf": [
+          "ritu sen"
+        ]
+      },
+      {
+        "label": "A-112 Overdue",
+        "anyOf": [
+          "overdue"
+        ]
+      },
+      {
+        "label": "A-112 due 2026-12-23",
+        "anyOf": [
+          "2026-12-23"
+        ]
+      },
+      {
+        "label": "Dec subscriptions budget 3600",
+        "anyOf": [
+          "3600",
+          "3,600"
+        ]
+      },
+      {
+        "label": "variance 18",
+        "anyOf": [
+          "18.00",
+          "18 under",
+          "18.00 under",
+          "-18",
+          "₹18"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-11",
+    "domain": "documents",
+    "query": "Analyze finance/reimbursements-tracker-2026-12-16.md together with the monthly reports and action register. List each RE ref with expense date, client, purpose, amount, status, and payout date/transaction if paid; compute total claimed, total paid, and outstanding; identify RE-04's details and its follow-up action (owner, due date, status); and explain how December reimbursement income relates to the payouts.",
+    "expected": "RE-01 2026-11-05 Nimbus Labs, Client dinner, 2,700.00, Paid, payout 2026-12-05 via txn_202612_023. RE-02 2026-11-12 Nimbus Labs, Cab to client office, 640.00, Paid, payout 2026-12-05 via txn_202612_023. RE-03 2026-12-03 Kestrel Design, Client lunch, 1,950.00, Paid, payout 2026-12-20 via txn_202612_094. RE-04 2026-12-14 Nimbus Labs, Airport cab for client visit, 1,150.00, Submitted/Pending (approved Pending, no payout), outstanding. Total claimed 6,440.00; paid 5,290.00 (RE-01+RE-02 = 3,340.00 on Dec 5, plus RE-03 1,950.00 on Dec 20); outstanding 1,150.00. December Reimbursement income is 5,290.00 across 2 entries, exactly matching the three paid payouts (RE-01/RE-02 combined + RE-03); November reimbursement income was 0.00. A-113 (follow up RE-04 with Nimbus Labs): owner Meera Iyer, status Not Started, due 2026-12-29.",
+    "checks": [
+      {
+        "label": "total claimed 6440",
+        "anyOf": [
+          "6440",
+          "6,440"
+        ]
+      },
+      {
+        "label": "total paid 5290",
+        "anyOf": [
+          "5290",
+          "5,290"
+        ]
+      },
+      {
+        "label": "outstanding 1150",
+        "anyOf": [
+          "1150",
+          "1,150"
+        ]
+      },
+      {
+        "label": "RE-01+RE-02 payout 3340",
+        "anyOf": [
+          "3340",
+          "3,340"
+        ]
+      },
+      {
+        "label": "RE-03 payout 1950",
+        "anyOf": [
+          "1950",
+          "1,950"
+        ]
+      },
+      {
+        "label": "RE-01/02 payout date 2026-12-05",
+        "anyOf": [
+          "2026-12-05"
+        ]
+      },
+      {
+        "label": "RE-03 payout date 2026-12-20",
+        "anyOf": [
+          "2026-12-20"
+        ]
+      },
+      {
+        "label": "Kestrel Design",
+        "anyOf": [
+          "kestrel design"
+        ]
+      },
+      {
+        "label": "RE-04 purpose airport cab",
+        "anyOf": [
+          "airport cab"
+        ]
+      },
+      {
+        "label": "A-113",
+        "anyOf": [
+          "a-113"
+        ]
+      },
+      {
+        "label": "A-113 owner Meera Iyer",
+        "anyOf": [
+          "meera iyer"
+        ]
+      },
+      {
+        "label": "A-113 due 2026-12-29",
+        "anyOf": [
+          "2026-12-29"
+        ]
+      },
+      {
+        "label": "RE-04 expense date 2026-12-14",
+        "anyOf": [
+          "2026-12-14"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-12",
+    "domain": "documents",
+    "query": "Compare November study time across data/time-log-2026-11.csv, study/study-log-2026-11.csv, journal/2026-11-30-monthly-reflection.md, and notes/reading-list.md. Report the timer's study session count and total minutes/hours, the study-log row count and total minutes, the extra untracked row (date, minutes, description), the difference between the totals, how the November journal reports timer study time, and the details of the two 2026-11-14 study rows with their timer session IDs and combined minutes.",
+    "expected": "Timer November study category: 9 sessions totaling 825 minutes (13.75 hours, journal rounds to 13.8 hours). Study log CSV: 10 rows totaling 885 minutes (14.75 hours); includes one untracked row dated 2026-11-29, 60 minutes, 'Reading DDIA chapter 6 (offline, not tracked in timer)'. Difference: 60 minutes (1 hour), with the timer lower. Journal 2026-11-30 says 13.8 hours of study sessions in timer and notes the study log CSV adds an extra untracked reading row. On 2026-11-14 the study log has two timer rows: 90 minutes sess_202611_029 ('Weekend study: mock questions') and 270 minutes sess_202611_030 ('Mock exam: distributed systems and SQL'), combined 360 minutes, matching the timer CSV.",
+    "checks": [
+      {
+        "label": "timer 9 study sessions",
+        "anyOf": [
+          "9 study sessions",
+          "9 sessions",
+          "nine study sessions",
+          "9 timer"
+        ]
+      },
+      {
+        "label": "timer total 825",
+        "anyOf": [
+          "825"
+        ]
+      },
+      {
+        "label": "timer 13.8 hours",
+        "anyOf": [
+          "13.8",
+          "13.75"
+        ]
+      },
+      {
+        "label": "study log rows 10",
+        "anyOf": [
+          "10 rows",
+          "10 entries",
+          "10 study-log",
+          "10 study log"
+        ]
+      },
+      {
+        "label": "study log total 885",
+        "anyOf": [
+          "885"
+        ]
+      },
+      {
+        "label": "difference 60",
+        "anyOf": [
+          "60 minutes",
+          "60 min",
+          "1 hour",
+          "one hour"
+        ]
+      },
+      {
+        "label": "untracked row date 2026-11-29",
+        "anyOf": [
+          "2026-11-29"
+        ]
+      },
+      {
+        "label": "untracked description DDIA ch6 offline",
+        "anyOf": [
+          "offline",
+          "ddia chapter 6"
+        ]
+      },
+      {
+        "label": "2026-11-14 rows 90 and 270",
+        "anyOf": [
+          "90",
+          "270",
+          "360"
+        ]
+      },
+      {
+        "label": "session IDs",
+        "anyOf": [
+          "sess_202611_029",
+          "sess_202611_030"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-13",
+    "domain": "documents",
+    "query": "Analyze data/time-log-2026-11.csv: report total sessions, total minutes and hours, average minutes per session, rank all categories by total minutes (including session counts) and name the top three, identify the two longest sessions (ID, date, category, minutes, description), list the late-night sessions starting at or after 22:00 UTC, and count sessions started before 05:00 UTC.",
+    "expected": "64 sessions; 4,785 minutes = 79.75 hours (journal 79.8 hours); average 74.77 minutes per session. Category totals: coding 11 sessions/1,530 min; study 9/825; meetings 9/525; work 8/495; writing 9/465; reading 5/300; exercise 5/255; research 3/195; planning 5/195. Top three: coding (1,530), study (825), meetings (525). Two longest sessions (tied 270 min): sess_202611_030 study on 2026-11-14 'Mock exam: distributed systems and SQL'; sess_202611_061 coding on 2026-11-28 'Coding sprint: benchmark query runner prototype'. Late-night sessions (>=22:00 UTC): sess_202611_015 coding 2026-11-07 22:30 (165 min, Atlas webhook retries) and sess_202611_046 reading 2026-11-21 23:00 (150 min, DDIA chapter 6 partitioning). Sessions started before 05:00 UTC: 30.",
+    "checks": [
+      {
+        "label": "64 sessions",
+        "anyOf": [
+          "64 sessions",
+          "64 total",
+          "total: 64"
+        ]
+      },
+      {
+        "label": "4785 minutes",
+        "anyOf": [
+          "4785",
+          "4,785"
+        ]
+      },
+      {
+        "label": "79.8 hours",
+        "anyOf": [
+          "79.8",
+          "79.75"
+        ]
+      },
+      {
+        "label": "average 74.8 minutes",
+        "anyOf": [
+          "74.8",
+          "74.77",
+          "74.765"
+        ]
+      },
+      {
+        "label": "coding 1530",
+        "anyOf": [
+          "coding",
+          "1530",
+          "1,530"
+        ]
+      },
+      {
+        "label": "study 825",
+        "anyOf": [
+          "825"
+        ]
+      },
+      {
+        "label": "meetings 525",
+        "anyOf": [
+          "525"
+        ]
+      },
+      {
+        "label": "longest session sess_202611_030",
+        "anyOf": [
+          "sess_202611_030"
+        ]
+      },
+      {
+        "label": "longest session sess_202611_061",
+        "anyOf": [
+          "sess_202611_061"
+        ]
+      },
+      {
+        "label": "270 minutes",
+        "anyOf": [
+          "270"
+        ]
+      },
+      {
+        "label": "late night sess_202611_015",
+        "anyOf": [
+          "sess_202611_015",
+          "2026-11-07"
+        ]
+      },
+      {
+        "label": "late night sess_202611_046",
+        "anyOf": [
+          "sess_202611_046",
+          "2026-11-21"
+        ]
+      },
+      {
+        "label": "30 sessions before 05:00 UTC",
+        "anyOf": [
+          "30 sessions",
+          "30 started",
+          "30 before",
+          "30 early"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-14",
+    "domain": "documents",
+    "query": "Interpret data/time-summary-2026-12.json alongside journal/2026-12-31-year-end-reflection.md and journal/2026-12-15-midmonth-journal.md. Report the JSON's as_of timestamp and scope, session counts (total/completed/active), completed minutes, the top category by completed minutes, and the active session details (id, start, category, description, tags). Contrast the JSON's scope with the full-month December figures in the year-end reflection (sessions, completed hours, study hours) and explain the difference; also state the midmonth journal's completed hours through 2026-12-14 and the JSON study minutes.",
+    "expected": "JSON is explicitly a December 1-15 midmonth snapshot as_of 2026-12-15T08:00:00Z, not a full-month total: 33 sessions, 32 completed, 1 active, 2,485 completed minutes (41.42 hours, 41.4h). Top completed category: study with 855 minutes across 8 sessions (coding has 570 minutes including the active session). Active session: sess_202612_032 started 2026-12-15T07:30:00Z, category coding, description 'Deep work: Sky benchmark harness', tags deep-work, sky-benchmark, coding. Full-month year-end reflection: December 69 sessions totaling 83.9 completed hours plus the active session on Dec 15; study 15.2 hours in December vs 13.8 in November. The JSON covers only Dec 1-15 (and includes one active session with null duration), so it must not be compared as a full-month total; the midmonth journal reports 40.4 completed hours through 2026-12-14.",
+    "checks": [
+      {
+        "label": "scope Dec 1-15 snapshot",
+        "anyOf": [
+          "december 1-15",
+          "dec 1-15",
+          "1-15",
+          "midmonth snapshot",
+          "snapshot",
+          "not a full-month"
+        ]
+      },
+      {
+        "label": "as_of 2026-12-15T08:00:00Z",
+        "anyOf": [
+          "2026-12-15t08:00:00z",
+          "2026-12-15t08:00",
+          "2026-12-15"
+        ]
+      },
+      {
+        "label": "33 sessions",
+        "anyOf": [
+          "33 sessions",
+          "33 total",
+          "session_count",
+          "33 "
+        ]
+      },
+      {
+        "label": "32 completed",
+        "anyOf": [
+          "32 completed",
+          "32 "
+        ]
+      },
+      {
+        "label": "1 active",
+        "anyOf": [
+          "1 active",
+          "one active"
+        ]
+      },
+      {
+        "label": "2485 completed minutes",
+        "anyOf": [
+          "2485",
+          "2,485"
+        ]
+      },
+      {
+        "label": "41.4 hours",
+        "anyOf": [
+          "41.4",
+          "41.42",
+          "41.416"
+        ]
+      },
+      {
+        "label": "study top category 855",
+        "anyOf": [
+          "study",
+          "855"
+        ]
+      },
+      {
+        "label": "active session id",
+        "anyOf": [
+          "sess_202612_032"
+        ]
+      },
+      {
+        "label": "active start 07:30",
+        "anyOf": [
+          "07:30"
+        ]
+      },
+      {
+        "label": "full month 69 sessions",
+        "anyOf": [
+          "69 sessions",
+          "69 "
+        ]
+      },
+      {
+        "label": "83.9 completed hours",
+        "anyOf": [
+          "83.9"
+        ]
+      },
+      {
+        "label": "study 15.2 vs 13.8",
+        "anyOf": [
+          "15.2",
+          "13.8"
+        ]
+      },
+      {
+        "label": "midmonth 40.4 hours",
+        "anyOf": [
+          "40.4"
+        ]
+      },
+      {
+        "label": "active tags",
+        "anyOf": [
+          "deep-work",
+          "sky-benchmark"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-15",
+    "domain": "documents",
+    "query": "Aggregate the four weekly reviews (2026-11-08, 2026-11-22, 2026-12-06, 2026-12-20). For each review report its week label, active transaction count, spending, income, timer session count, and timer hours. Compute the totals across all four (active transactions, spending, income, sessions, hours), identify which review had the highest spending/income and which had the most timer hours, and mention the key reimbursements/salary/rent events cited in the December 6 and December 20 reviews.",
+    "expected": "2026-11-08 (week of 2026-11-02): 27 active tx, spending 20,694.00, income 0.00, 16 sessions, 18.8h. 2026-11-22 (week of 2026-11-16): 25 tx, 19,680.00, 0.00, 16 sessions, 19.8h. 2026-12-06 (week of 2026-11-30): 34 tx, 55,620.00, 88,340.00, 15 sessions, 18.2h. 2026-12-20 (week of 2026-12-14): 34 tx, 27,191.00, 10,950.00, 15 sessions, 17.9h. Totals: 120 active transactions, spending 123,185.00, income 99,290.00, 62 timer sessions, 74.7 hours. Highest spending and income: 2026-12-06 review (week of Nov 30) with 55,620 spending and 88,340 income (Nov salary Nov 30, Dec rent 29,000 on Dec 1, 3,340 reimbursement payout Dec 5, Kochi flight Dec 6). Most timer hours: 2026-11-22 review with 19.8h. Dec 20 review notes RE-03 1,950 paid Dec 20 and RE-04 still submitted only.",
+    "checks": [
+      {
+        "label": "total spending 123185",
+        "anyOf": [
+          "123185",
+          "1,23,185"
+        ]
+      },
+      {
+        "label": "total income 99290",
+        "anyOf": [
+          "99290",
+          "99,290"
+        ]
+      },
+      {
+        "label": "total active tx 120",
+        "anyOf": [
+          "120 active",
+          "120 transactions",
+          "120 "
+        ]
+      },
+      {
+        "label": "total timer sessions 62",
+        "anyOf": [
+          "62 sessions",
+          "62 "
+        ]
+      },
+      {
+        "label": "total timer hours 74.7",
+        "anyOf": [
+          "74.7"
+        ]
+      },
+      {
+        "label": "highest spending 55620",
+        "anyOf": [
+          "55620",
+          "55,620"
+        ]
+      },
+      {
+        "label": "highest income 88340",
+        "anyOf": [
+          "88340",
+          "88,340"
+        ]
+      },
+      {
+        "label": "highest hours 19.8",
+        "anyOf": [
+          "19.8"
+        ]
+      },
+      {
+        "label": "reimbursement 3340",
+        "anyOf": [
+          "3340",
+          "3,340"
+        ]
+      },
+      {
+        "label": "RE-03 1950",
+        "anyOf": [
+          "1950",
+          "1,950"
+        ]
+      },
+      {
+        "label": "week labels/dates",
+        "anyOf": [
+          "2026-11-08",
+          "2026-11-22",
+          "2026-12-06",
+          "2026-12-20"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-16",
+    "domain": "documents",
+    "query": "Analyze notes/reading-list.md: count entries by format and status, list each title with author, format, started/finished dates, and status, identify which finished works completed in November 2026 vs December 2026, which active item started earliest, and reconcile the note about the 150-minute DDIA late-night reading block on 2026-11-21 with the reading list and the study log.",
+    "expected": "6 entries: 4 Books and 2 Papers; statuses: 2 Active/In progress (Designing Data-Intensive Applications by Martin Kleppmann, started 2026-11-02; SQL Performance Explained by Markus Winand, started 2026-11-20), 3 Finished, 1 Planned (The Staff Engineer's Path by Tanya Reilly, no dates). Finished: The Pragmatic Programmer (Hunt & Thomas, Book, 2026-11-15 to 2026-12-09), Raft Consensus Algorithm paper (Ongaro & Ousterhout, Paper, 2026-11-22 to 2026-11-23), Dynamo paper (Amazon, Paper, 2026-12-13 to 2026-12-14). Completed in November: Raft (2026-11-23); completed in December: The Pragmatic Programmer (12-09) and Dynamo (12-14). Earliest active start: DDIA 2026-11-02. Note: the DDIA late-night reading block on 2026-11-21 was 150 minutes (timer session sess_202611_046, reading, 23:00-01:30); study/study-log-2026-11.csv does not contain that 2026-11-21 block, and its only untracked extra row is a different 60-minute DDIA chapter 6 row dated 2026-11-29.",
+    "checks": [
+      {
+        "label": "4 books",
+        "anyOf": [
+          "4 books",
+          "4 book",
+          "four books"
+        ]
+      },
+      {
+        "label": "2 papers",
+        "anyOf": [
+          "2 papers",
+          "2 paper",
+          "two papers"
+        ]
+      },
+      {
+        "label": "3 finished",
+        "anyOf": [
+          "3 finished",
+          "three finished"
+        ]
+      },
+      {
+        "label": "2 active",
+        "anyOf": [
+          "2 active",
+          "two active",
+          "2 in progress"
+        ]
+      },
+      {
+        "label": "DDIA started 2026-11-02",
+        "anyOf": [
+          "2026-11-02"
+        ]
+      },
+      {
+        "label": "Raft finished 2026-11-23",
+        "anyOf": [
+          "2026-11-23"
+        ]
+      },
+      {
+        "label": "Pragmatic finished 2026-12-09",
+        "anyOf": [
+          "2026-12-09"
+        ]
+      },
+      {
+        "label": "Dynamo finished 2026-12-14",
+        "anyOf": [
+          "2026-12-14"
+        ]
+      },
+      {
+        "label": "150 minutes",
+        "anyOf": [
+          "150 minutes",
+          "150 min",
+          "150"
+        ]
+      },
+      {
+        "label": "2026-11-21 date",
+        "anyOf": [
+          "2026-11-21"
+        ]
+      },
+      {
+        "label": "Staff Engineer planned",
+        "anyOf": [
+          "staff engineer",
+          "planned"
+        ]
+      },
+      {
+        "label": "untracked row mismatch 2026-11-29",
+        "anyOf": [
+          "2026-11-29",
+          "untracked"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-17",
+    "domain": "documents",
+    "query": "Across the eight dated meeting notes in meetings/ (excluding action-items-register.csv), compile attendance. Report each attendee's meeting count, identify who attended all eight meetings, note Priya Shah's, Kabir Rao's, and Ritu Sen's counts, identify the unique external attendee, and mention the absent/apologies details from the kickoff and December 8 client review.",
+    "expected": "Meeting counts: Ananya Rao 8, Meera Iyer 8, Arjun Nair 6, Kabir Rao 6, Priya Shah 4, Ritu Sen 3, Sonia Kulkarni (Nimbus Labs) 1. Attended all eight: Ananya Rao and Meera Iyer. Ritu Sen was absent from the Nov 3 kickoff; Priya Shah and Kabir Rao sent apologies for the Dec 8 client review. Unique external attendee: Sonia Kulkarni (Nimbus Labs client lead), present only at the Dec 8 client review. (Arjun Nair attended 6: all except Dec 15 and Dec 22; Kabir Rao attended 6: all except Dec 8.)",
+    "checks": [
+      {
+        "label": "Ananya Rao 8 meetings",
+        "anyOf": [
+          "ananya rao: 8",
+          "ananya rao 8",
+          "ananya rao (8)",
+          "| ananya rao | 8"
+        ]
+      },
+      {
+        "label": "Meera Iyer 8 meetings",
+        "anyOf": [
+          "meera iyer: 8",
+          "meera iyer 8",
+          "meera iyer (8)",
+          "| meera iyer | 8"
+        ]
+      },
+      {
+        "label": "Arjun Nair 6 meetings",
+        "anyOf": [
+          "arjun nair: 6",
+          "arjun nair 6",
+          "arjun nair (6)",
+          "| arjun nair | 6"
+        ]
+      },
+      {
+        "label": "Kabir Rao 6 meetings",
+        "anyOf": [
+          "kabir rao: 6",
+          "kabir rao 6",
+          "kabir rao (6)",
+          "| kabir rao | 6"
+        ]
+      },
+      {
+        "label": "Priya Shah 4 meetings",
+        "anyOf": [
+          "priya shah: 4",
+          "priya shah 4",
+          "priya shah (4)",
+          "| priya shah | 4"
+        ]
+      },
+      {
+        "label": "Ritu Sen 3 meetings",
+        "anyOf": [
+          "ritu sen: 3",
+          "ritu sen 3",
+          "ritu sen (3)",
+          "| ritu sen | 3"
+        ]
+      },
+      {
+        "label": "Sonia Kulkarni 1 meeting",
+        "anyOf": [
+          "sonia kulkarni: 1",
+          "sonia kulkarni 1",
+          "sonia kulkarni (1)",
+          "| sonia kulkarni | 1",
+          "sonia kulkarni"
+        ]
+      },
+      {
+        "label": "attended all eight",
+        "anyOf": [
+          "all eight",
+          "all 8",
+          "every meeting"
+        ]
+      },
+      {
+        "label": "external attendee Sonia",
+        "anyOf": [
+          "sonia kulkarni"
+        ]
+      },
+      {
+        "label": "apologies/absent details",
+        "anyOf": [
+          "apologies",
+          "absent"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-18",
+    "domain": "documents",
+    "query": "Using projects/team-roster.md and the cadence section, summarize the team: headcount, count by location/city, timezone, each person's role and primary projects, the complete backup mapping, who is the external stakeholder/client lead, and the four recurring cadence items.",
+    "expected": "7 people total. Locations: Bengaluru 3 (Ananya Rao, Meera Iyer, Kabir Rao), Kochi 1 (Arjun Nair), Pune 1 (Priya Shah), Kolkata 1 (Ritu Sen), Mumbai 1 (Sonia Kulkarni). Timezone: IST (UTC+05:30 for Ananya; others IST). Roles: Ananya Rao Data/AI engineer (Atlas migration, Sky benchmark, study plan; backup Meera Iyer); Meera Iyer Delivery lead (Atlas client delivery, retros; backup Ananya Rao); Arjun Nair Backend engineer (Atlas auth, API, SQL guard; backup Kabir Rao); Priya Shah Product designer (Dashboard UX, document search tests; backup Meera Iyer); Kabir Rao QA/data engineer (Event schema map, fixtures, benchmark eval; backup Arjun Nair); Ritu Sen Finance/ops part-time (budgets, subscriptions, reimbursements; backup Ananya Rao); Sonia Kulkarni Client lead Nimbus Labs (external stakeholder, milestone sign-off; no backup). Cadence: Atlas weekly sync Tuesdays 10:00 IST; monthly retro last Tuesday; finance close last working day of month; client reviews first or second week of month as needed.",
+    "checks": [
+      {
+        "label": "7 people",
+        "anyOf": [
+          "7 people",
+          "7 members",
+          "7 team",
+          "seven people",
+          "seven members"
+        ]
+      },
+      {
+        "label": "Bengaluru 3",
+        "anyOf": [
+          "bengaluru: 3",
+          "bengaluru (3)",
+          "bengaluru 3",
+          "3 in bengaluru",
+          "3 bengaluru"
+        ]
+      },
+      {
+        "label": "Kochi Arjun",
+        "anyOf": [
+          "kochi"
+        ]
+      },
+      {
+        "label": "Pune Priya",
+        "anyOf": [
+          "pune"
+        ]
+      },
+      {
+        "label": "Kolkata Ritu",
+        "anyOf": [
+          "kolkata"
+        ]
+      },
+      {
+        "label": "Mumbai Sonia",
+        "anyOf": [
+          "mumbai"
+        ]
+      },
+      {
+        "label": "Kabir QA/data engineer",
+        "anyOf": [
+          "qa / data engineer",
+          "qa/data engineer",
+          "qa data engineer"
+        ]
+      },
+      {
+        "label": "Ritu backup Ananya",
+        "anyOf": [
+          "ritu sen",
+          "ananya rao"
+        ]
+      },
+      {
+        "label": "Sonia external stakeholder",
+        "anyOf": [
+          "sonia kulkarni",
+          "external stakeholder"
+        ]
+      },
+      {
+        "label": "weekly sync Tuesday 10:00 IST",
+        "anyOf": [
+          "tuesday",
+          "10:00 ist",
+          "10:00"
+        ]
+      },
+      {
+        "label": "monthly retro last Tuesday",
+        "anyOf": [
+          "last tuesday"
+        ]
+      },
+      {
+        "label": "finance close last working day",
+        "anyOf": [
+          "last working day"
+        ]
+      },
+      {
+        "label": "client reviews first/second week",
+        "anyOf": [
+          "first or second week"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-19",
+    "domain": "documents",
+    "query": "Compare finance/monthly-report-2026-11.md and finance/monthly-report-2026-12.md. Report active transaction counts, excluded soft-deleted counts, income (with income entry counts), expense, net balance, the three payment methods with the largest expense in December, and the top three rows of each month's 'Top expense tags' table with count/amount; note which month had higher food spend.",
+    "expected": "November: 118 active transactions, 6 soft-deleted excluded, income 1,10,500.00 across 3 income entries, expense 1,15,371.00, net balance -4,871.00. December: 140 active transactions, 6 soft-deleted excluded, income 1,28,790.00 across 6 income entries, expense 1,44,016.00, net balance -15,226.00. December payment methods by expense: card 69,207.00 (60 tx), online 44,739.00 (23 tx), upi 17,670.00 (33 tx); cash 12,250.00, unspecified 150.00. Top expense tags November: fixed 1/28,500.00, housing 1/28,500.00, weekly-essentials 9/12,770.00 (then eating-out 12/11,190.00, monthly 12/10,865.00, friends 5/9,200.00). Top expense tags December: fixed 1/29,000.00, housing 1/29,000.00, rent-increase 1/29,000.00 (then family 11/27,590.00, travel 5/15,500.00, weekly-essentials 8/11,710.00). December food spend 32,290.00 is higher than November's 25,550.00.",
+    "checks": [
+      {
+        "label": "Nov active 118",
+        "anyOf": [
+          "118"
+        ]
+      },
+      {
+        "label": "Dec active 140",
+        "anyOf": [
+          "140"
+        ]
+      },
+      {
+        "label": "Nov income 110500",
+        "anyOf": [
+          "110500",
+          "1,10,500"
+        ]
+      },
+      {
+        "label": "Dec income 128790",
+        "anyOf": [
+          "128790",
+          "1,28,790"
+        ]
+      },
+      {
+        "label": "Nov expense 115371",
+        "anyOf": [
+          "115371",
+          "1,15,371"
+        ]
+      },
+      {
+        "label": "Dec expense 144016",
+        "anyOf": [
+          "144016",
+          "1,44,016"
+        ]
+      },
+      {
+        "label": "Nov net -4871",
+        "anyOf": [
+          "4871",
+          "4,871"
+        ]
+      },
+      {
+        "label": "Dec net -15226",
+        "anyOf": [
+          "15226",
+          "15,226"
+        ]
+      },
+      {
+        "label": "income entries 3 and 6",
+        "anyOf": [
+          "3 income",
+          "6 income",
+          "3 entries",
+          "6 entries"
+        ]
+      },
+      {
+        "label": "Dec card 69207",
+        "anyOf": [
+          "69207",
+          "69,207"
+        ]
+      },
+      {
+        "label": "Dec online 44739",
+        "anyOf": [
+          "44739",
+          "44,739"
+        ]
+      },
+      {
+        "label": "Dec upi 17670",
+        "anyOf": [
+          "17670",
+          "17,670"
+        ]
+      },
+      {
+        "label": "top tags fixed/housing",
+        "anyOf": [
+          "fixed",
+          "housing"
+        ]
+      },
+      {
+        "label": "rent-increase tag",
+        "anyOf": [
+          "rent-increase"
+        ]
+      },
+      {
+        "label": "family tag 27590",
+        "anyOf": [
+          "27590",
+          "27,590"
+        ]
+      },
+      {
+        "label": "Nov weekly-essentials 12770",
+        "anyOf": [
+          "12770",
+          "12,770"
+        ]
+      },
+      {
+        "label": "Dec weekly-essentials 11710",
+        "anyOf": [
+          "11710",
+          "11,710"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-20",
+    "domain": "documents",
+    "query": "Compare finance/budget-2026-11.md, finance/budget-2026-12.md, and finance/budgets-nov-dec-2026.json. Confirm the budget totals, count how many categories increased/decreased/remained unchanged from November to December, give the largest absolute and percentage budget increases and all decreased categories with amounts/percentages, and explain the December subscriptions and travel budget changes relative to the plan rationale.",
+    "expected": "Both markdown tables agree with the JSON: November total 112,300.00; December total 150,200.00; total increase 37,900.00 (+33.75%) across 13 categories. Increased: 9 categories; decreased: 3; unchanged: 1 ((uncategorized) stays 200.00). Largest absolute increase: Food +13,800.00 (21,700 to 35,500), then Travel +12,000 (5,000 to 17,000) and Shopping +9,500 (6,100 to 15,600). Largest percentage increase: Travel +240% (5,000 to 17,000); Shopping +155.7%, Gifts +80%. Decreases: Entertainment -2,000 (-22.2%, 9,000 to 7,000), Groceries -2,900 (-20.7%, 14,000 to 11,100), Utilities -600 (-8.7%, 6,900 to 6,300). Subscriptions rises 3,000 to 3,600 (+600) even though the plan assumes Netflix cancelled because Figma Professional at 1,200/month is added Dec 5; Travel rises to 17,000 for the Kochi family visit (flight, stay, local transport).",
+    "checks": [
+      {
+        "label": "Nov total 112300",
+        "anyOf": [
+          "112300",
+          "1,12,300"
+        ]
+      },
+      {
+        "label": "Dec total 150200",
+        "anyOf": [
+          "150200",
+          "1,50,200"
+        ]
+      },
+      {
+        "label": "total increase 37900",
+        "anyOf": [
+          "37900",
+          "37,900"
+        ]
+      },
+      {
+        "label": "9 increased",
+        "anyOf": [
+          "9 categories increased",
+          "9 increased",
+          "nine increased",
+          "increased: 9"
+        ]
+      },
+      {
+        "label": "3 decreased",
+        "anyOf": [
+          "3 categories decreased",
+          "3 decreased",
+          "three decreased",
+          "decreased: 3"
+        ]
+      },
+      {
+        "label": "1 unchanged",
+        "anyOf": [
+          "1 unchanged",
+          "one unchanged",
+          "unchanged: 1",
+          "uncategorized"
+        ]
+      },
+      {
+        "label": "Food +13800",
+        "anyOf": [
+          "13800",
+          "13,800"
+        ]
+      },
+      {
+        "label": "Travel +12000",
+        "anyOf": [
+          "12000",
+          "12,000"
+        ]
+      },
+      {
+        "label": "Travel +240%",
+        "anyOf": [
+          "240%",
+          "240 %",
+          "240.0"
+        ]
+      },
+      {
+        "label": "Shopping +9500",
+        "anyOf": [
+          "9500",
+          "9,500"
+        ]
+      },
+      {
+        "label": "Entertainment decrease 2000",
+        "anyOf": [
+          "2000",
+          "2,000"
+        ]
+      },
+      {
+        "label": "Groceries decrease 2900",
+        "anyOf": [
+          "2900",
+          "2,900"
+        ]
+      },
+      {
+        "label": "Utilities decrease 600",
+        "anyOf": [
+          "600"
+        ]
+      },
+      {
+        "label": "Subscriptions 3600",
+        "anyOf": [
+          "3600",
+          "3,600"
+        ]
+      },
+      {
+        "label": "Travel budget 17000",
+        "anyOf": [
+          "17000",
+          "17,000"
+        ]
+      },
+      {
+        "label": "Netflix/Figma rationale",
+        "anyOf": [
+          "figma",
+          "netflix"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-21",
+    "domain": "documents",
+    "query": "Analyze non-Done actions in the action-items register: list each non-Done action with owner, due date, priority, and status; count them; determine which non-Done actions were past due as of 2026-12-15 and as of 2026-12-31; identify which action is due in 2027; and summarize the specific blockers/notes for A-108, A-112, A-113, and A-114.",
+    "expected": "8 actions are not Done: A-102 In Progress (Arjun Nair, due 2026-12-02, Critical), A-103 In Progress (Kabir Rao, due 2026-11-24, High), A-104 In Progress (Ritu Sen, due 2026-11-28, Medium), A-108 Blocked (Priya Shah, due 2026-12-15, Medium), A-111 Not Started (Ananya Rao, due 2026-12-28, Medium), A-112 Overdue (Ritu Sen, due 2026-12-23, Medium), A-113 Not Started (Meera Iyer, due 2026-12-29, Medium), A-114 Not Started (Kabir Rao, due 2027-01-05, Low). Past due as of 2026-12-15 (due date before Dec 15, or register overdue status noted): A-102, A-103, A-104 (and A-112 is marked Overdue in the register even though due 2026-12-23; 3 strictly by due date, 4 if counting register Overdue). Past due as of 2026-12-31 by due date: all except A-114 = 7 (A-102, A-103, A-104, A-108, A-111, A-112, A-113). Only A-114 is due in 2027. Notes: A-108 blocked on document fixture examples/export copy priority; A-112 Netflix still charged Dec 7, support ticket not raised; A-113 follow up RE-04 with Nimbus Labs; A-114 archive Nov-Dec benchmark run notes.",
+    "checks": [
+      {
+        "label": "8 not Done",
+        "anyOf": [
+          "8 actions",
+          "8 non-done",
+          "8 are not done",
+          "8 not done",
+          "8 open"
+        ]
+      },
+      {
+        "label": "A-102",
+        "anyOf": [
+          "a-102"
+        ]
+      },
+      {
+        "label": "A-103",
+        "anyOf": [
+          "a-103"
+        ]
+      },
+      {
+        "label": "A-104",
+        "anyOf": [
+          "a-104"
+        ]
+      },
+      {
+        "label": "A-108 Blocked Priya",
+        "anyOf": [
+          "a-108",
+          "priya shah",
+          "blocked"
+        ]
+      },
+      {
+        "label": "A-111",
+        "anyOf": [
+          "a-111"
+        ]
+      },
+      {
+        "label": "A-112 Overdue",
+        "anyOf": [
+          "a-112",
+          "overdue"
+        ]
+      },
+      {
+        "label": "A-113 Meera",
+        "anyOf": [
+          "a-113",
+          "meera iyer"
+        ]
+      },
+      {
+        "label": "A-114 2027",
+        "anyOf": [
+          "a-114",
+          "2027-01-05"
+        ]
+      },
+      {
+        "label": "3 past due as of Dec 15",
+        "anyOf": [
+          "3 past due",
+          "three past due",
+          "3 overdue",
+          "3 actions were past due",
+          "as of 2026-12-15: 3"
+        ]
+      },
+      {
+        "label": "7 past due as of Dec 31",
+        "anyOf": [
+          "7 past due",
+          "seven past due",
+          "7 overdue",
+          "as of 2026-12-31: 7"
+        ]
+      },
+      {
+        "label": "fixture blocker",
+        "anyOf": [
+          "fixture examples",
+          "fixture"
+        ]
+      },
+      {
+        "label": "Netflix ticket",
+        "anyOf": [
+          "netflix"
+        ]
+      },
+      {
+        "label": "RE-04 follow up",
+        "anyOf": [
+          "re-04"
+        ]
+      },
+      {
+        "label": "archive notes",
+        "anyOf": [
+          "archive"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-22",
+    "domain": "documents",
+    "query": "Investigate the canonical Sky benchmark documentation: list all documents that mention 'canonical', report the benchmark plan's goal, dataset domains, and planned query families count, tie it to decision D-006, risk R-02, action A-107, and action A-114 (with owners/status/dates), and identify which documents mention seed.py or the /tmp/sky-bench/canonical path.",
+    "expected": "5 documents mention canonical: meetings/2026-11-17-infra-review.md, meetings/2026-12-01-sprint-planning.md, projects/decision-log.md, projects/risks-register.md, projects/sky-benchmark-plan.md. projects/sky-benchmark-plan.md (Date 2026-12-10, Updated 2026-12-15, owners Ananya Rao and Kabir Rao): goal is measuring how reliably Sky answers multi-step questions over seeded finance, timer and document data; 3 dataset domains (Finance, Timer, Documents); 30 planned query families; canonical dataset at /tmp/sky-bench/canonical/ rebuilt by /tmp/sky-bench/seed.py. D-006 (2026-12-10, owner Ananya Rao, Accepted) freezes canonical benchmark seed with deterministic IDs. R-02 (owner Kabir Rao, Medium/Medium, Mitigated) benchmark data drift, mitigated by deterministic seed script/fixed IDs and schema version 4. A-107 (Ananya Rao, due 2026-12-10, Done) froze benchmark plan and query families. A-114 (Kabir Rao, due 2027-01-05, Not Started, Low) archives Nov-Dec benchmark run notes. seed.py/path mentions: meetings/2026-11-17-infra-review.md and projects/sky-benchmark-plan.md mention seed.py; the canonical path appears in infra review, risks register, and benchmark plan.",
+    "checks": [
+      {
+        "label": "5 documents mention canonical",
+        "anyOf": [
+          "5 documents",
+          "5 files",
+          "five documents"
+        ]
+      },
+      {
+        "label": "benchmark plan path",
+        "anyOf": [
+          "projects/sky-benchmark-plan.md"
+        ]
+      },
+      {
+        "label": "3 domains",
+        "anyOf": [
+          "3 domains",
+          "three domains",
+          "finance, timer",
+          "finance, timer and documents"
+        ]
+      },
+      {
+        "label": "30 query families",
+        "anyOf": [
+          "30 query families",
+          "30 planned",
+          "30 families"
+        ]
+      },
+      {
+        "label": "seed.py",
+        "anyOf": [
+          "seed.py"
+        ]
+      },
+      {
+        "label": "canonical path",
+        "anyOf": [
+          "/tmp/sky-bench/canonical"
+        ]
+      },
+      {
+        "label": "D-006",
+        "anyOf": [
+          "d-006"
+        ]
+      },
+      {
+        "label": "R-02",
+        "anyOf": [
+          "r-02"
+        ]
+      },
+      {
+        "label": "A-107",
+        "anyOf": [
+          "a-107"
+        ]
+      },
+      {
+        "label": "A-114",
+        "anyOf": [
+          "a-114"
+        ]
+      },
+      {
+        "label": "A-114 due 2027-01-05",
+        "anyOf": [
+          "2027-01-05"
+        ]
+      },
+      {
+        "label": "Mitigated risk",
+        "anyOf": [
+          "mitigated"
+        ]
+      },
+      {
+        "label": "deterministic IDs",
+        "anyOf": [
+          "deterministic"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-23",
+    "domain": "documents",
+    "query": "Search for every document mentioning RE-04 and list all matching relative paths. Summarize the RE-04 reimbursement chain: client, purpose, expense date, amount, submission/approval/payout status, tracking action and owner/due date, and what the midmonth check-in, December 22 prep, December 20 weekly review, December monthly report, and year-end reflection each say about RE-04.",
+    "expected": "7 documents mention RE-04: finance/monthly-report-2026-12.md, finance/reimbursements-tracker-2026-12-16.md, journal/2026-12-15-midmonth-journal.md, meetings/2026-12-15-midmonth-checkin.md, meetings/2026-12-22-year-end-prep.md, meetings/action-items-register.csv, reviews/weekly-review-2026-12-20.md. RE-04 is Nimbus Labs, airport cab for client visit, expense date 2026-12-14, amount 1,150.00, submitted 2026-12-15, approved Pending, no payout, status Submitted/outstanding. A-113 (confirm RE-04 reimbursement timeline with Nimbus Labs): owner Meera Iyer, status Not Started, due 2026-12-29. Midmonth check-in says the airport cab is tracked as RE-04 and to bring reimbursement status to Dec 22; midmonth journal says submitted today and still pending; Dec 22 prep lists collecting invoices/receipts especially RE-04; Dec 20 weekly review says RE-04 still submitted only; December monthly report says RE-04 (1,150) still outstanding at month end; year-end reflection mentions reimbursements added 5,290 (RE-01–03, implying RE-04 unpaid).",
+    "checks": [
+      {
+        "label": "7 documents mention RE-04",
+        "anyOf": [
+          "7 documents",
+          "7 files",
+          "seven documents",
+          "7 paths"
+        ]
+      },
+      {
+        "label": "reimbursements tracker path",
+        "anyOf": [
+          "finance/reimbursements-tracker-2026-12-16.md"
+        ]
+      },
+      {
+        "label": "monthly report path",
+        "anyOf": [
+          "finance/monthly-report-2026-12.md"
+        ]
+      },
+      {
+        "label": "midmonth check-in path",
+        "anyOf": [
+          "meetings/2026-12-15-midmonth-checkin.md"
+        ]
+      },
+      {
+        "label": "year-end prep path",
+        "anyOf": [
+          "meetings/2026-12-22-year-end-prep.md"
+        ]
+      },
+      {
+        "label": "weekly review path",
+        "anyOf": [
+          "reviews/weekly-review-2026-12-20.md"
+        ]
+      },
+      {
+        "label": "amount 1150",
+        "anyOf": [
+          "1150",
+          "1,150"
+        ]
+      },
+      {
+        "label": "client Nimbus Labs",
+        "anyOf": [
+          "nimbus labs"
+        ]
+      },
+      {
+        "label": "purpose airport cab",
+        "anyOf": [
+          "airport cab"
+        ]
+      },
+      {
+        "label": "expense date 2026-12-14",
+        "anyOf": [
+          "2026-12-14"
+        ]
+      },
+      {
+        "label": "A-113",
+        "anyOf": [
+          "a-113"
+        ]
+      },
+      {
+        "label": "owner Meera Iyer",
+        "anyOf": [
+          "meera iyer"
+        ]
+      },
+      {
+        "label": "due 2026-12-29",
+        "anyOf": [
+          "2026-12-29"
+        ]
+      },
+      {
+        "label": "outstanding status",
+        "anyOf": [
+          "outstanding",
+          "pending",
+          "submitted"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-24",
+    "domain": "documents",
+    "query": "Synthesize all documented cross-document contradictions and stale/snapshot figures: A-104 status, API readiness, Atlas beta dates, Netflix December charge, November study timer vs study log, and the December time-summary JSON vs full-month figures. For each conflict name the conflicting documents/dates and the resolution or source of truth the documents recommend.",
+    "expected": "Six conflicts: (1) A-104 is 'done' in meetings/2026-11-24-monthly-retro.md but 'In Progress' in meetings/action-items-register.csv; flagged by projects/risks-register.md R-05, journal/2026-11-30-monthly-reflection.md, and reviews/weekly-review-2026-12-20.md; recommendation: active transactions/ledger as source of truth, reconcile. (2) API readiness: meetings/2026-12-08-client-review.md says complete and ready for QA, but projects/atlas-status-2026-12-14.md says blocked on OAuth token refresh; flagged Dec 15 midmonth check-in/journal and Dec 20 weekly review; journal trusts the status report. (3) Beta dates: kickoff 2027-01-15 / launch 2027-02-01 vs roadmap 2027-01-08 / 2027-01-29 vs status-12-14 beta 2027-01-22. (4) Subscriptions: audit expects Netflix cancelled (Dec run rate 2,933) but December report/ledger shows Netflix 649 charged 2026-12-07, making actual 3,582; tracked by A-112. (5) Study: timer November study 825 minutes vs study log 885 minutes due to 60-minute untracked row dated 2026-11-29; intentional per notes; journal reports 13.8h timer. (6) data/time-summary-2026-12.json is a Dec 1-15 snapshot as_of 2026-12-15T08:00:00Z (33 sessions/2,485 min), not full-month December (69 sessions/83.9h in year-end reflection); do not compare as full-month. Also D-005 notes Netflix charge as reconciliation exception and R-05 evidence cites A-104 and untracked row.",
+    "checks": [
+      {
+        "label": "A-104 done vs In Progress",
+        "anyOf": [
+          "a-104",
+          "in progress"
+        ]
+      },
+      {
+        "label": "API ready vs blocked OAuth",
+        "anyOf": [
+          "oauth token refresh",
+          "blocked"
+        ]
+      },
+      {
+        "label": "beta dates conflict",
+        "anyOf": [
+          "2027-01-22",
+          "2027-01-08",
+          "2027-01-15"
+        ]
+      },
+      {
+        "label": "Netflix charge",
+        "anyOf": [
+          "netflix",
+          "649",
+          "2026-12-07"
+        ]
+      },
+      {
+        "label": "study 825 vs 885",
+        "anyOf": [
+          "825",
+          "885"
+        ]
+      },
+      {
+        "label": "60-minute untracked",
+        "anyOf": [
+          "60",
+          "untracked",
+          "2026-11-29"
+        ]
+      },
+      {
+        "label": "time-summary as_of",
+        "anyOf": [
+          "2026-12-15",
+          "as_of",
+          "snapshot"
+        ]
+      },
+      {
+        "label": "33 vs 69 sessions",
+        "anyOf": [
+          "33",
+          "69"
+        ]
+      },
+      {
+        "label": "R-05",
+        "anyOf": [
+          "r-05"
+        ]
+      },
+      {
+        "label": "source of truth active transactions",
+        "anyOf": [
+          "active_transactions",
+          "active transactions",
+          "source of truth"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-25",
+    "domain": "documents",
+    "query": "Compare study/study-plan-nov-dec-2026.md targets with actual study time reported in the timer/journal documents. Report the November and December focused-hour targets, actual hours (timer November 825 minutes and study-log 885 minutes; December year-end reflection 15.2 hours), whether each month met target, the weekly cadence, and the key planned/actual dates: first mock test 2026-11-14, deep study weekend 2026-12-13, and end SQL mock review 2026-12-30.",
+    "expected": "Study plan targets: November 18-22 focused hours; December 20-24 focused hours. Actuals: November timer study 825 minutes = 13.75h (13.8h), study log 885 minutes = 14.75h with 60-minute untracked row; both below the 18-22h target. December study 15.2 hours (year-end reflection vs 13.8h in November), below the 20-24h target. Weekly cadence: 3 focused weekday study blocks of 45-90 minutes each plus 1 longer weekend block of 90-180 minutes (and short weekend reading when busy), logged under category study with tags distributed-systems, sql, exam; goal includes two mock tests and weekly reading. Key dates: first mock test 2026-11-14 (actual timer rows 90 + 270 = 360 minutes: weekend mock questions + mock exam); deep study weekend 2026-12-13 (midmonth journal says deep study block for SQL window functions went well, notes drafted day before on 12-12); study plan ends with SQL mock review on 2026-12-30 (per Dec 22 year-end prep decision). November missed target; December missed target.",
+    "checks": [
+      {
+        "label": "Nov target 18-22",
+        "anyOf": [
+          "18-22",
+          "18–22",
+          "18 to 22",
+          "18 and 22"
+        ]
+      },
+      {
+        "label": "Dec target 20-24",
+        "anyOf": [
+          "20-24",
+          "20–24",
+          "20 to 24",
+          "20 and 24"
+        ]
+      },
+      {
+        "label": "Nov actual 13.8",
+        "anyOf": [
+          "13.8",
+          "13.75"
+        ]
+      },
+      {
+        "label": "Dec actual 15.2",
+        "anyOf": [
+          "15.2"
+        ]
+      },
+      {
+        "label": "Nov timer 825",
+        "anyOf": [
+          "825"
+        ]
+      },
+      {
+        "label": "study log 885",
+        "anyOf": [
+          "885"
+        ]
+      },
+      {
+        "label": "below target both months",
+        "anyOf": [
+          "below",
+          "missed",
+          "did not meet"
+        ]
+      },
+      {
+        "label": "2026-11-14 first mock",
+        "anyOf": [
+          "2026-11-14"
+        ]
+      },
+      {
+        "label": "2026-12-13 deep study",
+        "anyOf": [
+          "2026-12-13"
+        ]
+      },
+      {
+        "label": "2026-12-30 SQL mock review",
+        "anyOf": [
+          "2026-12-30"
+        ]
+      },
+      {
+        "label": "weekly cadence",
+        "anyOf": [
+          "3 focused",
+          "45-90",
+          "45–90",
+          "90-180",
+          "90–180"
+        ]
+      },
+      {
+        "label": "tags/category",
+        "anyOf": [
+          "distributed-systems",
+          "sql",
+          "exam"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-26",
+    "domain": "documents",
+    "query": "Map cross-document references. Count how many documents reference projects/risks-register.md and list them; count and list documents referencing projects/atlas-roadmap.md; and find which documents mention NL-1125 and NL-1101. Also report which documents cite both the risks register and client review path if any, and where the Dec 14 status report path is referenced.",
+    "expected": "5 documents reference projects/risks-register.md: meetings/2026-11-10-weekly-sync.md, meetings/2026-11-17-infra-review.md, meetings/action-items-register.csv, projects/atlas-roadmap.md, projects/atlas-status-2026-12-14.md. 3 documents reference projects/atlas-roadmap.md: meetings/2026-11-03-project-kickoff.md, meetings/action-items-register.csv, projects/atlas-status-2026-11-20.md. NL-1125 appears in meetings/2026-12-08-client-review.md and projects/atlas-status-2026-12-14.md. NL-1101 appears in finance/monthly-report-2026-11.md. The risks-register and client-review references overlap only in meetings/action-items-register.csv (it references projects/risks-register.md and meetings/2026-12-08-client-review.md). projects/atlas-status-2026-12-14.md is referenced by meetings/action-items-register.csv and reviews/weekly-review-2026-12-20.md.",
+    "checks": [
+      {
+        "label": "5 docs ref risks register",
+        "anyOf": [
+          "5 documents",
+          "5 files",
+          "five documents"
+        ]
+      },
+      {
+        "label": "weekly sync path",
+        "anyOf": [
+          "meetings/2026-11-10-weekly-sync.md"
+        ]
+      },
+      {
+        "label": "infra review path",
+        "anyOf": [
+          "meetings/2026-11-17-infra-review.md"
+        ]
+      },
+      {
+        "label": "status 12-14 path",
+        "anyOf": [
+          "projects/atlas-status-2026-12-14.md"
+        ]
+      },
+      {
+        "label": "roadmap ref count 3",
+        "anyOf": [
+          "3 documents",
+          "3 files",
+          "three documents"
+        ]
+      },
+      {
+        "label": "kickoff path",
+        "anyOf": [
+          "meetings/2026-11-03-project-kickoff.md"
+        ]
+      },
+      {
+        "label": "status 11-20 path",
+        "anyOf": [
+          "projects/atlas-status-2026-11-20.md"
+        ]
+      },
+      {
+        "label": "NL-1125 docs",
+        "anyOf": [
+          "2026-12-08-client-review.md",
+          "nl-1125"
+        ]
+      },
+      {
+        "label": "NL-1101 doc",
+        "anyOf": [
+          "finance/monthly-report-2026-11.md",
+          "nl-1101"
+        ]
+      },
+      {
+        "label": "overlap action register",
+        "anyOf": [
+          "meetings/action-items-register.csv"
+        ]
+      },
+      {
+        "label": "weekly review 12-20",
+        "anyOf": [
+          "reviews/weekly-review-2026-12-20.md"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-27",
+    "domain": "documents",
+    "query": "Reconcile income for November and December across the monthly reports, finance-summary CSV, budget JSON income targets, and journal reflections. Report income by category and entry counts for each month, compare salary and freelance actual vs target, compute total income target vs actual surplus for each month, explain December reimbursement income, and report the December 8 client invoice NL-1125 amount and payment terms.",
+    "expected": "November income 110,500.00 across 3 entries: Salary 1/85,000.00 (matches 85,000 target), Freelance 2/25,500.00 vs 20,000 target (+5,500.00, +27.5%). Total target 105,000.00 vs actual 110,500.00 = +5,500.00 surplus (+5.24%). December income 128,790.00 across 6 entries: Salary 1/88,000.00 (matches 88,000 target), Freelance 3/35,500.00 vs 35,000 target (+500.00, +1.4%; +10,000.00/+39.2% MoM), Reimbursement 2/5,290.00. Total target 123,000.00 vs actual 128,790.00 = +5,790.00 surplus (+4.71%). Reimbursement income 5,290.00 corresponds to RE-01+RE-02 (3,340.00 Dec 5) and RE-03 (1,950.00 Dec 20), with RE-04 1,150.00 still outstanding; November reimbursement income 0.00. Client review Dec 8: Nimbus Labs accepted milestone; invoice NL-1125 for 22,000.00 issued 2026-12-08, payable within 15 days (due 2026-12-23).",
+    "checks": [
+      {
+        "label": "Nov income 110500",
+        "anyOf": [
+          "110500",
+          "1,10,500"
+        ]
+      },
+      {
+        "label": "Dec income 128790",
+        "anyOf": [
+          "128790",
+          "1,28,790"
+        ]
+      },
+      {
+        "label": "Nov salary 85000",
+        "anyOf": [
+          "85000",
+          "85,000"
+        ]
+      },
+      {
+        "label": "Nov freelance 25500",
+        "anyOf": [
+          "25500",
+          "25,500"
+        ]
+      },
+      {
+        "label": "Dec salary 88000",
+        "anyOf": [
+          "88000",
+          "88,000"
+        ]
+      },
+      {
+        "label": "Dec freelance 35500",
+        "anyOf": [
+          "35500",
+          "35,500"
+        ]
+      },
+      {
+        "label": "reimbursement 5290",
+        "anyOf": [
+          "5290",
+          "5,290"
+        ]
+      },
+      {
+        "label": "Nov target 105000",
+        "anyOf": [
+          "105000",
+          "1,05,000"
+        ]
+      },
+      {
+        "label": "Dec target 123000",
+        "anyOf": [
+          "123000",
+          "1,23,000"
+        ]
+      },
+      {
+        "label": "Nov surplus 5500",
+        "anyOf": [
+          "5500",
+          "5,500"
+        ]
+      },
+      {
+        "label": "Dec surplus 5790",
+        "anyOf": [
+          "5790",
+          "5,790"
+        ]
+      },
+      {
+        "label": "invoice NL-1125",
+        "anyOf": [
+          "nl-1125"
+        ]
+      },
+      {
+        "label": "invoice 22000",
+        "anyOf": [
+          "22000",
+          "22,000"
+        ]
+      },
+      {
+        "label": "15 days terms",
+        "anyOf": [
+          "15 days",
+          "within 15"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-28",
+    "domain": "documents",
+    "query": "Compare the 'Five largest active expenses' tables in both monthly reports. List all five November and all five December transactions (ID, category, description, amount), compute the sum of the five for each month and the combined total of all ten, identify the largest expense each month, and count distinct categories represented each month.",
+    "expected": "November five largest: txn_202611_001 Rent (November apartment rent) 28,500.00; txn_202611_102 Travel (Mysuru hotel advance) 4,200.00; txn_202611_081 Shopping (Noise-cancelling headphones) 3,499.00; txn_202611_034 Education (Restored after payment confirmation — Coursera SQL course) 3,200.00; txn_202611_027 Groceries (Weekly groceries and cleaning supplies) 3,150.00. Sum 42,549.00; 5 distinct categories (Rent, Travel, Shopping, Education, Groceries); largest txn_202611_001 28,500.00. December five largest: txn_202612_001 Rent (December apartment rent revised) 29,000.00; txn_202612_029 Travel (Flight ticket for family visit, IndiGo) 5,400.00; txn_202612_060 Travel (Hotel stay in Kochi) 4,800.00; txn_202612_121 Shopping (Tablet cover and accessories) 4,299.00; txn_202612_113 Gifts (Christmas gifts for family) 3,600.00. Sum 47,099.00; 4 distinct categories (Rent, Travel, Shopping, Gifts); largest txn_202612_001 29,000.00. Combined ten-transaction total 89,648.00.",
+    "checks": [
+      {
+        "label": "Nov top5 sum 42549",
+        "anyOf": [
+          "42549",
+          "42,549"
+        ]
+      },
+      {
+        "label": "Dec top5 sum 47099",
+        "anyOf": [
+          "47099",
+          "47,099"
+        ]
+      },
+      {
+        "label": "combined 89648",
+        "anyOf": [
+          "89648",
+          "89,648"
+        ]
+      },
+      {
+        "label": "Nov largest id/amount",
+        "anyOf": [
+          "txn_202611_001",
+          "28500",
+          "28,500"
+        ]
+      },
+      {
+        "label": "Dec largest id/amount",
+        "anyOf": [
+          "txn_202612_001",
+          "29000",
+          "29,000"
+        ]
+      },
+      {
+        "label": "Nov travel 4200",
+        "anyOf": [
+          "4200",
+          "4,200"
+        ]
+      },
+      {
+        "label": "Nov shopping 3499",
+        "anyOf": [
+          "3499",
+          "3,499"
+        ]
+      },
+      {
+        "label": "Nov education 3200",
+        "anyOf": [
+          "txn_202611_034",
+          "3200",
+          "3,200"
+        ]
+      },
+      {
+        "label": "Nov groceries 3150",
+        "anyOf": [
+          "3150",
+          "3,150"
+        ]
+      },
+      {
+        "label": "Dec flight 5400",
+        "anyOf": [
+          "5400",
+          "5,400"
+        ]
+      },
+      {
+        "label": "Dec hotel 4800",
+        "anyOf": [
+          "4800",
+          "4,800"
+        ]
+      },
+      {
+        "label": "Dec shopping 4299",
+        "anyOf": [
+          "4299",
+          "4,299"
+        ]
+      },
+      {
+        "label": "Dec gifts 3600",
+        "anyOf": [
+          "3600",
+          "3,600"
+        ]
+      },
+      {
+        "label": "5 distinct Nov categories",
+        "anyOf": [
+          "5 distinct",
+          "five distinct",
+          "5 categories"
+        ]
+      },
+      {
+        "label": "4 distinct Dec categories",
+        "anyOf": [
+          "4 distinct",
+          "four distinct",
+          "4 categories"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-29",
+    "domain": "documents",
+    "query": "Compare the active payment-method tables and top expense tags in the November and December monthly reports. For each month report each method's count and expense (and income where present), compute the change in card, cash, upi, online, and other counts, identify the largest expense method each month, and compare the top tags including the new December rent-increase tag and the family/travel/weekly-essentials tags.",
+    "expected": "November methods: card 48 tx / 46,257.00 expense; cash 25 / 8,340.00; upi 23 / 14,465.00; online 20 / 45,059.00 expense + 1,10,500.00 income; other 1 / 1,000.00; unspecified 1 / 250.00. December methods: card 60 / 69,207.00; upi 33 / 17,670.00 expense + 4,500.00 income; cash 23 / 12,250.00; online 23 / 44,739.00 expense + 1,24,290.00 income; unspecified 1 / 150.00 (no other). Count changes Nov to Dec: card +12, cash -2, upi +10, online +3, other -1, unspecified 0. Largest expense method both months: card (46,257 Nov; 69,207 Dec). Top expense tags November: fixed 1/28,500; housing 1/28,500; weekly-essentials 9/12,770; eating-out 12/11,190; monthly 12/10,865; friends 5/9,200. December: fixed 1/29,000; housing 1/29,000; rent-increase 1/29,000 (new); family 11/27,590; travel 5/15,500; weekly-essentials 8/11,710. December's online income is 1,24,290.00 and upi income 4,500.00.",
+    "checks": [
+      {
+        "label": "Nov card 46257",
+        "anyOf": [
+          "46257",
+          "46,257"
+        ]
+      },
+      {
+        "label": "Dec card 69207",
+        "anyOf": [
+          "69207",
+          "69,207"
+        ]
+      },
+      {
+        "label": "Nov card count 48",
+        "anyOf": [
+          "48"
+        ]
+      },
+      {
+        "label": "Dec card count 60",
+        "anyOf": [
+          "60"
+        ]
+      },
+      {
+        "label": "Nov upi count 23",
+        "anyOf": [
+          "upi",
+          "23"
+        ]
+      },
+      {
+        "label": "Dec upi count 33",
+        "anyOf": [
+          "33"
+        ]
+      },
+      {
+        "label": "card largest method",
+        "anyOf": [
+          "card"
+        ]
+      },
+      {
+        "label": "rent-increase new tag",
+        "anyOf": [
+          "rent-increase"
+        ]
+      },
+      {
+        "label": "family tag 27590",
+        "anyOf": [
+          "27590",
+          "27,590"
+        ]
+      },
+      {
+        "label": "travel tag 15500",
+        "anyOf": [
+          "15500",
+          "15,500"
+        ]
+      },
+      {
+        "label": "weekly-essentials 12770 and 11710",
+        "anyOf": [
+          "12770",
+          "11710"
+        ]
+      },
+      {
+        "label": "online income 124290",
+        "anyOf": [
+          "124290",
+          "1,24,290"
+        ]
+      },
+      {
+        "label": "upi income 4500",
+        "anyOf": [
+          "4500",
+          "4,500"
+        ]
+      },
+      {
+        "label": "count changes +12/-2/+10/+3/-1",
+        "anyOf": [
+          "+12",
+          "+10",
+          "+3",
+          "-2",
+          "-1"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "documents-30",
+    "domain": "documents",
+    "query": "Cross-check the November and December monthly report headline figures and selected category totals against the read-only SQLite database (active_transactions view and transactions table). Verify active transaction counts, income, expense, net balance, Food/Subscriptions/Rent totals, and count soft-deleted rows per month; state whether the documents agree with the database or flag any discrepancy. Also report total transaction rows vs active rows.",
+    "expected": "Database confirms the documents fully (no discrepancy). November active_transactions: 118 rows, income 1,10,500.00, expense 1,15,371.00, net -4,871.00; Food 51 rows/25,550.00, Subscriptions 7/2,981.00, Rent 1/28,500.00; 6 soft-deleted rows in November. December active_transactions: 140 rows, income 1,28,790.00, expense 1,44,016.00, net -15,226.00; Food 59/32,290.00, Subscriptions 7/3,582.00, Rent 1/29,000.00; 6 soft-deleted rows in December. Total transactions 270; active 258; soft-deleted 12 (6 + 6). All figures match finance/monthly-report-2026-11.md and -12.md.",
+    "checks": [
+      {
+        "label": "Nov active 118",
+        "anyOf": [
+          "118"
+        ]
+      },
+      {
+        "label": "Dec active 140",
+        "anyOf": [
+          "140"
+        ]
+      },
+      {
+        "label": "Nov income 110500",
+        "anyOf": [
+          "110500",
+          "1,10,500"
+        ]
+      },
+      {
+        "label": "Dec income 128790",
+        "anyOf": [
+          "128790",
+          "1,28,790"
+        ]
+      },
+      {
+        "label": "Nov expense 115371",
+        "anyOf": [
+          "115371",
+          "1,15,371"
+        ]
+      },
+      {
+        "label": "Dec expense 144016",
+        "anyOf": [
+          "144016",
+          "1,44,016"
+        ]
+      },
+      {
+        "label": "Nov net -4871",
+        "anyOf": [
+          "4871",
+          "4,871"
+        ]
+      },
+      {
+        "label": "Dec net -15226",
+        "anyOf": [
+          "15226",
+          "15,226"
+        ]
+      },
+      {
+        "label": "Food totals 25550 and 32290",
+        "anyOf": [
+          "25550",
+          "32290"
+        ]
+      },
+      {
+        "label": "Subscriptions totals 2981 and 3582",
+        "anyOf": [
+          "2981",
+          "3582"
+        ]
+      },
+      {
+        "label": "Rent totals 28500 and 29000",
+        "anyOf": [
+          "28500",
+          "29000"
+        ]
+      },
+      {
+        "label": "soft-deleted 6 each",
+        "anyOf": [
+          "6 soft-deleted",
+          "6 deleted",
+          "six soft-deleted",
+          "12 soft-deleted",
+          "12 deleted"
+        ]
+      },
+      {
+        "label": "270 total / 258 active",
+        "anyOf": [
+          "270",
+          "258"
+        ]
+      },
+      {
+        "label": "documents agree",
+        "anyOf": [
+          "agree",
+          "match",
+          "consistent",
+          "no discrepancy",
+          "confirmed"
+        ]
+      }
+    ],
+    "mustNot": []
+  }
+]

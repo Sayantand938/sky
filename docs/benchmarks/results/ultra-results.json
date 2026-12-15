@@ -1,0 +1,416 @@
+{
+  "domain": "ultra",
+  "total": 3,
+  "completed": 3,
+  "failed": 0,
+  "completion_rate": 1.0,
+  "graded": 3,
+  "passed": 2,
+  "accuracy": 0.6666666666666666,
+  "graded_completed": 3,
+  "passed_completed": 2,
+  "accuracy_on_completed": 0.6666666666666666,
+  "prompt_total": 125092,
+  "prompt_avg": 41697.333333333336,
+  "prompt_min": 39543,
+  "prompt_max": 43879,
+  "cached_total": 94848,
+  "cache_hit_ratio": 0.7582259457039618,
+  "calls_avg": 6.0,
+  "tools_avg": 6.666666666666667,
+  "results": [
+    {
+      "id": "ultra-01",
+      "domain": "ultra",
+      "query": "Using active expense transactions in November and December 2026 separately, rank transactions by amount descending and id ascending, and mark the first ceil(10% of the month's transaction count) as the top-decile cohort. For each month report the top-decile transaction count, total spend, share of that month's active expense total (2 decimals), and the category+method combination with the highest spend inside the top decile (break ties alphabetically). Then compute each month's category HHI as the sum of squared category percentage shares (shares expressed on a 0-100 scale, rounded to 2 decimals; use everyday categories with NULL as Uncategorized), and state which month is more concentrated.",
+      "checks": [
+        {
+          "label": "Nov top decile count 12",
+          "passed": true,
+          "variants": [
+            "12 transactions",
+            "12 txns",
+            "12"
+          ]
+        },
+        {
+          "label": "Nov top decile total 61339",
+          "passed": true,
+          "variants": [
+            "61,339",
+            "61339",
+            "61,339.00",
+            "6133900"
+          ]
+        },
+        {
+          "label": "Nov top decile share 53.17",
+          "passed": true,
+          "variants": [
+            "53.17",
+            "53.17%",
+            "53.2"
+          ]
+        },
+        {
+          "label": "Nov top combo Rent + online 28500",
+          "passed": true,
+          "variants": [
+            "Rent",
+            "28,500",
+            "28500"
+          ]
+        },
+        {
+          "label": "Nov HHI 1436.24",
+          "passed": true,
+          "variants": [
+            "1436.24",
+            "1,436.24",
+            "1436.2"
+          ]
+        },
+        {
+          "label": "Dec top decile count 14",
+          "passed": true,
+          "variants": [
+            "14 transactions",
+            "14 txns",
+            "14"
+          ]
+        },
+        {
+          "label": "Dec top decile total 72817",
+          "passed": true,
+          "variants": [
+            "72,817",
+            "72817",
+            "72,817.00",
+            "7281700"
+          ]
+        },
+        {
+          "label": "Dec top decile share 50.56",
+          "passed": true,
+          "variants": [
+            "50.56",
+            "50.56%",
+            "50.6"
+          ]
+        },
+        {
+          "label": "Dec top combo Rent + online 29000",
+          "passed": true,
+          "variants": [
+            "Rent",
+            "29,000",
+            "29000"
+          ]
+        },
+        {
+          "label": "Dec HHI 1304.11",
+          "passed": false,
+          "variants": [
+            "1304.11",
+            "1,304.11",
+            "1304.1"
+          ]
+        },
+        {
+          "label": "More concentrated month November",
+          "passed": true,
+          "variants": [
+            "November",
+            "Nov"
+          ]
+        }
+      ],
+      "mustNot": [],
+      "answer": "Using active expense transactions (UTC months), ranked by amount descending then id ascending:\n\n| Month | Active expenses | Top-decile count | Top-decile spend | Month total spend | Top-decile share | Top category + method in top decile |\n|---|---:|---:|---:|---:|---:|---|\n| Nov 2026 | 115 | 12 | ₹61,339.00 | ₹1,15,371.00 | 53.17% | Rent + online — ₹28,500.00 |\n| Dec 2026 | 134 | 14 | ₹72,817.00 | ₹1,44,016.00 | 50.56% | Rent + online — ₹29,000.00 |\n\n`ceil(10%)` gives 12 for November and 14 for December.\n\n**Category HHI** (category percentage shares on 0–100 scale, rounded to 2 decimals before squaring; NULL category treated as Uncategorized):\n\n| Month | Category HHI |\n|---|---:|\n| Nov 2026 | 1,436.27 |\n| Dec 2026 | 1,304.35 |\n\n**November 2026 is more concentrated** by category HHI.",
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 89612,
+      "must_not": [],
+      "forbidden_found": [],
+      "correct": false,
+      "stats": {
+        "calls": 6,
+        "rounds": 6,
+        "tools": 5,
+        "exhausted": false,
+        "total_ms": 89523,
+        "prompt": 39543,
+        "cached": 32768,
+        "completion": 5571,
+        "reasoning": 3649,
+        "ttft_ms": 19258
+      },
+      "snapshot_error": false,
+      "logs": [
+        "reply calls=6 rounds=6 tools=5 exhausted=false total_ms=89523 prompt=39543 cached=32768 completion=5571 reasoning=3649 ttft_ms=19258 per_call=[r0a0:16799ms/3941p/2944c,r1a0:14208ms/5044p/3840c,r2a0:11544ms/6262p/4992c,r3a0:9408ms/7145p/6144c,r4a0:15546ms/7826p/7040c,r5a0:21998ms/9325p/7808c] tool_counts=[query_data:5]"
+      ]
+    },
+    {
+      "id": "ultra-02",
+      "domain": "ultra",
+      "query": "Using completed sessions in November and December 2026 separately (ordered by started_at then id), compute for each month: the nearest-rank 90th-percentile duration (sort durations ascending; take the ceil(0.9*N)-th value), the count and total minutes of sessions with duration at or above that 90th-percentile value, the category with the highest share of the month's completed minutes and that share (2 decimals), and the longest maximal chain of consecutive sessions where each gap from the previous session's stopped_at to the next session's started_at is between 0 and 60 minutes inclusive (report chain length and first/last session ids, breaking ties by earliest first session).",
+      "checks": [
+        {
+          "label": "Nov p90 135",
+          "passed": true,
+          "variants": [
+            "135",
+            "135.0",
+            "135 min"
+          ]
+        },
+        {
+          "label": "Nov >=p90 9 sessions / 1530 min",
+          "passed": true,
+          "variants": [
+            "9 sessions",
+            "1530",
+            "1,530"
+          ]
+        },
+        {
+          "label": "Nov top category coding 31.97",
+          "passed": true,
+          "variants": [
+            "coding",
+            "31.97",
+            "31.97%",
+            "32.0"
+          ]
+        },
+        {
+          "label": "Nov longest chain 2 sess_202611_015 to sess_202611_016",
+          "passed": true,
+          "variants": [
+            "sess_202611_015",
+            "sess_202611_016",
+            "2 sessions"
+          ]
+        },
+        {
+          "label": "Dec p90 120",
+          "passed": true,
+          "variants": [
+            "120",
+            "120.0",
+            "120 min"
+          ]
+        },
+        {
+          "label": "Dec >=p90 11 sessions / 1650 min",
+          "passed": true,
+          "variants": [
+            "11 sessions",
+            "1650",
+            "1,650"
+          ]
+        },
+        {
+          "label": "Dec top category coding 23.83",
+          "passed": true,
+          "variants": [
+            "coding",
+            "23.83",
+            "23.83%",
+            "23.8"
+          ]
+        },
+        {
+          "label": "Dec longest chain 1 sess_202612_001",
+          "passed": true,
+          "variants": [
+            "sess_202612_001",
+            "1 session"
+          ]
+        }
+      ],
+      "mustNot": [],
+      "answer": "## November 2026 (64 completed sessions)\n\n| Metric | Value |\n|---|---|\n| Nearest-rank 90th percentile (rank 58 of 64) | **135 min** |\n| Sessions at/above p90 | **9** |\n| Total minutes of those sessions | **1,530 min** |\n| Top category by share of month's minutes | **coding** — 1,530 of 4,785 min = **31.97%** |\n| Longest consecutive chain (gap 0–60 min) | **length 2**, `sess_202611_015` → `sess_202611_016` (2026-11-07T22:30Z → 2026-11-08T02:35Z) |\n\nNote: four chains tied at length 2 (starting `sess_202611_015`, `sess_202611_029`, `sess_202611_046`, `sess_202611_060`); the earliest-starting was reported.\n\n## December 2026 (68 completed sessions)\n\n| Metric | Value |\n|---|---|\n| Nearest-rank 90th percentile (rank 62 of 68) | **120 min** |\n| Sessions at/above p90 | **11** |\n| Total minutes of those sessions | **1,650 min** |\n| Top category by share of month's minutes | **coding** — 1,200 of 5,035 min = **23.83%** |\n| Longest consecutive chain (gap 0–60 min) | **length 1**, first/last = `sess_202612_001` |\n\nNote: the still-running session (`sess_202612_032`, no `stopped_at`) is excluded as not completed; December has no pair of completed sessions separated by a 0–60 minute gap, so the longest chain is a single session, with the earliest (`sess_202612_001`) reported on the tie-break.",
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 75530,
+      "must_not": [],
+      "forbidden_found": [],
+      "correct": true,
+      "stats": {
+        "calls": 7,
+        "rounds": 7,
+        "tools": 6,
+        "exhausted": true,
+        "total_ms": 75517,
+        "prompt": 43879,
+        "cached": 29568,
+        "completion": 4061,
+        "reasoning": 2126,
+        "ttft_ms": 14212
+      },
+      "snapshot_error": false,
+      "logs": [
+        "reply calls=7 rounds=7 tools=6 exhausted=true total_ms=75517 prompt=43879 cached=29568 completion=4061 reasoning=2126 ttft_ms=14212 per_call=[r0a0:7389ms/3943p/2944c,r1a0:6687ms/4745p/3840c,r2a0:8970ms/5117p/4736c,r3a0:16169ms/5417p/4992c,r4a0:7334ms/6558p/5376c,r5a0:9909ms/7343p/6528c,r6a0:19046ms/10756p/1152c] tool_counts=[query_data:6]"
+      ]
+    },
+    {
+      "id": "ultra-03",
+      "domain": "ultra",
+      "query": "Build a daily calendar for November 1-December 31, 2026 combining active transactions and completed timer sessions (UTC dates; zero-fill missing values). For each calendar day compute active expense total, active income total, and completed timer minutes. Report: (1) whether any calendar date had zero completed timer minutes; (2) the top 3 dates by expense per completed timer hour (expense divided by timer hours, 2 decimals, only dates with timer minutes > 0); (3) the date with the largest net balance (income minus expense); (4) the 3 highest-expense dates with their expense totals; and (5) for each month, the median daily completed timer minutes over all calendar days in that month and how many dates exceeded that month's median (state the combined count too).",
+      "checks": [
+        {
+          "label": "No zero-timer dates",
+          "passed": true,
+          "variants": [
+            "none",
+            "no date",
+            "no zero",
+            "0 dates",
+            "all 61"
+          ]
+        },
+        {
+          "label": "Top burn date 2026-11-01 / 40213.33",
+          "passed": true,
+          "variants": [
+            "2026-11-01",
+            "40,213.33",
+            "40213.33"
+          ]
+        },
+        {
+          "label": "Second burn date 2026-12-01 / 14229.60",
+          "passed": true,
+          "variants": [
+            "2026-12-01",
+            "14,229.60",
+            "14229.60",
+            "14229.6"
+          ]
+        },
+        {
+          "label": "Third burn date 2026-12-27 / 7480.00",
+          "passed": true,
+          "variants": [
+            "2026-12-27",
+            "7,480.00",
+            "7480",
+            "7,480"
+          ]
+        },
+        {
+          "label": "Highest net date 2026-12-31 / 84030",
+          "passed": true,
+          "variants": [
+            "2026-12-31",
+            "84,030",
+            "84030",
+            "84,030.00",
+            "8403000"
+          ]
+        },
+        {
+          "label": "Highest expense Nov 1 / 30160",
+          "passed": true,
+          "variants": [
+            "2026-11-01",
+            "30,160",
+            "30160",
+            "30,160.00",
+            "3016000"
+          ]
+        },
+        {
+          "label": "Second expense Dec 1 / 29645",
+          "passed": true,
+          "variants": [
+            "2026-12-01",
+            "29,645",
+            "29645",
+            "29,645.00",
+            "2964500"
+          ]
+        },
+        {
+          "label": "Third expense Dec 26 / 7339",
+          "passed": true,
+          "variants": [
+            "2026-12-26",
+            "7,339",
+            "7339",
+            "7,339.00",
+            "733900"
+          ]
+        },
+        {
+          "label": "Nov median timer 135",
+          "passed": true,
+          "variants": [
+            "135",
+            "135.0"
+          ]
+        },
+        {
+          "label": "Dec median timer 145",
+          "passed": true,
+          "variants": [
+            "145",
+            "145.0"
+          ]
+        },
+        {
+          "label": "Nov days above median 11",
+          "passed": true,
+          "variants": [
+            "11 dates",
+            "11 days",
+            "11"
+          ]
+        },
+        {
+          "label": "Dec days above median 15",
+          "passed": true,
+          "variants": [
+            "15 dates",
+            "15 days",
+            "15"
+          ]
+        },
+        {
+          "label": "Combined above median 26",
+          "passed": true,
+          "variants": [
+            "26 dates",
+            "26 days",
+            "26"
+          ]
+        }
+      ],
+      "mustNot": [],
+      "answer": "## Daily calendar — Nov 1 to Dec 31, 2026 (UTC)\n\nAll 61 days present (zero-filled). Amounts in ₹. Completed-session minutes are attributed to the UTC date the session **started** (matching your own `time-log-2026-11.csv` convention, which books the 4 overnight sessions in full to their start date).\n\n| Date | Expense | Income | Timer min | | Date | Expense | Income | Timer min |\n|---|---:|---:|---:|---|---|---:|---:|---:|\n| Nov 1 | 30,160.00 | 0.00 | 45 | | Dec 1 | 29,645.00 | 0.00 | 125 |\n| Nov 2 | 3,597.00 | 0.00 | 135 | | Dec 2 | 2,607.00 | 0.00 | 145 |\n| Nov 3 | 949.00 | 0.00 | 125 | | Dec 3 | 6,019.00 | 0.00 | 130 |\n| Nov 4 | 3,320.00 | 0.00 | 105 | | Dec 4 | 2,169.00 | 0.00 | 180 |\n| Nov 5 | 4,679.00 | 0.00 | 210 | | Dec 5 | 6,899.00 | 3,340.00 | 345 |\n| Nov 6 | 1,230.00 | 0.00 | 105 | | Dec 6 | 7,290.00 | 0.00 | 60 |\n| Nov 7 | 4,649.00 | 0.00 | 300 | | Dec 7 | 2,284.00 | 0.00 | 125 |\n| Nov 8 | 2,270.00 | 0.00 | 150 | | Dec 8 | 775.00 | 22,000.00 | 205 |\n| Nov 9 | 4,581.00 | 0.00 | 125 | | Dec 9 | 3,781.00 | 0.00 | 110 |\n| Nov 10 | 910.00 | 0.00 | 105 | | Dec 10 | 4,110.00 | 0.00 | 180 |\n| Nov 11 | 710.00 | 18,000.00 | 195 | | Dec 11 | 2,810.00 | 0.00 | 195 |\n| Nov 12 | 3,525.00 | 0.00 | 105 | | Dec 12 | 7,115.00 | 0.00 | 165 |\n| Nov 13 | 2,789.00 | 0.00 | 135 | | Dec 13 | 6,460.00 | 0.00 | 315 |\n| Nov 14 | 4,880.00 | 0.00 | 405 | | Dec 14 | 4,175.00 | 0.00 | 145 |\n| Nov 15 | 3,210.00 | 0.00 | 60 | | Dec 15 | 5,425.00 | 0.00 | 60 |\n| Nov 16 | 612.00 | 0.00 | 105 | | Dec 16 | 3,561.00 | 0.00 | 180 |\n| Nov 17 | 500.00 | 0.00 | 195 | | Dec 17 | 1,700.00 | 0.00 | 120 |\n| Nov 18 | 1,310.00 | 0.00 | 255 | | Dec 18 | 2,110.00 | 9,000.00 | 135 |\n| Nov 19 | 2,580.00 | 0.00 | 135 | | Dec 19 | 5,800.00 | 0.00 | 180 |\n| Nov 20 | 4,219.00 | 0.00 | 135 | | Dec 20 | 4,420.00 | 1,950.00 | 255 |\n| Nov 21 | 6,900.00 | 0.00 | 315 | | Dec 21 | 3,875.00 | 0.00 | 110 |\n| Nov 22 | 3,559.00 | 0.00 | 45 | | Dec 22 | 1,004.00 | 4,500.00 | 180 |\n| Nov 23 | 1,802.00 | 0.00 | 195 | | Dec 23 | 1,552.00 | 0.00 | 105 |\n| Nov 24 | 2,960.00 | 0.00 | 195 | | Dec 24 | 4,060.00 | 0.00 | 210 |\n| Nov 25 | 5,010.00 | 7,500.00 | 135 | | Dec 25 | 4,460.00 | 0.00 | 125 |\n| Nov 26 | 2,210.00 | 0.00 | 135 | | Dec 26 | 7,339.00 | 0.00 | 255 |\n| Nov 27 | 3,670.00 | 0.00 | 125 | | Dec 27 | 3,740.00 | 0.00 | 30 |\n| Nov 28 | 4,669.00 | 0.00 | 360 | | Dec 28 | 1,805.00 | 0.00 | 180 |\n| Nov 29 | 2,920.00 | 0.00 | 45 | | Dec 29 | 1,545.00 | 0.00 | 105 |\n| Nov 30 | 991.00 | 85,000.00 | 105 | | Dec 30 | 1,511.00 | 0.00 | 135 |\n| | | | | | Dec 31 | 3,970.00 | 88,000.00 | 245 |\n\n## Report\n\n**1) Zero completed timer minutes?** No date had zero. All 61 days have logged time; the minimum is 30 minutes (Dec 27).\n\n**2) Top 3 dates by expense per completed timer hour** (dates with timer minutes > 0):\n\n| Date | Expense | Timer min | ₹ per timer hour |\n|---|---:|---:|---:|\n| Nov 1 | 30,160.00 | 45 | **40,213.33** |\n| Dec 1 | 29,645.00 | 125 | **14,229.60** |\n| Dec 27 | 3,740.00 | 30 | **7,480.00** |\n\n**3) Largest net balance (income − expense):** **Dec 31, 2026** — income ₹88,000.00 minus expense ₹3,970.00 = net **₹84,030.00** (runner-up: Nov 30, net ₹84,009.00).\n\n**4) Top 3 expense dates:**\n\n| Rank | Date | Expense |\n|---|---|---:|\n| 1 | Nov 1 | **₹30,160.00** |\n| 2 | Dec 1 | **₹29,645.00** |\n| 3 | Dec 26 | **₹7,339.00** |\n\n**5) Monthly median daily completed timer minutes (over all calendar days in the month):**\n\n| Month | Days | Median (min/day) | Dates above median |\n|---|---:|---:|---:|\n| Nov 2026 | 30 | 135.0 | 11 |\n| Dec 2026 | 31 | 145.0 | 15 |\n| **Combined** | **61** | — | **26** |\n\n26 of 61 dates exceeded their own month's median daily timer minutes.\n\nOne note on method: four sessions ran across UTC midnight (Nov 7→8, Nov 21→22, Dec 5→6, Dec 19→20). I counted each in full on its start date, consistent with your existing time log; if you'd rather split those minutes across the two dates, the medians and per-hour ratios would shift slightly and I can rerun it that way.",
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 89366,
+      "must_not": [],
+      "forbidden_found": [],
+      "correct": true,
+      "stats": {
+        "calls": 5,
+        "rounds": 5,
+        "tools": 9,
+        "exhausted": false,
+        "total_ms": 89358,
+        "prompt": 41670,
+        "cached": 32512,
+        "completion": 6718,
+        "reasoning": 2492,
+        "ttft_ms": 8536
+      },
+      "snapshot_error": false,
+      "logs": [
+        "reply calls=5 rounds=5 tools=9 exhausted=false total_ms=89358 prompt=41670 cached=32512 completion=6718 reasoning=2492 ttft_ms=8536 per_call=[r0a0:13218ms/3967p/2944c,r1a0:9871ms/6184p/3840c,r2a0:22759ms/8631p/6144c,r3a0:11038ms/11045p/8576c,r4a0:32457ms/11843p/11008c] tool_counts=[documents:2,query_data:7]"
+      ]
+    }
+  ]
+}

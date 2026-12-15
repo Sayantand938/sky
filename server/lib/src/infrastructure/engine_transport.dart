@@ -138,9 +138,24 @@ class _EngineTransport {
     Future<T> Function() action, {
     required bool Function() hasStreamed,
   }) async {
+    final watch = Stopwatch()..start();
     for (var attempt = 1;; attempt++) {
+      final remaining = AppConfig.modelCallDeadline - watch.elapsed;
+      if (remaining <= Duration.zero) {
+        throw const ReplyException('OpenCode Go timed out. Try again.');
+      }
       try {
-        return await action();
+        return await action().timeout(remaining);
+      } on TimeoutException {
+        const error = ReplyException('OpenCode Go timed out. Try again.');
+        if (hasStreamed() || attempt >= AppConfig.modelMaxAttempts) {
+          throw error;
+        }
+        final delay = retryDelay(error, attempt);
+        if (watch.elapsed + delay >= AppConfig.modelCallDeadline) throw error;
+        if (delay > Duration.zero) {
+          await Future<void>.delayed(delay);
+        }
       } on Object catch (error) {
         if (!isRetryable(error) ||
             hasStreamed() ||
@@ -148,6 +163,7 @@ class _EngineTransport {
           rethrow;
         }
         final delay = retryDelay(error, attempt);
+        if (watch.elapsed + delay >= AppConfig.modelCallDeadline) rethrow;
         if (delay > Duration.zero) {
           await Future<void>.delayed(delay);
         }

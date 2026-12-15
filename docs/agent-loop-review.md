@@ -123,3 +123,90 @@ Each section is in priority order. Tick items off as you finish them.
   most turns finish in 1–2 calls (snapshot plus one good SQL query), not from
   removing the loop.
 - SQL should do all the arithmetic; the model only explains the results.
+
+## Re-check on 2026-12-15 (17:36)
+
+Checked with `dart analyze` (no issues) and `dart test` (210 passing, also under
+`TZ=America/New_York`). 13 items are done and B3 is partly done (`[~]`). These
+points are still open:
+
+- [x] **R1. Truncation still cuts JSON partway through** (B3, second half).
+  `_truncate` slices the result string at the character limit. The hard-stop
+  budget is done.
+- [x] **R2. Text streamed during a length continuation can differ from the saved
+  text.** `_joinContinuation` may insert a space between the two parts, but the
+  client receives both parts with no space. The saved reply is correct; only the
+  live view can show two words joined together.
+- [x] **R3. Every unexpected `finish_reason` fails the reply.** Anything other
+  than `stop`, `tool_calls` or `length` throws, which is correct for DeepSeek's
+  `insufficient_system_resource`. A provider sending the legacy `function_call` or
+  an Anthropic-style value such as `end_turn` would also fail. Treat
+  `function_call` like `tool_calls`; log and accept other values when the reply
+  has content.
+- [x] **R4. Retries can take a long time.** Errors without an explicit status
+  default to 502, so timeouts and connection failures are retried. That's correct,
+  but with a 120 s request timeout and 3 attempts a stalled provider can hold a
+  reply for about 6 minutes. A shorter timeout on retries, or an overall time
+  limit, would prevent that. An "empty reply" parse error is also retried as a
+  502; that's harmless.
+- [x] **R5. The weekly SQL example uses `%Y-%W`.** That gives week 00 at the
+  start of January and splits a week that crosses New Year. Fine as an example; if
+  exact year-boundary weeks matter, bucket by the Monday date with
+  `date(occurred_at, 'weekday 0', '-6 days')` instead.
+
+## Re-check on 2026-12-15 (17:46)
+
+All R1–R5 are done. `dart analyze` reports no issues and `dart test` passes all
+214 tests, also under `TZ=America/New_York`. Nothing is open in this review.
+
+Notes:
+
+- Text-only stop reasons that Sky doesn't recognise (anything other than
+  `content_filter`) are now accepted silently when the reply has content.
+  Consider logging the raw value so new provider stop reasons show up in
+  `runs.log`.
+- The streamed joiner compares the first raw chunk, but the saved text compares
+  the trimmed content. If a continuation starts with a blank line, the live view
+  shows the blank line while the saved reply has a single space. This is
+  cosmetic.
+- The 3-minute limit applies to each model call. A full run (up to 7 calls plus
+  continuations) has no overall limit.
+
+## Re-check on 2026-12-15 (17:57)
+
+`dart analyze` reports no issues and `dart test` passes all 217 tests, also under
+`TZ=America/New_York`. The only new change is a `calculator` tool
+(`infrastructure/calculator_tool.dart`, registered in `bin/server.dart:58`, and
+mentioned in the system prompt). Its parser is safe: no eval, a 500-character
+limit, a nesting limit of 32, and errors for division by zero and results that
+aren't finite. It has tests.
+
+- [x] **K1. Whole-number results can wrap silently.** The parser keeps integer
+  literals as Dart `int` (64-bit), so `9223372036854775807 + 1` or a large
+  multiplication wraps to a wrong value that still looks valid. Parse every
+  literal as `double`, or check for overflow on `+ - *`.
+- [x] **K2. The prompt pushes an extra round onto every numeric answer.**
+  "Use the calculator tool for … verifying totals before stating them",
+  together with "verify tool results", invites one more model call after
+  numbers that SQL or the snapshot already computed exactly. That conflicts with
+  the 1–2-call goal (C1–C4). Suggested wording: "Compute totals and percentages
+  in the SQL query itself when possible; use calculator only for arithmetic on
+  numbers you already have that no tool computed."
+- [ ] **K3. Earlier notes still open (optional):**
+  - Unrecognised stop reasons on replies with text are not logged.
+  - There is no overall time limit for a whole run.
+
+## Re-check on 2026-12-15 (18:06)
+
+K1 and K2 are done. The limits were also changed: per-result cap 16,000
+characters, total cap 80,000, snapshot cap 3,000. Rounds and calls stay at
+6 / 12. `dart analyze` reports no issues and `dart test` passes all 221 tests,
+also under `TZ=America/New_York`.
+
+Still to do:
+
+- [ ] **L1. Do a real-usage run.** `server/data/runs.log` doesn't exist yet. Use
+  Sky for real, then check rounds per turn, latency and `budgetExhausted`.
+- [ ] **L2 (minor). The snapshot is cut mid-line when it goes over 3,000
+  characters** (`engine_support.dart:256`). Dropping whole document or transaction
+  lines from the end would be cleaner.

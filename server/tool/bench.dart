@@ -6,6 +6,7 @@ import 'package:sky_server/src/application/pending_action_parker.dart';
 import 'package:sky_server/src/domain/chat_message.dart';
 import 'package:sky_server/src/domain/reply_engine.dart';
 import 'package:sky_server/src/infrastructure/database.dart';
+import 'package:sky_server/src/infrastructure/calculator_tool.dart';
 import 'package:sky_server/src/infrastructure/database_query_tool.dart';
 import 'package:sky_server/src/infrastructure/document_tools.dart';
 import 'package:sky_server/src/infrastructure/finance_tools.dart';
@@ -169,6 +170,7 @@ Future<void> main(List<String> argv) async {
     ...sessionTools.tools,
     ...documentTools.tools,
     ...queryTools.tools,
+    const CalculatorTool(),
   ];
   final snapshotService = ContextSnapshotService(
     sessions,

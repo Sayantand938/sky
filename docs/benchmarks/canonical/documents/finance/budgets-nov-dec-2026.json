@@ -1,0 +1,53 @@
+{
+  "currency": "INR",
+  "unit": "paise (amount_minor integers)",
+  "last_updated": "2026-12-01",
+  "owner": "Ritu Sen",
+  "budgets": {
+    "2026-11": {
+      "(uncategorized)": 20000,
+      "Education": 290000,
+      "Entertainment": 900000,
+      "Food": 2170000,
+      "Gifts": 500000,
+      "Groceries": 1400000,
+      "Health": 500000,
+      "Rent": 2850000,
+      "Shopping": 610000,
+      "Subscriptions": 300000,
+      "Transport": 500000,
+      "Travel": 500000,
+      "Utilities": 690000
+    },
+    "2026-12": {
+      "(uncategorized)": 20000,
+      "Education": 380000,
+      "Entertainment": 700000,
+      "Food": 3550000,
+      "Gifts": 900000,
+      "Groceries": 1110000,
+      "Health": 540000,
+      "Rent": 2900000,
+      "Shopping": 1560000,
+      "Subscriptions": 360000,
+      "Transport": 670000,
+      "Travel": 1700000,
+      "Utilities": 630000
+    }
+  },
+  "income_targets_minor": {
+    "2026-11": {
+      "Salary": 8500000,
+      "Freelance": 2000000
+    },
+    "2026-12": {
+      "Salary": 8800000,
+      "Freelance": 3500000
+    }
+  },
+  "notes": [
+    "Expense budgets only; compare against active transactions (deleted_at IS NULL).",
+    "November plan revised 2026-11-12; December plan approved 2026-12-01.",
+    "Subscriptions December budget assumes Netflix cancelled and Figma Pro added."
+  ]
+}

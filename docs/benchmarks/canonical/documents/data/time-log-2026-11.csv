@@ -1,0 +1,65 @@
+session_id,date,started_at,stopped_at,duration_minutes,category,tags,description
+sess_202611_001,2026-11-01,2026-11-01T01:55:00Z,2026-11-01T02:40:00Z,45,exercise,"[""exercise"",""health""]",Morning run in Cubbon Park
+sess_202611_002,2026-11-02,2026-11-02T02:20:00Z,2026-11-02T03:50:00Z,90,work,"[""atlas"",""planning""]",Atlas migration planning and tickets
+sess_202611_003,2026-11-02,2026-11-02T12:30:00Z,2026-11-02T13:15:00Z,45,meetings,"[""meetings"",""atlas""]",Weekly sync with Atlas team
+sess_202611_004,2026-11-03,2026-11-03T02:30:00Z,2026-11-03T03:45:00Z,75,study,"[""study"",""distributed-systems""]",Study: DDIA replication chapter
+sess_202611_005,2026-11-03,2026-11-03T12:45:00Z,2026-11-03T13:35:00Z,50,writing,"[""writing"",""review""]",Write weekly review and notes
+sess_202611_006,2026-11-04,2026-11-04T02:00:00Z,2026-11-04T03:05:00Z,65,research,"[""research"",""sky-benchmark""]",Research: benchmark query patterns
+sess_202611_007,2026-11-04,2026-11-04T12:00:00Z,2026-11-04T12:40:00Z,40,planning,"[""planning"",""atlas""]",Sprint planning and backlog grooming
+sess_202611_008,2026-11-05,2026-11-05T02:10:00Z,2026-11-05T04:25:00Z,135,coding,"[""atlas"",""backend"",""finance""]",Coding: finance aggregation endpoints
+sess_202611_009,2026-11-05,2026-11-05T10:00:00Z,2026-11-05T10:15:00Z,15,planning,"[""planning"",""admin""]",Daily priorities check
+sess_202611_010,2026-11-05,2026-11-05T12:15:00Z,2026-11-05T13:15:00Z,60,study,"[""study"",""sql""]",SQL window functions practice
+sess_202611_011,2026-11-06,2026-11-06T02:20:00Z,2026-11-06T03:05:00Z,45,work,"[""work"",""admin""]",Inbox triage and client updates
+sess_202611_012,2026-11-06,2026-11-06T12:30:00Z,2026-11-06T13:30:00Z,60,meetings,"[""meetings"",""client"",""freelance""]",Client call with Nimbus Labs
+sess_202611_013,2026-11-07,2026-11-07T01:55:00Z,2026-11-07T02:55:00Z,60,exercise,"[""exercise"",""health""]",Gym session: strength and mobility
+sess_202611_014,2026-11-07,2026-11-07T07:45:00Z,2026-11-07T09:00:00Z,75,writing,"[""writing"",""projects""]",Writing: project notes and decisions
+sess_202611_015,2026-11-07,2026-11-07T22:30:00Z,2026-11-08T01:15:00Z,165,coding,"[""atlas"",""debugging"",""late-night""]",Late-night debugging: Atlas webhook retries
+sess_202611_016,2026-11-08,2026-11-08T02:05:00Z,2026-11-08T02:35:00Z,30,reading,"[""reading"",""sql""]",Reading: SQL Performance Explained
+sess_202611_017,2026-11-08,2026-11-08T09:30:00Z,2026-11-08T11:30:00Z,120,coding,"[""atlas"",""migration"",""weekend""]",Atlas event schema migration spike
+sess_202611_018,2026-11-09,2026-11-09T02:10:00Z,2026-11-09T03:25:00Z,75,study,"[""study"",""distributed-systems""]",Study: DDIA replication chapter
+sess_202611_019,2026-11-09,2026-11-09T12:15:00Z,2026-11-09T13:05:00Z,50,writing,"[""writing"",""review""]",Write weekly review and notes
+sess_202611_020,2026-11-10,2026-11-10T02:20:00Z,2026-11-10T03:25:00Z,65,research,"[""research"",""sky-benchmark""]",Research: benchmark query patterns
+sess_202611_021,2026-11-10,2026-11-10T12:30:00Z,2026-11-10T13:10:00Z,40,planning,"[""planning"",""atlas""]",Sprint planning and backlog grooming
+sess_202611_022,2026-11-11,2026-11-11T02:30:00Z,2026-11-11T04:45:00Z,135,coding,"[""atlas"",""backend"",""finance""]",Coding: finance aggregation endpoints
+sess_202611_023,2026-11-11,2026-11-11T12:45:00Z,2026-11-11T13:45:00Z,60,study,"[""study"",""sql""]",SQL window functions practice
+sess_202611_024,2026-11-12,2026-11-12T02:00:00Z,2026-11-12T02:45:00Z,45,work,"[""work"",""admin""]",Inbox triage and client updates
+sess_202611_025,2026-11-12,2026-11-12T12:00:00Z,2026-11-12T13:00:00Z,60,meetings,"[""meetings"",""client"",""freelance""]",Client call with Nimbus Labs
+sess_202611_026,2026-11-13,2026-11-13T02:10:00Z,2026-11-13T03:55:00Z,105,coding,"[""atlas"",""backend""]",Coding: Atlas auth token refresh handler
+sess_202611_027,2026-11-13,2026-11-13T12:15:00Z,2026-11-13T12:45:00Z,30,writing,"[""writing"",""sky-benchmark""]",Draft documentation for document tools
+sess_202611_028,2026-11-14,2026-11-14T02:05:00Z,2026-11-14T02:50:00Z,45,reading,"[""reading"",""ddia""]",Reading: DDIA chapter 6
+sess_202611_029,2026-11-14,2026-11-14T07:30:00Z,2026-11-14T09:00:00Z,90,study,"[""study"",""exam"",""weekend""]",Weekend study: mock questions
+sess_202611_030,2026-11-14,2026-11-14T09:00:00Z,2026-11-14T13:30:00Z,270,study,"[""study"",""exam"",""mock""]",Mock exam: distributed systems and SQL
+sess_202611_031,2026-11-15,2026-11-15T01:45:00Z,2026-11-15T02:45:00Z,60,exercise,"[""exercise"",""health""]",Gym session: strength and mobility
+sess_202611_032,2026-11-16,2026-11-16T02:00:00Z,2026-11-16T03:05:00Z,65,research,"[""research"",""sky-benchmark""]",Research: benchmark query patterns
+sess_202611_033,2026-11-16,2026-11-16T12:00:00Z,2026-11-16T12:40:00Z,40,planning,"[""planning"",""atlas""]",Sprint planning and backlog grooming
+sess_202611_034,2026-11-17,2026-11-17T02:10:00Z,2026-11-17T04:25:00Z,135,coding,"[""atlas"",""backend"",""finance""]",Coding: finance aggregation endpoints
+sess_202611_035,2026-11-17,2026-11-17T12:15:00Z,2026-11-17T13:15:00Z,60,study,"[""study"",""sql""]",SQL window functions practice
+sess_202611_036,2026-11-18,2026-11-18T02:20:00Z,2026-11-18T03:05:00Z,45,work,"[""work"",""admin""]",Inbox triage and client updates
+sess_202611_037,2026-11-18,2026-11-18T08:30:00Z,2026-11-18T08:45:00Z,15,writing,"[""writing"",""admin""]",Quick notes capture
+sess_202611_038,2026-11-18,2026-11-18T12:30:00Z,2026-11-18T13:30:00Z,60,meetings,"[""meetings"",""client"",""freelance""]",Client call with Nimbus Labs
+sess_202611_039,2026-11-18,2026-11-18T21:00:00Z,2026-11-18T23:15:00Z,135,writing,"[""writing"",""finance""]",Draft subscriptions audit and budget notes
+sess_202611_040,2026-11-19,2026-11-19T02:30:00Z,2026-11-19T04:15:00Z,105,coding,"[""atlas"",""backend""]",Coding: Atlas auth token refresh handler
+sess_202611_041,2026-11-19,2026-11-19T12:45:00Z,2026-11-19T13:15:00Z,30,writing,"[""writing"",""sky-benchmark""]",Draft documentation for document tools
+sess_202611_042,2026-11-20,2026-11-20T02:00:00Z,2026-11-20T03:30:00Z,90,work,"[""atlas"",""planning""]",Atlas migration planning and tickets
+sess_202611_043,2026-11-20,2026-11-20T12:00:00Z,2026-11-20T12:45:00Z,45,meetings,"[""meetings"",""atlas""]",Weekly sync with Atlas team
+sess_202611_044,2026-11-21,2026-11-21T01:45:00Z,2026-11-21T02:30:00Z,45,exercise,"[""exercise"",""health""]",Morning run in Cubbon Park
+sess_202611_045,2026-11-21,2026-11-21T07:45:00Z,2026-11-21T09:45:00Z,120,coding,"[""coding"",""atlas"",""weekend""]",Weekend coding: Atlas migration fixtures
+sess_202611_046,2026-11-21,2026-11-21T23:00:00Z,2026-11-22T01:30:00Z,150,reading,"[""reading"",""ddia"",""late-night""]",Late-night reading: DDIA chapter 6 partitioning
+sess_202611_047,2026-11-22,2026-11-22T01:55:00Z,2026-11-22T02:40:00Z,45,reading,"[""reading"",""ddia""]",Reading: DDIA chapter 6
+sess_202611_048,2026-11-23,2026-11-23T02:30:00Z,2026-11-23T04:45:00Z,135,coding,"[""atlas"",""backend"",""finance""]",Coding: finance aggregation endpoints
+sess_202611_049,2026-11-23,2026-11-23T12:45:00Z,2026-11-23T13:45:00Z,60,study,"[""study"",""sql""]",SQL window functions practice
+sess_202611_050,2026-11-24,2026-11-24T02:00:00Z,2026-11-24T02:45:00Z,45,work,"[""work"",""admin""]",Inbox triage and client updates
+sess_202611_051,2026-11-24,2026-11-24T12:00:00Z,2026-11-24T13:00:00Z,60,meetings,"[""meetings"",""client"",""freelance""]",Client call with Nimbus Labs
+sess_202611_052,2026-11-24,2026-11-24T15:30:00Z,2026-11-24T17:00:00Z,90,meetings,"[""meetings"",""atlas""]",Monthly retro prep with Meera
+sess_202611_053,2026-11-25,2026-11-25T02:10:00Z,2026-11-25T03:55:00Z,105,coding,"[""atlas"",""backend""]",Coding: Atlas auth token refresh handler
+sess_202611_054,2026-11-25,2026-11-25T12:15:00Z,2026-11-25T12:45:00Z,30,writing,"[""writing"",""sky-benchmark""]",Draft documentation for document tools
+sess_202611_055,2026-11-26,2026-11-26T02:20:00Z,2026-11-26T03:50:00Z,90,work,"[""atlas"",""planning""]",Atlas migration planning and tickets
+sess_202611_056,2026-11-26,2026-11-26T12:30:00Z,2026-11-26T13:15:00Z,45,meetings,"[""meetings"",""atlas""]",Weekly sync with Atlas team
+sess_202611_057,2026-11-27,2026-11-27T02:30:00Z,2026-11-27T03:45:00Z,75,study,"[""study"",""distributed-systems""]",Study: DDIA replication chapter
+sess_202611_058,2026-11-27,2026-11-27T12:45:00Z,2026-11-27T13:35:00Z,50,writing,"[""writing"",""review""]",Write weekly review and notes
+sess_202611_059,2026-11-28,2026-11-28T01:55:00Z,2026-11-28T02:25:00Z,30,reading,"[""reading"",""sql""]",Reading: SQL Performance Explained
+sess_202611_060,2026-11-28,2026-11-28T07:30:00Z,2026-11-28T08:30:00Z,60,planning,"[""planning"",""review""]",Planning: next week priorities
+sess_202611_061,2026-11-28,2026-11-28T09:30:00Z,2026-11-28T14:00:00Z,270,coding,"[""coding"",""sky-benchmark"",""weekend""]",Coding sprint: benchmark query runner prototype
+sess_202611_062,2026-11-29,2026-11-29T02:05:00Z,2026-11-29T02:50:00Z,45,exercise,"[""exercise"",""health""]",Morning run in Cubbon Park
+sess_202611_063,2026-11-30,2026-11-30T02:20:00Z,2026-11-30T03:05:00Z,45,work,"[""work"",""admin""]",Inbox triage and client updates
+sess_202611_064,2026-11-30,2026-11-30T12:30:00Z,2026-11-30T13:30:00Z,60,meetings,"[""meetings"",""client"",""freelance""]",Client call with Nimbus Labs

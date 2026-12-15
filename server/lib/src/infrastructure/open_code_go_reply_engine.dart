@@ -47,6 +47,7 @@ class OpenCodeGoReplyEngine implements ReplyEngine {
       onRunFailed: (result, error) {
         _support.log(_support.formatRunLog(result, error: error));
       },
+      onWarning: _support.log,
     );
   }
 

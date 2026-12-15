@@ -153,10 +153,10 @@ execute concurrently, writes are barriers, and destructive calls are parked for
 button confirmation instead of running (repeated identical destructive calls in
 one run reuse the same parked action). Writes-only turns with no model text
 return a deterministic receipt without another model call; if the model wrote
-text alongside the calls, the loop continues. Tool results are capped at 8000
-characters per result and 40000 characters accumulated per reply as a hard stop;
+text alongside the calls, the loop continues. Tool results are capped at 16000
+characters per result and 80000 characters accumulated per reply as a hard stop;
 oversized query_data results drop whole rows instead of cutting JSON mid-value.
-Five consolidated tools are injected:
+Six consolidated tools are injected:
 
 - **`finance`** (SQLite `transactions`, INR only, integer paise): ops
   `record_expense`, `record_income`, `update`, `delete`, `restore`, `list`,
@@ -171,6 +171,9 @@ Five consolidated tools are injected:
   for more).
 - **`query_data`** and **`describe_schema`**: read-only SQL analysis (separate
   read-only SQLite connection, single `SELECT`/`WITH` statement, 100-row cap).
+- **`calculator`**: safe arithmetic evaluator for totals, percentages and
+  rounding (`+`, `-`, `*`, `/`, parentheses, `round(value, digits)`,
+  `abs`, `min`, `max`), used to verify derived numbers before stating them.
 
 A static schema summary is injected once at startup. Each request gets a trailing
 context block with the current local time and UTC time (plus a live snapshot of
@@ -178,11 +181,13 @@ the timer, today/week/month/last-month totals, recent transactions and document
 names), so Sky can resolve “today”, “this week”, etc. without extra tool calls.
 Stored timestamps are ISO-8601 UTC and UTC is the analytical default for
 day/week/month bucketing unless the user explicitly asks for local time. Every
-reply logs call stats, token usage, timings, and on failure the same stats plus
-the error to stdout and the `SKY_RUN_LOG` file; API errors still return nothing
-stored to chat history. The transport retries 408/429/5xx and transient network
-errors up to 3 times, and a `length` finish_reason asks the model to continue
-(at most twice) while `content_filter` fails clearly.
+reply logs call stats, per-tool call counts, token usage, timings, and on failure
+the same stats plus the error to stdout and the `SKY_RUN_LOG` file; API errors
+still return nothing stored to chat history. Unrecognised accepted stop reasons
+are logged via `finish_reason=...`. The transport retries 408/429/5xx and transient network
+errors up to 3 times within a 3-minute overall call deadline, and a `length`
+finish_reason asks the model to continue (at most twice) while `content_filter`
+fails clearly.
 
 ## Settings
 

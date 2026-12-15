@@ -93,6 +93,7 @@ void main() {
 
     expect(result.text, 'done');
     expect(result.toolCallsUsed, 1);
+    expect(result.toolCounts, {'echo': 1});
     expect(result.budgetExhausted, false);
     expect(result.totalMs, greaterThanOrEqualTo(0));
     expect(result.calls, hasLength(2));

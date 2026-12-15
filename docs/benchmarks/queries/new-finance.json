@@ -1,0 +1,350 @@
+[
+  {
+    "id": "finance-new-01",
+    "domain": "finance",
+    "query": "For active expense transactions in November and December 2026 separately, compare all payment methods: report each method's transaction count, total spend, and average spend per transaction (2 decimals). Identify the method with the highest average spend in each month and the method with the largest increase in transaction count from November to December.",
+    "checks": [
+      {
+        "label": "Nov online total 45059",
+        "anyOf": [
+          "45059",
+          "45,059",
+          "45,059.00",
+          "4505900"
+        ]
+      },
+      {
+        "label": "Dec online total 44739",
+        "anyOf": [
+          "44739",
+          "44,739",
+          "44,739.00",
+          "4473900"
+        ]
+      },
+      {
+        "label": "Nov highest average online 2650.53",
+        "anyOf": [
+          "2650.53",
+          "2,650.53"
+        ]
+      },
+      {
+        "label": "Dec highest average online 2485.50",
+        "anyOf": [
+          "2485.50",
+          "2,485.50",
+          "2485.5",
+          "2,485.5"
+        ]
+      },
+      {
+        "label": "Largest count increase card +12",
+        "anyOf": [
+          "card +12",
+          "card: +12",
+          "card increased by 12",
+          "card 48 to 60",
+          "48 to 60",
+          "48\u219260",
+          "+12 count",
+          "+12 transactions",
+          "+12"
+        ]
+      },
+      {
+        "label": "Nov card count 48 total 46257",
+        "anyOf": [
+          "48 transactions",
+          "46257",
+          "46,257",
+          "46,257.00",
+          "4625700"
+        ]
+      },
+      {
+        "label": "Dec upi count 32 total 17670",
+        "anyOf": [
+          "32 transactions",
+          "17670",
+          "17,670",
+          "17,670.00",
+          "1767000"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-new-02",
+    "domain": "finance",
+    "query": "For active expense transactions across November and December 2026 combined, break down spending by UTC day of week (Monday\u2013Sunday): report transaction count, total spend, and average spend per transaction (2 decimals) for each weekday. Identify the weekday with the highest total spend, the weekday with the highest average spend, and the weekday that had the largest spend increase from November to December.",
+    "checks": [
+      {
+        "label": "Highest total spend Sunday 64029",
+        "anyOf": [
+          "64029",
+          "64,029",
+          "64,029.00",
+          "6402900"
+        ]
+      },
+      {
+        "label": "Highest average Sunday 2207.90",
+        "anyOf": [
+          "2207.90",
+          "2,207.90",
+          "2207.9"
+        ]
+      },
+      {
+        "label": "Sunday count 29",
+        "anyOf": [
+          "29 transactions",
+          "29 txns",
+          "29"
+        ]
+      },
+      {
+        "label": "Largest increase Tuesday 33075",
+        "anyOf": [
+          "33075",
+          "33,075",
+          "33,075.00",
+          "3307500"
+        ]
+      },
+      {
+        "label": "Saturday combined total 48251",
+        "anyOf": [
+          "48251",
+          "48,251",
+          "48,251.00",
+          "4825100"
+        ]
+      },
+      {
+        "label": "Friday count 34",
+        "anyOf": [
+          "34 transactions",
+          "34 txns"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-new-03",
+    "domain": "finance",
+    "query": "Using active expense transactions in November and December 2026, analyze exact tags from the tags JSON array. For each month report the top 3 tags by total spend with count and total (break ties alphabetically). Identify the tag with the largest absolute spend increase from November to December, including tags that appear in only one month, and the tag with the highest November spend that is not in December's top 3.",
+    "checks": [
+      {
+        "label": "Nov top tag fixed housing 28500",
+        "anyOf": [
+          "28,500",
+          "28500",
+          "2850000"
+        ]
+      },
+      {
+        "label": "Nov third tag weekly-essentials 12770",
+        "anyOf": [
+          "weekly-essentials",
+          "12,770",
+          "12770"
+        ]
+      },
+      {
+        "label": "Dec top tag rent-increase 29000",
+        "anyOf": [
+          "rent-increase",
+          "29,000",
+          "29000"
+        ]
+      },
+      {
+        "label": "Largest increase rent-increase 29000",
+        "anyOf": [
+          "rent-increase",
+          "29,000",
+          "29000"
+        ]
+      },
+      {
+        "label": "Highest Nov not in Dec top3 weekly-essentials",
+        "anyOf": [
+          "weekly-essentials"
+        ]
+      },
+      {
+        "label": "Nov weekly-essentials count 9",
+        "anyOf": [
+          "weekly-essentials \u2014 9",
+          "weekly-essentials 9",
+          "9 \u2014",
+          "9, 12,770",
+          "9 sessions"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-new-04",
+    "domain": "finance",
+    "query": "Compare soft-deleted (excluded) transactions with active transactions for November and December 2026. Report for each month the count and total amount of soft-deleted transactions, the three largest soft-deleted amounts with category and description, and compute what each month's active expense total would become if those soft-deleted rows were included. Also state which category had the highest soft-deleted amount across both months.",
+    "checks": [
+      {
+        "label": "Nov deleted 6 / 11098",
+        "anyOf": [
+          "11098",
+          "11,098",
+          "11,098.00",
+          "1109800"
+        ]
+      },
+      {
+        "label": "Dec deleted 6 / 9758",
+        "anyOf": [
+          "9758",
+          "9,758",
+          "9,758.00",
+          "975800"
+        ]
+      },
+      {
+        "label": "Nov included total 126469",
+        "anyOf": [
+          "126469",
+          "1,26,469",
+          "126,469",
+          "12646900"
+        ]
+      },
+      {
+        "label": "Dec included total 153774",
+        "anyOf": [
+          "153774",
+          "1,53,774",
+          "153,774",
+          "15377400"
+        ]
+      },
+      {
+        "label": "Largest deleted txn_202612_050 5499",
+        "anyOf": [
+          "txn_202612_050",
+          "5499",
+          "5,499",
+          "5,499.00",
+          "549900"
+        ]
+      },
+      {
+        "label": "Second deleted txn_202611_118 4800",
+        "anyOf": [
+          "txn_202611_118",
+          "4800",
+          "4,800",
+          "4,800.00",
+          "480000"
+        ]
+      },
+      {
+        "label": "Third deleted txn_202611_097 2500",
+        "anyOf": [
+          "txn_202611_097",
+          "2500",
+          "2,500",
+          "2,500.00",
+          "250000"
+        ]
+      },
+      {
+        "label": "Highest deleted category Shopping 6498",
+        "anyOf": [
+          "shopping",
+          "6498",
+          "6,498",
+          "6,498.00",
+          "649800"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-new-05",
+    "domain": "finance",
+    "query": "Analyze active expenses in November and December 2026 by named person and named place. Report the top 3 named persons by total spend in each month with count, total, and average spend per transaction (2 decimals). Identify the person appearing in both months with the largest absolute spend increase, and the place appearing in both months with the largest absolute spend increase.",
+    "checks": [
+      {
+        "label": "Nov top person Rao Properties 28500",
+        "anyOf": [
+          "Rao Properties",
+          "28,500",
+          "28500"
+        ]
+      },
+      {
+        "label": "Nov second Arjun Nair 4050",
+        "anyOf": [
+          "Arjun Nair",
+          "4,050",
+          "4050"
+        ]
+      },
+      {
+        "label": "Nov third Nimbus Labs 3340",
+        "anyOf": [
+          "Nimbus Labs",
+          "3,340",
+          "3340"
+        ]
+      },
+      {
+        "label": "Dec top person Rao Properties 29000",
+        "anyOf": [
+          "Rao Properties",
+          "29,000",
+          "29000"
+        ]
+      },
+      {
+        "label": "Dec second Family 10890",
+        "anyOf": [
+          "Family",
+          "10,890",
+          "10890"
+        ]
+      },
+      {
+        "label": "Dec third IndiGo 5400",
+        "anyOf": [
+          "IndiGo",
+          "5,400",
+          "5400"
+        ]
+      },
+      {
+        "label": "Person largest increase Rao Properties 500",
+        "anyOf": [
+          "Rao Properties",
+          "500",
+          "50,000",
+          "50000"
+        ]
+      },
+      {
+        "label": "Place largest increase Truffles 4560",
+        "anyOf": [
+          "Truffles",
+          "4,560",
+          "4560",
+          "456000"
+        ]
+      }
+    ],
+    "mustNot": []
+  }
+]

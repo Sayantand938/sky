@@ -1,0 +1,11 @@
+date,topic,minutes,source_timer_tag,notes
+2026-11-03,Study: DDIA replication chapter,75,timer,sess_202611_004
+2026-11-05,SQL window functions practice,60,timer,sess_202611_010
+2026-11-09,Study: DDIA replication chapter,75,timer,sess_202611_018
+2026-11-11,SQL window functions practice,60,timer,sess_202611_023
+2026-11-14,Weekend study: mock questions,90,timer,sess_202611_029
+2026-11-14,Mock exam: distributed systems and SQL,270,timer,sess_202611_030
+2026-11-17,SQL window functions practice,60,timer,sess_202611_035
+2026-11-23,SQL window functions practice,60,timer,sess_202611_049
+2026-11-27,Study: DDIA replication chapter,75,timer,sess_202611_057
+2026-11-29,"Reading DDIA chapter 6 (offline, not tracked in timer)",60,untracked,Intentional study-log extra row for cross-check

@@ -1,0 +1,2444 @@
+[
+  {
+    "id": "finance-01",
+    "domain": "finance",
+    "query": "Compare November and December 2026 using the transactions table (not just the active view): for each month report the total number of rows including soft-deleted ones, the number of active rows, the number of soft-deleted rows, and the total soft-deleted amount. Then give the overall total rows, active rows, soft-deleted rows, and overall soft-deleted amount.",
+    "expected": "November 2026: 124 total rows, 118 active, 6 soft-deleted; soft-deleted total ₹11,098.00. December 2026: 146 total rows, 140 active, 6 soft-deleted; soft-deleted total ₹9,758.00. Overall: 270 total rows, 258 active, 12 soft-deleted; overall soft-deleted total ₹20,856.00.",
+    "checks": [
+      {
+        "label": "Nov total rows 124",
+        "anyOf": [
+          "124"
+        ]
+      },
+      {
+        "label": "Nov active rows 118",
+        "anyOf": [
+          "118"
+        ]
+      },
+      {
+        "label": "Nov deleted sum 11098",
+        "anyOf": [
+          "11098"
+        ]
+      },
+      {
+        "label": "Dec total rows 146",
+        "anyOf": [
+          "146"
+        ]
+      },
+      {
+        "label": "Dec active rows 140",
+        "anyOf": [
+          "140"
+        ]
+      },
+      {
+        "label": "Dec deleted sum 9758",
+        "anyOf": [
+          "9758"
+        ]
+      },
+      {
+        "label": "Overall total rows 270",
+        "anyOf": [
+          "270"
+        ]
+      },
+      {
+        "label": "Overall active rows 258",
+        "anyOf": [
+          "258"
+        ]
+      },
+      {
+        "label": "Overall deleted rows 12",
+        "anyOf": [
+          "12 soft",
+          "12 deleted",
+          "12 rows",
+          "twelve"
+        ]
+      },
+      {
+        "label": "Overall deleted sum 20856",
+        "anyOf": [
+          "20856"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-02",
+    "domain": "finance",
+    "query": "Using active (non-deleted) transactions only, compute November and December 2026 total income, total expense, and net balance (income minus expense). Then report the month-over-month absolute and percentage changes for income, expense, and the net balance change in rupees (from November net to December net).",
+    "expected": "November active: income ₹1,10,500.00, expense ₹1,15,371.00, net -₹4,871.00. December active: income ₹1,28,790.00, expense ₹1,44,016.00, net -₹15,226.00. Month-over-month: income +₹18,290 (+16.55%), expense +₹28,645 (+24.83%), net changed by -₹10,355 (deficit widened from ₹4,871 to ₹15,226).",
+    "checks": [
+      {
+        "label": "Nov income 110500",
+        "anyOf": [
+          "110500"
+        ]
+      },
+      {
+        "label": "Nov expense 115371",
+        "anyOf": [
+          "115371"
+        ]
+      },
+      {
+        "label": "Nov net -4871",
+        "anyOf": [
+          "-4871",
+          "-₹4871",
+          "−4871",
+          "deficit of 4871",
+          "deficit of ₹4871",
+          "4871 deficit"
+        ]
+      },
+      {
+        "label": "Dec income 128790",
+        "anyOf": [
+          "128790"
+        ]
+      },
+      {
+        "label": "Dec expense 144016",
+        "anyOf": [
+          "144016"
+        ]
+      },
+      {
+        "label": "Dec net -15226",
+        "anyOf": [
+          "-15226",
+          "-₹15226",
+          "−15226",
+          "deficit of 15226",
+          "deficit of ₹15226",
+          "15226 deficit"
+        ]
+      },
+      {
+        "label": "Income change 18290",
+        "anyOf": [
+          "18290"
+        ]
+      },
+      {
+        "label": "Income change pct 16.55",
+        "anyOf": [
+          "16.55",
+          "16.6"
+        ]
+      },
+      {
+        "label": "Expense change 28645",
+        "anyOf": [
+          "28645"
+        ]
+      },
+      {
+        "label": "Expense change pct 24.83",
+        "anyOf": [
+          "24.83",
+          "24.8"
+        ]
+      },
+      {
+        "label": "Net change 10355",
+        "anyOf": [
+          "10355"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-03",
+    "domain": "finance",
+    "query": "Compare active expense spending by category between November and December 2026. Which named expense category had the largest absolute increase? Which named category had the largest percentage increase? Which named expense category was the only one to decrease? For each, give the November and December amounts and the change.",
+    "expected": "Largest absolute increase: Travel, from ₹6,690.00 to ₹14,150.00 (+₹7,460.00, +111.51%). Largest percentage increase: Gifts, from ₹4,000.00 to ₹9,950.00 (+₹5,950.00, +148.75%). Only named expense category to decrease: Groceries, from ₹12,770.00 to ₹11,710.00 (-₹1,060.00, -8.30%).",
+    "checks": [
+      {
+        "label": "Travel largest abs increase",
+        "anyOf": [
+          "travel"
+        ]
+      },
+      {
+        "label": "Travel Nov 6690",
+        "anyOf": [
+          "6690"
+        ]
+      },
+      {
+        "label": "Travel Dec 14150",
+        "anyOf": [
+          "14150"
+        ]
+      },
+      {
+        "label": "Travel increase 7460",
+        "anyOf": [
+          "7460"
+        ]
+      },
+      {
+        "label": "Travel pct 111.51",
+        "anyOf": [
+          "111.51",
+          "111.5"
+        ]
+      },
+      {
+        "label": "Gifts largest pct increase",
+        "anyOf": [
+          "gifts"
+        ]
+      },
+      {
+        "label": "Gifts Nov 4000",
+        "anyOf": [
+          "4000"
+        ]
+      },
+      {
+        "label": "Gifts Dec 9950",
+        "anyOf": [
+          "9950"
+        ]
+      },
+      {
+        "label": "Gifts pct 148.75",
+        "anyOf": [
+          "148.75",
+          "148.8",
+          "148.7"
+        ]
+      },
+      {
+        "label": "Groceries only decrease",
+        "anyOf": [
+          "groceries"
+        ]
+      },
+      {
+        "label": "Groceries Nov 12770",
+        "anyOf": [
+          "12770"
+        ]
+      },
+      {
+        "label": "Groceries Dec 11710",
+        "anyOf": [
+          "11710"
+        ]
+      },
+      {
+        "label": "Groceries decrease 1060",
+        "anyOf": [
+          "1060"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-04",
+    "domain": "finance",
+    "query": "Using active expense transactions, rank the top 3 expense categories in November 2026 and the top 3 in December 2026. For each category give its total spend, its share of that month's total expenses (percentage), and its transaction count.",
+    "expected": "November: 1) Rent ₹28,500.00 (24.70%, 1 transaction); 2) Food ₹25,550.00 (22.15%, 51 transactions); 3) Groceries ₹12,770.00 (11.07%, 9 transactions). December: 1) Food ₹32,290.00 (22.42%, 59 transactions); 2) Rent ₹29,000.00 (20.14%, 1 transaction); 3) Travel ₹14,150.00 (9.83%, 4 transactions).",
+    "checks": [
+      {
+        "label": "Nov Rent total 28500",
+        "anyOf": [
+          "28500"
+        ]
+      },
+      {
+        "label": "Nov Rent share 24.70",
+        "anyOf": [
+          "24.70",
+          "24.7"
+        ]
+      },
+      {
+        "label": "Nov Food total 25550",
+        "anyOf": [
+          "25550"
+        ]
+      },
+      {
+        "label": "Nov Food share 22.15",
+        "anyOf": [
+          "22.15",
+          "22.2"
+        ]
+      },
+      {
+        "label": "Nov Food count 51",
+        "anyOf": [
+          "51"
+        ]
+      },
+      {
+        "label": "Nov Groceries total 12770",
+        "anyOf": [
+          "12770"
+        ]
+      },
+      {
+        "label": "Nov Groceries share 11.07",
+        "anyOf": [
+          "11.07",
+          "11.1"
+        ]
+      },
+      {
+        "label": "Nov Groceries count 9",
+        "anyOf": [
+          "9 transactions",
+          "9 expense",
+          "9 purchases",
+          "9 txn",
+          "9 rows"
+        ]
+      },
+      {
+        "label": "Dec Food total 32290",
+        "anyOf": [
+          "32290"
+        ]
+      },
+      {
+        "label": "Dec Food share 22.42",
+        "anyOf": [
+          "22.42",
+          "22.4"
+        ]
+      },
+      {
+        "label": "Dec Food count 59",
+        "anyOf": [
+          "59"
+        ]
+      },
+      {
+        "label": "Dec Rent total 29000",
+        "anyOf": [
+          "29000"
+        ]
+      },
+      {
+        "label": "Dec Rent share 20.14",
+        "anyOf": [
+          "20.14",
+          "20.1"
+        ]
+      },
+      {
+        "label": "Dec Travel total 14150",
+        "anyOf": [
+          "14150"
+        ]
+      },
+      {
+        "label": "Dec Travel share 9.83",
+        "anyOf": [
+          "9.83",
+          "9.8"
+        ]
+      },
+      {
+        "label": "Dec Travel count 4",
+        "anyOf": [
+          "4 transactions",
+          "4 expense",
+          "4 purchases",
+          "4 txn",
+          "4 rows"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-05",
+    "domain": "finance",
+    "query": "Across active expense transactions, how many distinct expense categories exist when the NULL category is treated as an uncategorized category? Between November and December 2026, how many categories increased their spend and how many decreased? Name the categories that decreased, and give the combined amount of all increases and the combined amount of all decreases.",
+    "expected": "There are 14 distinct expense categories including NULL/uncategorized. 12 increased and 2 decreased: Groceries (-₹1,060.00) and uncategorized/NULL (-₹100.00). Combined increases totaled ₹29,805.00; combined decreases totaled ₹1,160.00.",
+    "checks": [
+      {
+        "label": "14 distinct expense categories",
+        "anyOf": [
+          "14 expense categories",
+          "14 categories",
+          "14 distinct",
+          "fourteen categories",
+          "fourteen expense categories",
+          "13 named plus"
+        ]
+      },
+      {
+        "label": "12 increased",
+        "anyOf": [
+          "12 categories increased",
+          "12 increased",
+          "twelve increased",
+          "12 of the 14",
+          "12 of 14",
+          "12 expense categories"
+        ]
+      },
+      {
+        "label": "2 decreased",
+        "anyOf": [
+          "2 categories decreased",
+          "2 decreased",
+          "two decreased",
+          "2 of the 14",
+          "2 of 14"
+        ]
+      },
+      {
+        "label": "Groceries decreased 1060",
+        "anyOf": [
+          "groceries",
+          "1060"
+        ]
+      },
+      {
+        "label": "uncategorized decrease 100",
+        "anyOf": [
+          "-₹100",
+          "−₹100",
+          "-100",
+          "−100",
+          "100 decrease",
+          "100"
+        ]
+      },
+      {
+        "label": "combined increases 29805",
+        "anyOf": [
+          "29805"
+        ]
+      },
+      {
+        "label": "combined decreases 1160",
+        "anyOf": [
+          "1160"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-06",
+    "domain": "finance",
+    "query": "Analyze active Food expenses in November and December 2026: for each month report the transaction count, total spend, share of that month's total active expenses, average amount per transaction, and average Food spend per calendar day. Then give the month-over-month change in Food transactions, total Food spend (amount and percentage), and average per transaction (amount and percentage).",
+    "expected": "November: 51 transactions, ₹25,550.00 (22.15% of Nov expenses), average ₹500.98/transaction, ₹851.67/day over 30 days. December: 59 transactions, ₹32,290.00 (22.42% of Dec expenses), average ₹547.29/transaction, ₹1,041.61/day over 31 days. Change: +8 transactions, +₹6,740.00 (+26.38%), average +₹46.31 (+9.24%).",
+    "checks": [
+      {
+        "label": "Nov Food count 51",
+        "anyOf": [
+          "51"
+        ]
+      },
+      {
+        "label": "Nov Food total 25550",
+        "anyOf": [
+          "25550"
+        ]
+      },
+      {
+        "label": "Nov Food share 22.15",
+        "anyOf": [
+          "22.15",
+          "22.2"
+        ]
+      },
+      {
+        "label": "Nov Food avg 500.98",
+        "anyOf": [
+          "500.98",
+          "501"
+        ]
+      },
+      {
+        "label": "Nov Food per day 851.67",
+        "anyOf": [
+          "851.67",
+          "851.7",
+          "852"
+        ]
+      },
+      {
+        "label": "Dec Food count 59",
+        "anyOf": [
+          "59"
+        ]
+      },
+      {
+        "label": "Dec Food total 32290",
+        "anyOf": [
+          "32290"
+        ]
+      },
+      {
+        "label": "Dec Food share 22.42",
+        "anyOf": [
+          "22.42",
+          "22.4"
+        ]
+      },
+      {
+        "label": "Dec Food avg 547.29",
+        "anyOf": [
+          "547.29",
+          "547.3"
+        ]
+      },
+      {
+        "label": "Dec Food per day 1041.61",
+        "anyOf": [
+          "1041.61",
+          "1041.6",
+          "1042"
+        ]
+      },
+      {
+        "label": "Food spend change 6740",
+        "anyOf": [
+          "6740"
+        ]
+      },
+      {
+        "label": "Food spend pct 26.38",
+        "anyOf": [
+          "26.38",
+          "26.4"
+        ]
+      },
+      {
+        "label": "Food avg change 46.31",
+        "anyOf": [
+          "46.31",
+          "46.3"
+        ]
+      },
+      {
+        "label": "Food avg pct 9.24",
+        "anyOf": [
+          "9.24",
+          "9.2"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-07",
+    "domain": "finance",
+    "query": "Compare Rent expenses between November and December 2026: give each month's Rent amount, Rent's share of that month's total active expenses, the absolute and percentage change, and the total combined Rent spend. Also report total active spending tagged 'housing' across both months.",
+    "expected": "November Rent: ₹28,500.00, 24.70% of November active expenses. December Rent: ₹29,000.00, 20.14% of December active expenses. Change: +₹500.00 (+1.75%). Combined two-month Rent = ₹57,500.00 (the two housing-tagged transactions also total ₹57,500.00).",
+    "checks": [
+      {
+        "label": "Nov Rent 28500",
+        "anyOf": [
+          "28500"
+        ]
+      },
+      {
+        "label": "Dec Rent 29000",
+        "anyOf": [
+          "29000"
+        ]
+      },
+      {
+        "label": "Rent change 500",
+        "anyOf": [
+          "500"
+        ]
+      },
+      {
+        "label": "Rent pct change 1.75",
+        "anyOf": [
+          "1.75",
+          "1.8"
+        ]
+      },
+      {
+        "label": "Nov rent share 24.70",
+        "anyOf": [
+          "24.70",
+          "24.7"
+        ]
+      },
+      {
+        "label": "Dec rent share 20.14",
+        "anyOf": [
+          "20.14",
+          "20.1"
+        ]
+      },
+      {
+        "label": "Combined housing/rent 57500",
+        "anyOf": [
+          "57500"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-08",
+    "domain": "finance",
+    "query": "For December 2026 active expense transactions, rank the top 3 payment methods by total spend. For each of the top 3 report total amount, transaction count, and percentage share of December's total active expenses.",
+    "expected": "December top 3 expense payment methods: 1) card ₹69,207.00 (60 transactions, 48.06%); 2) online ₹44,739.00 (18 transactions, 31.07%); 3) UPI ₹17,670.00 (32 transactions, 12.27%).",
+    "checks": [
+      {
+        "label": "Card total 69207",
+        "anyOf": [
+          "69207"
+        ]
+      },
+      {
+        "label": "Card count 60",
+        "anyOf": [
+          "60 transactions",
+          "60 txn",
+          "60 expense",
+          "60 purchases",
+          "60 card"
+        ]
+      },
+      {
+        "label": "Card share 48.06",
+        "anyOf": [
+          "48.06",
+          "48.1"
+        ]
+      },
+      {
+        "label": "Online total 44739",
+        "anyOf": [
+          "44739"
+        ]
+      },
+      {
+        "label": "Online count 18",
+        "anyOf": [
+          "18 transactions",
+          "18 txn",
+          "18 expense",
+          "18 purchases",
+          "18 online"
+        ]
+      },
+      {
+        "label": "Online share 31.07",
+        "anyOf": [
+          "31.07",
+          "31.1"
+        ]
+      },
+      {
+        "label": "UPI total 17670",
+        "anyOf": [
+          "17670"
+        ]
+      },
+      {
+        "label": "UPI count 32",
+        "anyOf": [
+          "32 transactions",
+          "32 txn",
+          "32 expense",
+          "32 purchases",
+          "32 upi"
+        ]
+      },
+      {
+        "label": "UPI share 12.27",
+        "anyOf": [
+          "12.27",
+          "12.3"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-09",
+    "domain": "finance",
+    "query": "Compare active expense totals by payment method between November and December 2026. Which method had the largest absolute increase, and what were its November amount, December amount, increase, and percentage increase? Which methods decreased, by how much each, and what was their combined decrease?",
+    "expected": "Card had the largest absolute increase: ₹46,257.00 in November to ₹69,207.00 in December, +₹22,950.00 (+49.61%). Three methods decreased: online by ₹320.00 (₹45,059 to ₹44,739), other by ₹1,000.00 (₹1,000 to ₹0), and unspecified by ₹100.00 (₹250 to ₹150); combined decrease ₹1,420.00.",
+    "checks": [
+      {
+        "label": "Card Nov 46257",
+        "anyOf": [
+          "46257"
+        ]
+      },
+      {
+        "label": "Card Dec 69207",
+        "anyOf": [
+          "69207"
+        ]
+      },
+      {
+        "label": "Card increase 22950",
+        "anyOf": [
+          "22950"
+        ]
+      },
+      {
+        "label": "Card pct 49.61",
+        "anyOf": [
+          "49.61",
+          "49.6"
+        ]
+      },
+      {
+        "label": "online decrease 320",
+        "anyOf": [
+          "online",
+          "-320",
+          "−320",
+          "320 decrease"
+        ]
+      },
+      {
+        "label": "other decrease 1000",
+        "anyOf": [
+          "other",
+          "-1000",
+          "−1000",
+          "1000 decrease"
+        ]
+      },
+      {
+        "label": "unspecified decrease 100",
+        "anyOf": [
+          "unspecified"
+        ]
+      },
+      {
+        "label": "combined decrease 1420",
+        "anyOf": [
+          "1420"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-10",
+    "domain": "finance",
+    "query": "Break down active income transactions by category for November and December 2026: give amount and transaction count per income category for each month, total income and income transaction count per month, and compare non-salary income between the two months (November amount, December amount, absolute change, and percentage growth).",
+    "expected": "November income: Salary ₹85,000.00 (1 transaction), Freelance ₹25,500.00 (2 transactions), Reimbursement ₹0; total ₹1,10,500.00 across 3 income transactions. December income: Salary ₹88,000.00 (1), Freelance ₹35,500.00 (3), Reimbursement ₹5,290.00 (2); total ₹1,28,790.00 across 6 income transactions. Non-salary income: ₹25,500.00 in November to ₹40,790.00 in December, +₹15,290.00 (+59.96%).",
+    "checks": [
+      {
+        "label": "Nov Salary 85000",
+        "anyOf": [
+          "85000"
+        ]
+      },
+      {
+        "label": "Nov Freelance 25500",
+        "anyOf": [
+          "25500"
+        ]
+      },
+      {
+        "label": "Nov total income 110500",
+        "anyOf": [
+          "110500"
+        ]
+      },
+      {
+        "label": "Dec Salary 88000",
+        "anyOf": [
+          "88000"
+        ]
+      },
+      {
+        "label": "Dec Freelance 35500",
+        "anyOf": [
+          "35500"
+        ]
+      },
+      {
+        "label": "Dec Reimbursement income 5290",
+        "anyOf": [
+          "5290"
+        ]
+      },
+      {
+        "label": "Dec total income 128790",
+        "anyOf": [
+          "128790"
+        ]
+      },
+      {
+        "label": "Income txn counts 3 and 6",
+        "anyOf": [
+          "3 income transactions",
+          "3 transactions",
+          "6 income transactions",
+          "6 transactions"
+        ]
+      },
+      {
+        "label": "Non-salary Nov 25500",
+        "anyOf": [
+          "25500"
+        ]
+      },
+      {
+        "label": "Non-salary Dec 40790",
+        "anyOf": [
+          "40790"
+        ]
+      },
+      {
+        "label": "Non-salary growth 15290",
+        "anyOf": [
+          "15290"
+        ]
+      },
+      {
+        "label": "Non-salary growth pct 59.96",
+        "anyOf": [
+          "59.96",
+          "60.0",
+          "60%"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-11",
+    "domain": "finance",
+    "query": "Across November and December 2026 combined, using active transactions, report total income, total expense, net balance, and the expense-to-income ratio (percentage). Also report each month's net deficit and state how much deeper December's deficit was than November's and by what factor (December deficit divided by November deficit).",
+    "expected": "Combined two-month active totals: income ₹2,39,290.00, expense ₹2,59,387.00, net -₹20,097.00 (deficit), expenses equal 108.40% of income. November deficit -₹4,871.00; December deficit -₹15,226.00; December deficit was ₹10,355.00 deeper, about 3.13 times November's deficit (+212.58%).",
+    "checks": [
+      {
+        "label": "Combined income 239290",
+        "anyOf": [
+          "239290"
+        ]
+      },
+      {
+        "label": "Combined expense 259387",
+        "anyOf": [
+          "259387"
+        ]
+      },
+      {
+        "label": "Combined net -20097",
+        "anyOf": [
+          "-20097",
+          "-₹20097",
+          "−20097",
+          "deficit of 20097",
+          "deficit of ₹20097",
+          "20097 deficit"
+        ]
+      },
+      {
+        "label": "Expense/income ratio 108.40",
+        "anyOf": [
+          "108.40",
+          "108.4"
+        ]
+      },
+      {
+        "label": "Nov deficit 4871",
+        "anyOf": [
+          "4871"
+        ]
+      },
+      {
+        "label": "Dec deficit 15226",
+        "anyOf": [
+          "15226"
+        ]
+      },
+      {
+        "label": "Deficit increase 10355",
+        "anyOf": [
+          "10355"
+        ]
+      },
+      {
+        "label": "Deficit factor 3.13",
+        "anyOf": [
+          "3.13",
+          "3.1",
+          "3.125"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-12",
+    "domain": "finance",
+    "query": "For November 2026 active expense transactions, analyze day-of-week spending (UTC): which weekday had the highest total spend and which had the lowest? For each of those two weekdays give total spend, transaction count, and average per transaction. Also give combined weekend (Saturday+Sunday) total and transaction count versus combined weekday (Monday-Friday) total and transaction count.",
+    "expected": "November highest-spend weekday: Sunday, ₹42,119.00 across 16 transactions (average ₹2,632.44). Lowest-spend weekday: Tuesday, ₹5,319.00 across 15 transactions (average ₹354.60). Weekend total: ₹63,217.00 across 28 transactions (54.79%); weekday total: ₹52,154.00 across 87 transactions (45.21%).",
+    "checks": [
+      {
+        "label": "Highest Sunday",
+        "anyOf": [
+          "sunday"
+        ]
+      },
+      {
+        "label": "Sunday total 42119",
+        "anyOf": [
+          "42119"
+        ]
+      },
+      {
+        "label": "Sunday count 16",
+        "anyOf": [
+          "16 transactions",
+          "16 txn",
+          "16 expense",
+          "16 purchases",
+          "16 sunday"
+        ]
+      },
+      {
+        "label": "Sunday avg 2632.44",
+        "anyOf": [
+          "2632.44",
+          "2632.4",
+          "2632"
+        ]
+      },
+      {
+        "label": "Lowest Tuesday",
+        "anyOf": [
+          "tuesday"
+        ]
+      },
+      {
+        "label": "Tuesday total 5319",
+        "anyOf": [
+          "5319"
+        ]
+      },
+      {
+        "label": "Tuesday count 15",
+        "anyOf": [
+          "15 transactions",
+          "15 txn",
+          "15 expense",
+          "15 purchases",
+          "15 tuesday"
+        ]
+      },
+      {
+        "label": "Tuesday avg 354.60",
+        "anyOf": [
+          "354.60",
+          "354.6",
+          "355"
+        ]
+      },
+      {
+        "label": "Weekend total 63217",
+        "anyOf": [
+          "63217"
+        ]
+      },
+      {
+        "label": "Weekend count 28",
+        "anyOf": [
+          "28 transactions",
+          "28 txn",
+          "28 expense",
+          "28 purchases",
+          "28 weekend"
+        ]
+      },
+      {
+        "label": "Weekday total 52154",
+        "anyOf": [
+          "52154"
+        ]
+      },
+      {
+        "label": "Weekday count 87",
+        "anyOf": [
+          "87 transactions",
+          "87 txn",
+          "87 expense",
+          "87 purchases",
+          "87 weekday"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-13",
+    "domain": "finance",
+    "query": "For December 2026 active expense transactions, analyze day-of-week spending (UTC): which weekday had the highest total spend and which had the lowest? For each of those two weekdays give total spend, transaction count, and average per transaction. Also give combined weekend (Saturday+Sunday) total, count, and percentage share of December's total active expenses.",
+    "expected": "December highest-spend weekday: Tuesday, ₹38,394.00 across 21 transactions (average ₹1,828.29). Lowest-spend weekday: Friday, ₹11,549.00 across 18 transactions (average ₹641.61). Weekend total: ₹49,063.00 across 29 transactions = 34.07% of December expenses (weekday total ₹94,953.00 across 105 transactions = 65.93%).",
+    "checks": [
+      {
+        "label": "Highest Tuesday",
+        "anyOf": [
+          "tuesday"
+        ]
+      },
+      {
+        "label": "Tuesday total 38394",
+        "anyOf": [
+          "38394"
+        ]
+      },
+      {
+        "label": "Tuesday count 21",
+        "anyOf": [
+          "21 transactions",
+          "21 txn",
+          "21 expense",
+          "21 purchases",
+          "21 tuesday"
+        ]
+      },
+      {
+        "label": "Tuesday avg 1828.29",
+        "anyOf": [
+          "1828.29",
+          "1828.3",
+          "1828"
+        ]
+      },
+      {
+        "label": "Lowest Friday",
+        "anyOf": [
+          "friday"
+        ]
+      },
+      {
+        "label": "Friday total 11549",
+        "anyOf": [
+          "11549"
+        ]
+      },
+      {
+        "label": "Friday count 18",
+        "anyOf": [
+          "18 transactions",
+          "18 txn",
+          "18 expense",
+          "18 purchases",
+          "18 friday"
+        ]
+      },
+      {
+        "label": "Friday avg 641.61",
+        "anyOf": [
+          "641.61",
+          "641.6",
+          "642"
+        ]
+      },
+      {
+        "label": "Weekend total 49063",
+        "anyOf": [
+          "49063"
+        ]
+      },
+      {
+        "label": "Weekend count 29",
+        "anyOf": [
+          "29 transactions",
+          "29 txn",
+          "29 expense",
+          "29 purchases",
+          "29 weekend"
+        ]
+      },
+      {
+        "label": "Weekend share 34.07",
+        "anyOf": [
+          "34.07",
+          "34.1"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-14",
+    "domain": "finance",
+    "query": "Compare active expense spending per calendar day for November and December 2026: give each month's average expense per calendar day, each month's highest-spend calendar date and amount, and list the top 3 highest-spend calendar dates across both months combined with amounts.",
+    "expected": "November average active expense per calendar day: ₹3,845.70 (₹1,15,371 / 30 days); highest day 2026-11-01 at ₹30,160.00. December average: ₹4,645.68 (₹1,44,016 / 31 days); highest day 2026-12-01 at ₹29,645.00. Top 3 calendar spending days overall: 2026-11-01 ₹30,160.00, 2026-12-01 ₹29,645.00, and 2026-12-26 ₹7,339.00.",
+    "checks": [
+      {
+        "label": "Nov daily avg 3845.70",
+        "anyOf": [
+          "3845.70",
+          "3845.7",
+          "3846"
+        ]
+      },
+      {
+        "label": "Nov top day 30160",
+        "anyOf": [
+          "30160"
+        ]
+      },
+      {
+        "label": "Nov top date 2026-11-01",
+        "anyOf": [
+          "2026-11-01",
+          "nov 1",
+          "november 1"
+        ]
+      },
+      {
+        "label": "Dec daily avg 4645.68",
+        "anyOf": [
+          "4645.68",
+          "4645.7",
+          "4646"
+        ]
+      },
+      {
+        "label": "Dec top day 29645",
+        "anyOf": [
+          "29645"
+        ]
+      },
+      {
+        "label": "Dec top date 2026-12-01",
+        "anyOf": [
+          "2026-12-01",
+          "dec 1",
+          "december 1"
+        ]
+      },
+      {
+        "label": "Third top day 7339",
+        "anyOf": [
+          "7339"
+        ]
+      },
+      {
+        "label": "Third top date 2026-12-26",
+        "anyOf": [
+          "2026-12-26",
+          "dec 26",
+          "december 26"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-15",
+    "domain": "finance",
+    "query": "List the top 3 largest active expense transactions in November 2026 and the top 3 largest active expense transactions in December 2026, including transaction ID, date, amount, category, and place. Give the sum of the top 3 for each month and the combined total of all six transactions.",
+    "expected": "November top 3: txn_202611_001 ₹28,500.00 (2026-11-01, Rent, Indiranagar); txn_202611_102 ₹4,200.00 (2026-11-25, Travel, MakeMyTrip); txn_202611_081 ₹3,499.00 (2026-11-20, Shopping, Amazon) — sum ₹36,199.00. December top 3: txn_202612_001 ₹29,000.00 (2026-12-01, Rent, Indiranagar); txn_202612_029 ₹5,400.00 (2026-12-06, Travel, Bengaluru to Kochi); txn_202612_060 ₹4,800.00 (2026-12-13, Travel, Zostel Kochi) — sum ₹39,200.00. All six combined: ₹75,399.00.",
+    "checks": [
+      {
+        "label": "Nov top1 id",
+        "anyOf": [
+          "txn_202611_001"
+        ]
+      },
+      {
+        "label": "Nov top amounts 28500,4200,3499",
+        "anyOf": [
+          "28500",
+          "4200",
+          "3499"
+        ]
+      },
+      {
+        "label": "Nov top1 28500",
+        "anyOf": [
+          "28500"
+        ]
+      },
+      {
+        "label": "Nov top2 4200",
+        "anyOf": [
+          "4200"
+        ]
+      },
+      {
+        "label": "Nov top3 3499",
+        "anyOf": [
+          "3499"
+        ]
+      },
+      {
+        "label": "Nov places",
+        "anyOf": [
+          "makemytrip",
+          "amazon"
+        ]
+      },
+      {
+        "label": "Nov top3 sum 36199",
+        "anyOf": [
+          "36199"
+        ]
+      },
+      {
+        "label": "Dec top1 id",
+        "anyOf": [
+          "txn_202612_001"
+        ]
+      },
+      {
+        "label": "Dec top1 29000",
+        "anyOf": [
+          "29000"
+        ]
+      },
+      {
+        "label": "Dec top2 5400",
+        "anyOf": [
+          "5400"
+        ]
+      },
+      {
+        "label": "Dec top3 4800",
+        "anyOf": [
+          "4800"
+        ]
+      },
+      {
+        "label": "Dec places",
+        "anyOf": [
+          "zostel",
+          "bengaluru to kochi"
+        ]
+      },
+      {
+        "label": "Dec top3 sum 39200",
+        "anyOf": [
+          "39200"
+        ]
+      },
+      {
+        "label": "All six sum 75399",
+        "anyOf": [
+          "75399"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-16",
+    "domain": "finance",
+    "query": "Analyze active Salary income across November and December 2026: give each salary transaction's date and amount, the combined salary total and its share of total two-month active income, and the month-over-month salary increase in amount and percentage.",
+    "expected": "Two active Salary credits: txn_202611_119 on 2026-11-30 for ₹85,000.00 and txn_202612_139 on 2026-12-31 for ₹88,000.00 (both from Acme Analytics Pvt Ltd). Combined Salary total ₹1,73,000.00 = 72.30% of total two-month active income ₹2,39,290.00. Increase +₹3,000.00 (+3.53%).",
+    "checks": [
+      {
+        "label": "Nov salary 85000",
+        "anyOf": [
+          "85000"
+        ]
+      },
+      {
+        "label": "Dec salary 88000",
+        "anyOf": [
+          "88000"
+        ]
+      },
+      {
+        "label": "Nov salary date",
+        "anyOf": [
+          "2026-11-30",
+          "nov 30",
+          "november 30"
+        ]
+      },
+      {
+        "label": "Dec salary date",
+        "anyOf": [
+          "2026-12-31",
+          "dec 31",
+          "december 31"
+        ]
+      },
+      {
+        "label": "Combined salary 173000",
+        "anyOf": [
+          "173000"
+        ]
+      },
+      {
+        "label": "Salary income share 72.30",
+        "anyOf": [
+          "72.30",
+          "72.3"
+        ]
+      },
+      {
+        "label": "Salary increase 3000",
+        "anyOf": [
+          "3000"
+        ]
+      },
+      {
+        "label": "Salary pct increase 3.53",
+        "anyOf": [
+          "3.53",
+          "3.5"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-17",
+    "domain": "finance",
+    "query": "Identify all active transactions whose category is NULL/uncategorized: give each transaction's ID, date, amount, method, place, description, and tags. Report their combined total and each one's percentage share of its month's total active expenses.",
+    "expected": "Two active NULL-category transactions: txn_202611_041 on 2026-11-10, ₹250.00, method unspecified, place NULL, description 'Misc cash adjustment', tags [] — 0.22% of November active expenses. txn_202612_075 on 2026-12-16, ₹150.00, method unspecified, place 'Local vendor', description NULL, tags ['misc'] — 0.10% of December active expenses. Combined total ₹400.00.",
+    "checks": [
+      {
+        "label": "Row id 041",
+        "anyOf": [
+          "txn_202611_041"
+        ]
+      },
+      {
+        "label": "Row id 075",
+        "anyOf": [
+          "txn_202612_075"
+        ]
+      },
+      {
+        "label": "Amounts 250 and 150",
+        "anyOf": [
+          "250"
+        ]
+      },
+      {
+        "label": "Amount 150",
+        "anyOf": [
+          "150"
+        ]
+      },
+      {
+        "label": "Combined 400",
+        "anyOf": [
+          "400"
+        ]
+      },
+      {
+        "label": "Method unspecified",
+        "anyOf": [
+          "unspecified"
+        ]
+      },
+      {
+        "label": "Nov date",
+        "anyOf": [
+          "2026-11-10",
+          "nov 10",
+          "november 10"
+        ]
+      },
+      {
+        "label": "Dec date",
+        "anyOf": [
+          "2026-12-16",
+          "dec 16",
+          "december 16"
+        ]
+      },
+      {
+        "label": "Nov share 0.22",
+        "anyOf": [
+          "0.22",
+          "0.2%"
+        ]
+      },
+      {
+        "label": "Dec share 0.10",
+        "anyOf": [
+          "0.10",
+          "0.1%"
+        ]
+      },
+      {
+        "label": "Description misc cash adjustment",
+        "anyOf": [
+          "misc cash adjustment"
+        ]
+      },
+      {
+        "label": "Local vendor",
+        "anyOf": [
+          "local vendor"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-18",
+    "domain": "finance",
+    "query": "Find the active transaction tagged 'restored'. Report its ID, date, amount, category, place, tags, created_at and updated_at timestamps, how many days after creation it was updated (to 2 decimals), its share of November Education spending, and combined two-month active Education spending.",
+    "expected": "txn_202611_034: occurred 2026-11-09, ₹3,200.00, Education, Coursera, tags ['education','study','restored'], created 2026-11-09T06:45:00Z, updated 2026-11-17T10:00:00Z — updated 8.14 days after creation (8 days 3 hours 15 minutes). It is 100% of November Education spending (the only November Education transaction), and combined two-month Education spending is ₹6,849.00 (₹3,200 + ₹3,649 in December).",
+    "checks": [
+      {
+        "label": "ID txn_202611_034",
+        "anyOf": [
+          "txn_202611_034"
+        ]
+      },
+      {
+        "label": "Amount 3200",
+        "anyOf": [
+          "3200"
+        ]
+      },
+      {
+        "label": "Category Education",
+        "anyOf": [
+          "education"
+        ]
+      },
+      {
+        "label": "Place Coursera",
+        "anyOf": [
+          "coursera"
+        ]
+      },
+      {
+        "label": "Created timestamp",
+        "anyOf": [
+          "2026-11-09t06:45",
+          "nov 9, 2026 06:45",
+          "2026-11-09 06:45"
+        ]
+      },
+      {
+        "label": "Updated timestamp",
+        "anyOf": [
+          "2026-11-17t10:00",
+          "nov 17, 2026 10:00",
+          "2026-11-17 10:00"
+        ]
+      },
+      {
+        "label": "Elapsed 8.14 days",
+        "anyOf": [
+          "8.14",
+          "8.14 days",
+          "8 days 3 hours",
+          "8d 3h"
+        ]
+      },
+      {
+        "label": "Nov Education share 100",
+        "anyOf": [
+          "100%",
+          "100 percent",
+          "all of november education"
+        ]
+      },
+      {
+        "label": "Combined Education 6849",
+        "anyOf": [
+          "6849"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-19",
+    "domain": "finance",
+    "query": "List all active expense transactions tagged 'reimbursable' with ID, date, amount, category, and place. Report their combined total, split by month, and compare against active income transactions in category 'Reimbursement' (monthly amounts and total). What is the difference between reimbursable-tagged expenses and recorded Reimbursement income, and what percentage of the tagged expenses is covered by recorded Reimbursement income?",
+    "expected": "Four reimbursable-tagged expenses: txn_202611_022 2026-11-05 ₹2,700.00 Food Toit, Indiranagar; txn_202611_051 2026-11-12 ₹640.00 Transport Uber; txn_202612_016 2026-12-03 ₹1,950.00 Food Truffles; txn_202612_062 2026-12-14 ₹1,150.00 Transport Uber. Total ₹6,440.00 (Nov ₹3,340.00, Dec ₹3,100.00). Reimbursement income: only in December, ₹5,290.00 across 2 transactions (txn_202612_023 ₹3,340 + txn_202612_094 ₹1,950); November ₹0. Tagged expenses exceed recorded reimbursement income by ₹1,150.00; coverage is 82.14%.",
+    "checks": [
+      {
+        "label": "ID 022",
+        "anyOf": [
+          "txn_202611_022"
+        ]
+      },
+      {
+        "label": "ID 051",
+        "anyOf": [
+          "txn_202611_051"
+        ]
+      },
+      {
+        "label": "ID 016",
+        "anyOf": [
+          "txn_202612_016"
+        ]
+      },
+      {
+        "label": "ID 062",
+        "anyOf": [
+          "txn_202612_062"
+        ]
+      },
+      {
+        "label": "Amounts 2700,640,1950,1150",
+        "anyOf": [
+          "2700"
+        ]
+      },
+      {
+        "label": "Amount 640",
+        "anyOf": [
+          "640"
+        ]
+      },
+      {
+        "label": "Amount 1950",
+        "anyOf": [
+          "1950"
+        ]
+      },
+      {
+        "label": "Amount 1150",
+        "anyOf": [
+          "1150"
+        ]
+      },
+      {
+        "label": "Total tagged 6440",
+        "anyOf": [
+          "6440"
+        ]
+      },
+      {
+        "label": "Nov tagged 3340",
+        "anyOf": [
+          "3340"
+        ]
+      },
+      {
+        "label": "Dec tagged 3100",
+        "anyOf": [
+          "3100"
+        ]
+      },
+      {
+        "label": "Reimbursement income 5290",
+        "anyOf": [
+          "5290"
+        ]
+      },
+      {
+        "label": "Coverage 82.14",
+        "anyOf": [
+          "82.14",
+          "82.1",
+          "82%"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-20",
+    "domain": "finance",
+    "query": "For active expense transactions only, compare spending tagged 'work' versus spending tagged 'family' between November and December 2026. For each tag give monthly transaction counts, monthly totals, absolute change, and percentage change. Which tag had the larger absolute increase and which had the larger percentage increase?",
+    "expected": "Work-tagged expenses: November 6 transactions ₹4,300.00; December 10 transactions ₹9,460.00; change +₹5,160.00 (+120.00%). Family-tagged expenses: November 3 transactions ₹6,100.00; December 11 transactions ₹27,590.00; change +₹21,490.00 (+352.30%). Family had both the larger absolute increase and the larger percentage increase.",
+    "checks": [
+      {
+        "label": "Work Nov 4300",
+        "anyOf": [
+          "4300"
+        ]
+      },
+      {
+        "label": "Work Dec 9460",
+        "anyOf": [
+          "9460"
+        ]
+      },
+      {
+        "label": "Work increase 5160",
+        "anyOf": [
+          "5160"
+        ]
+      },
+      {
+        "label": "Work pct 120",
+        "anyOf": [
+          "120%",
+          "120.00%",
+          "120.0%",
+          "120 percent"
+        ]
+      },
+      {
+        "label": "Family Nov 6100",
+        "anyOf": [
+          "6100"
+        ]
+      },
+      {
+        "label": "Family Dec 27590",
+        "anyOf": [
+          "27590"
+        ]
+      },
+      {
+        "label": "Family increase 21490",
+        "anyOf": [
+          "21490"
+        ]
+      },
+      {
+        "label": "Family pct 352.30",
+        "anyOf": [
+          "352.30",
+          "352.3"
+        ]
+      },
+      {
+        "label": "Work counts 6 and 10",
+        "anyOf": [
+          "6 transactions",
+          "6 expense",
+          "6 work",
+          "10 transactions",
+          "10 expense",
+          "10 work"
+        ]
+      },
+      {
+        "label": "Family counts 3 and 11",
+        "anyOf": [
+          "3 transactions",
+          "3 expense",
+          "3 family",
+          "11 transactions",
+          "11 expense",
+          "11 family"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-21",
+    "domain": "finance",
+    "query": "Analyze active Subscriptions expenses in November and December 2026: give each month's transaction count and total, the month-over-month amount and percentage change, which merchants appear in only November and which in only December (with amounts), and the total spent in each month on merchants common to both months.",
+    "expected": "November Subscriptions: 7 transactions totaling ₹2,981.00. December Subscriptions: 7 transactions totaling ₹3,582.00. Change: +₹601.00 (+20.16%). Only in November: Headspace ₹599.00. Only in December: Figma ₹1,200.00. Common recurring merchants (Apple ₹75, Spotify ₹119, Netflix ₹649, Notion ₹840, GitHub ₹400, Amazon Kindle ₹299) total ₹2,382.00 in each month.",
+    "checks": [
+      {
+        "label": "Nov subscriptions 2981",
+        "anyOf": [
+          "2981"
+        ]
+      },
+      {
+        "label": "Dec subscriptions 3582",
+        "anyOf": [
+          "3582"
+        ]
+      },
+      {
+        "label": "Change 601",
+        "anyOf": [
+          "601"
+        ]
+      },
+      {
+        "label": "Pct change 20.16",
+        "anyOf": [
+          "20.16",
+          "20.2"
+        ]
+      },
+      {
+        "label": "Headspace 599",
+        "anyOf": [
+          "headspace"
+        ]
+      },
+      {
+        "label": "Headspace amount 599",
+        "anyOf": [
+          "599"
+        ]
+      },
+      {
+        "label": "Figma 1200",
+        "anyOf": [
+          "figma"
+        ]
+      },
+      {
+        "label": "Figma amount 1200",
+        "anyOf": [
+          "1200"
+        ]
+      },
+      {
+        "label": "Common total 2382",
+        "anyOf": [
+          "2382"
+        ]
+      },
+      {
+        "label": "Count 7 both",
+        "anyOf": [
+          "7 transactions",
+          "7 subscriptions",
+          "7 txn"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-22",
+    "domain": "finance",
+    "query": "Across all active expense transactions in November and December 2026, identify the top 3 places by transaction count. For each place give total count, combined total spend, average per transaction, and November vs December transaction count and spend. Did each of the three have higher spend in December than November?",
+    "expected": "Top 3 places by active expense transaction count: Darshini 21 transactions, ₹6,530.00 total, average ₹310.95 (Nov 10 txns/₹2,720.00; Dec 11 txns/₹3,810.00); Namma Metro 19 transactions, ₹905.00 total, average ₹47.63 (Nov 5/₹260.00; Dec 14/₹645.00); Swiggy 16 transactions, ₹6,040.00 total, average ₹377.50 (Nov 7/₹1,960.00; Dec 9/₹4,080.00). Yes, all three had higher spend in December than November.",
+    "checks": [
+      {
+        "label": "Darshini name",
+        "anyOf": [
+          "darshini"
+        ]
+      },
+      {
+        "label": "Darshini count 21",
+        "anyOf": [
+          "21 transactions",
+          "21 txn",
+          "21 expense"
+        ]
+      },
+      {
+        "label": "Darshini total 6530",
+        "anyOf": [
+          "6530"
+        ]
+      },
+      {
+        "label": "Darshini avg 310.95",
+        "anyOf": [
+          "310.95",
+          "311"
+        ]
+      },
+      {
+        "label": "Darshini Nov/Dec spend",
+        "anyOf": [
+          "2720"
+        ]
+      },
+      {
+        "label": "Darshini Dec 3810",
+        "anyOf": [
+          "3810"
+        ]
+      },
+      {
+        "label": "Namma Metro name",
+        "anyOf": [
+          "namma metro"
+        ]
+      },
+      {
+        "label": "Namma Metro count 19",
+        "anyOf": [
+          "19 transactions",
+          "19 txn",
+          "19 expense"
+        ]
+      },
+      {
+        "label": "Namma Metro total 905",
+        "anyOf": [
+          "905"
+        ]
+      },
+      {
+        "label": "Namma Metro avg 47.63",
+        "anyOf": [
+          "47.63",
+          "47.6"
+        ]
+      },
+      {
+        "label": "Namma Metro Dec 645",
+        "anyOf": [
+          "645"
+        ]
+      },
+      {
+        "label": "Swiggy name",
+        "anyOf": [
+          "swiggy"
+        ]
+      },
+      {
+        "label": "Swiggy count 16",
+        "anyOf": [
+          "16 transactions",
+          "16 txn",
+          "16 expense"
+        ]
+      },
+      {
+        "label": "Swiggy total 6040",
+        "anyOf": [
+          "6040"
+        ]
+      },
+      {
+        "label": "Swiggy avg 377.50",
+        "anyOf": [
+          "377.50",
+          "377.5",
+          "378"
+        ]
+      },
+      {
+        "label": "Swiggy Dec 4080",
+        "anyOf": [
+          "4080"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-23",
+    "domain": "finance",
+    "query": "Considering only active expense transactions with a named person, identify the top 2 people by total expense in November 2026 and the top 2 in December 2026, excluding Rao Properties (the rent payee). For each give total amount and transaction count.",
+    "expected": "November top 2 excluding Rao Properties: Arjun Nair ₹4,050.00 (2 transactions), Nimbus Labs ₹3,340.00 (2 transactions). December top 2 excluding Rao Properties: Family ₹10,890.00 (5 transactions), IndiGo ₹5,400.00 (1 transaction).",
+    "checks": [
+      {
+        "label": "Nov Arjun Nair 4050",
+        "anyOf": [
+          "arjun nair"
+        ]
+      },
+      {
+        "label": "Arjun amount 4050",
+        "anyOf": [
+          "4050"
+        ]
+      },
+      {
+        "label": "Nov Nimbus Labs 3340",
+        "anyOf": [
+          "nimbus labs"
+        ]
+      },
+      {
+        "label": "Nimbus amount 3340",
+        "anyOf": [
+          "3340"
+        ]
+      },
+      {
+        "label": "Dec Family 10890",
+        "anyOf": [
+          "family"
+        ]
+      },
+      {
+        "label": "Family amount 10890",
+        "anyOf": [
+          "10890"
+        ]
+      },
+      {
+        "label": "Dec IndiGo 5400",
+        "anyOf": [
+          "indigo"
+        ]
+      },
+      {
+        "label": "IndiGo amount 5400",
+        "anyOf": [
+          "5400"
+        ]
+      },
+      {
+        "label": "Counts 2 and 5",
+        "anyOf": [
+          "2 transactions",
+          "2 txn",
+          "5 transactions",
+          "5 txn"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-24",
+    "domain": "finance",
+    "query": "Using active transactions, summarize the month-boundary dates 2026-11-30 and 2026-12-31: for each date give transaction count, total income, total expense, and list any transaction at or after 23:00 UTC with timestamp, amount, category, and place. Also state the latest active transaction timestamp overall and mention any soft-deleted transaction on 2026-12-31 that must be excluded.",
+    "expected": "2026-11-30: 6 active transactions, income ₹85,000.00, expenses ₹991.00; late transaction txn_202611_124 at 2026-11-30T23:45:00Z, ₹180.00, Food, 24x7 store. 2026-12-31: 7 active transactions, income ₹88,000.00, expenses ₹3,970.00; late transaction txn_202612_146 at 2026-12-31T23:50:00Z, ₹320.00, Food, 24x7 store. Latest active transaction overall is txn_202612_146 at 2026-12-31T23:50:00Z. A soft-deleted 2026-12-31 Utilities transaction txn_202612_145 (₹1,000.00) is excluded from active totals.",
+    "checks": [
+      {
+        "label": "Nov 30 count 6",
+        "anyOf": [
+          "6 active",
+          "6 transactions",
+          "6 txn",
+          "six transactions"
+        ]
+      },
+      {
+        "label": "Nov 30 income 85000",
+        "anyOf": [
+          "85000"
+        ]
+      },
+      {
+        "label": "Nov 30 expense 991",
+        "anyOf": [
+          "991"
+        ]
+      },
+      {
+        "label": "Dec 31 count 7",
+        "anyOf": [
+          "7 active",
+          "7 transactions",
+          "7 txn",
+          "seven transactions"
+        ]
+      },
+      {
+        "label": "Dec 31 income 88000",
+        "anyOf": [
+          "88000"
+        ]
+      },
+      {
+        "label": "Dec 31 expense 3970",
+        "anyOf": [
+          "3970"
+        ]
+      },
+      {
+        "label": "Late night Nov 180",
+        "anyOf": [
+          "180"
+        ]
+      },
+      {
+        "label": "Late night Dec 320",
+        "anyOf": [
+          "320"
+        ]
+      },
+      {
+        "label": "Timestamps 23:45 and 23:50",
+        "anyOf": [
+          "23:45"
+        ]
+      },
+      {
+        "label": "Timestamp 23:50",
+        "anyOf": [
+          "23:50"
+        ]
+      },
+      {
+        "label": "Deleted excluded 1000",
+        "anyOf": [
+          "txn_202612_145",
+          "1000"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-25",
+    "domain": "finance",
+    "query": "For active expense transactions in each month, compare the first 7 calendar days with the last 7 calendar days: November 1-7 vs November 24-30, and December 1-7 vs December 25-31. Report transaction count and total spend for all four windows, identify which window had the highest spend and which had the lowest.",
+    "expected": "November 1-7: 28 transactions, ₹48,584.00. November 24-30: 27 transactions, ₹22,430.00. December 1-7: 32 transactions, ₹56,913.00. December 25-31: 30 transactions, ₹24,370.00. Highest window: December 1-7 (₹56,913.00); lowest window: November 24-30 (₹22,430.00).",
+    "checks": [
+      {
+        "label": "Nov 1-7 count 28",
+        "anyOf": [
+          "28 transactions",
+          "28 txn",
+          "28 expense",
+          "28 purchases"
+        ]
+      },
+      {
+        "label": "Nov 1-7 total 48584",
+        "anyOf": [
+          "48584"
+        ]
+      },
+      {
+        "label": "Nov 24-30 count 27",
+        "anyOf": [
+          "27 transactions",
+          "27 txn",
+          "27 expense",
+          "27 purchases"
+        ]
+      },
+      {
+        "label": "Nov 24-30 total 22430",
+        "anyOf": [
+          "22430"
+        ]
+      },
+      {
+        "label": "Dec 1-7 count 32",
+        "anyOf": [
+          "32 transactions",
+          "32 txn",
+          "32 expense",
+          "32 purchases"
+        ]
+      },
+      {
+        "label": "Dec 1-7 total 56913",
+        "anyOf": [
+          "56913"
+        ]
+      },
+      {
+        "label": "Dec 25-31 count 30",
+        "anyOf": [
+          "30 transactions",
+          "30 txn",
+          "30 expense",
+          "30 purchases"
+        ]
+      },
+      {
+        "label": "Dec 25-31 total 24370",
+        "anyOf": [
+          "24370"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-26",
+    "domain": "finance",
+    "query": "For December 2026 active expense transactions, consider only categories with at least 3 transactions. Rank the top 3 categories by average transaction amount, and give each category's transaction count, total spend, and average amount per transaction.",
+    "expected": "December categories with at least 3 transactions, top 3 by average: Travel — 4 transactions, total ₹14,150.00, average ₹3,537.50; Shopping — 5 transactions, total ₹13,597.00, average ₹2,719.40; Gifts — 6 transactions, total ₹9,950.00, average ₹1,658.33.",
+    "checks": [
+      {
+        "label": "Travel name",
+        "anyOf": [
+          "travel"
+        ]
+      },
+      {
+        "label": "Travel avg 3537.50",
+        "anyOf": [
+          "3537.50",
+          "3537.5",
+          "3538"
+        ]
+      },
+      {
+        "label": "Travel count 4",
+        "anyOf": [
+          "4 transactions",
+          "4 txn",
+          "4 expense"
+        ]
+      },
+      {
+        "label": "Travel total 14150",
+        "anyOf": [
+          "14150"
+        ]
+      },
+      {
+        "label": "Shopping name",
+        "anyOf": [
+          "shopping"
+        ]
+      },
+      {
+        "label": "Shopping avg 2719.40",
+        "anyOf": [
+          "2719.40",
+          "2719.4",
+          "2719"
+        ]
+      },
+      {
+        "label": "Shopping count 5",
+        "anyOf": [
+          "5 transactions",
+          "5 txn",
+          "5 expense"
+        ]
+      },
+      {
+        "label": "Shopping total 13597",
+        "anyOf": [
+          "13597"
+        ]
+      },
+      {
+        "label": "Gifts name",
+        "anyOf": [
+          "gifts"
+        ]
+      },
+      {
+        "label": "Gifts avg 1658.33",
+        "anyOf": [
+          "1658.33",
+          "1658.3",
+          "1658"
+        ]
+      },
+      {
+        "label": "Gifts count 6",
+        "anyOf": [
+          "6 transactions",
+          "6 txn",
+          "6 expense"
+        ]
+      },
+      {
+        "label": "Gifts total 9950",
+        "anyOf": [
+          "9950"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-27",
+    "domain": "finance",
+    "query": "For each month (November and December 2026), compute how much of that month's total active expense is concentrated in its top 3 expense categories: list the top 3 categories, their combined total, combined share percentage, and the remaining spend share. Also give the change in combined top-3 spend amount between months and whether concentration rose or fell (in percentage points).",
+    "expected": "November top 3 categories: Rent ₹28,500 + Food ₹25,550 + Groceries ₹12,770 = ₹66,820.00, 57.92% of ₹1,15,371.00; remaining ₹48,551.00 (42.08%). December top 3: Food ₹32,290 + Rent ₹29,000 + Travel ₹14,150 = ₹75,440.00, 52.38% of ₹1,44,016.00; remaining ₹68,576.00 (47.62%). Combined top-3 spend increased by ₹8,620.00, but concentration fell by 5.53 percentage points (from 57.92% to 52.38%).",
+    "checks": [
+      {
+        "label": "Nov top3 sum 66820",
+        "anyOf": [
+          "66820"
+        ]
+      },
+      {
+        "label": "Nov top3 share 57.92",
+        "anyOf": [
+          "57.92",
+          "57.9"
+        ]
+      },
+      {
+        "label": "Nov remaining 48551",
+        "anyOf": [
+          "48551"
+        ]
+      },
+      {
+        "label": "Nov remaining share 42.08",
+        "anyOf": [
+          "42.08",
+          "42.1"
+        ]
+      },
+      {
+        "label": "Dec top3 sum 75440",
+        "anyOf": [
+          "75440"
+        ]
+      },
+      {
+        "label": "Dec top3 share 52.38",
+        "anyOf": [
+          "52.38",
+          "52.4"
+        ]
+      },
+      {
+        "label": "Dec remaining 68576",
+        "anyOf": [
+          "68576"
+        ]
+      },
+      {
+        "label": "Dec remaining share 47.62",
+        "anyOf": [
+          "47.62",
+          "47.6"
+        ]
+      },
+      {
+        "label": "Top3 spend change 8620",
+        "anyOf": [
+          "8620"
+        ]
+      },
+      {
+        "label": "Concentration fell 5.53 pp",
+        "anyOf": [
+          "5.53",
+          "5.5"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-28",
+    "domain": "finance",
+    "query": "For active expense transactions in November and December 2026, compute each month's average transaction amount, median transaction amount, number of transactions strictly above that month's average, total amount of those above-average transactions, and their percentage share of the month's total expenses.",
+    "expected": "November: 115 transactions, average ₹1,003.23, median ₹380.00; 26 transactions above the average totaling ₹83,522.00 = 72.39% of November expenses. December: 134 transactions, average ₹1,074.75, median ₹390.00; 41 transactions above the average totaling ₹1,13,951.00 = 79.12% of December expenses.",
+    "checks": [
+      {
+        "label": "Nov average 1003.23",
+        "anyOf": [
+          "1003.23",
+          "1003.2",
+          "1003"
+        ]
+      },
+      {
+        "label": "Nov median 380",
+        "anyOf": [
+          "380"
+        ]
+      },
+      {
+        "label": "Nov above-average count 26",
+        "anyOf": [
+          "26 transactions",
+          "26 txn",
+          "26 expense",
+          "26 were above"
+        ]
+      },
+      {
+        "label": "Nov above-average total 83522",
+        "anyOf": [
+          "83522"
+        ]
+      },
+      {
+        "label": "Nov above-average share 72.39",
+        "anyOf": [
+          "72.39",
+          "72.4"
+        ]
+      },
+      {
+        "label": "Dec average 1074.75",
+        "anyOf": [
+          "1074.75",
+          "1074.7",
+          "1075"
+        ]
+      },
+      {
+        "label": "Dec median 390",
+        "anyOf": [
+          "390"
+        ]
+      },
+      {
+        "label": "Dec above-average count 41",
+        "anyOf": [
+          "41 transactions",
+          "41 txn",
+          "41 expense",
+          "41 were above"
+        ]
+      },
+      {
+        "label": "Dec above-average total 113951",
+        "anyOf": [
+          "113951"
+        ]
+      },
+      {
+        "label": "Dec above-average share 79.12",
+        "anyOf": [
+          "79.12",
+          "79.1"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-29",
+    "domain": "finance",
+    "query": "List all active transactions whose payment method is 'other' or 'unspecified', with ID, date, amount, category, place, and description. Give the combined total of these transactions, the split between 'other' and 'unspecified', and their combined percentage share of all active expenses across both months.",
+    "expected": "Three active transactions: txn_202611_041 2026-11-10 ₹250.00, category NULL, place NULL, method unspecified, 'Misc cash adjustment'; txn_202611_107 2026-11-26 ₹1,000.00, Gifts, Bengaluru, method other, person Akshaya Patra, NGO donation; txn_202612_075 2026-12-16 ₹150.00, category NULL, place Local vendor, method unspecified, description NULL. Combined ₹1,400.00: unspecified ₹400.00 (2 transactions) + other ₹1,000.00 (1 transaction). Share of all active expenses: 0.54% (₹1,400 / ₹2,59,387).",
+    "checks": [
+      {
+        "label": "ID 041",
+        "anyOf": [
+          "txn_202611_041"
+        ]
+      },
+      {
+        "label": "ID 107",
+        "anyOf": [
+          "txn_202611_107"
+        ]
+      },
+      {
+        "label": "ID 075",
+        "anyOf": [
+          "txn_202612_075"
+        ]
+      },
+      {
+        "label": "Amount 250",
+        "anyOf": [
+          "250"
+        ]
+      },
+      {
+        "label": "Amount 1000",
+        "anyOf": [
+          "1000"
+        ]
+      },
+      {
+        "label": "Amount 150",
+        "anyOf": [
+          "150"
+        ]
+      },
+      {
+        "label": "Combined 1400",
+        "anyOf": [
+          "1400"
+        ]
+      },
+      {
+        "label": "other and unspecified",
+        "anyOf": [
+          "other",
+          "unspecified"
+        ]
+      },
+      {
+        "label": "Unspecified total 400",
+        "anyOf": [
+          "400"
+        ]
+      },
+      {
+        "label": "Share 0.54",
+        "anyOf": [
+          "0.54",
+          "0.5%"
+        ]
+      },
+      {
+        "label": "Akshaya Patra",
+        "anyOf": [
+          "akshaya patra"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "finance-30",
+    "domain": "finance",
+    "query": "Across all active expense transactions in November and December 2026 combined, find the most frequent exact rupee amounts: list the top three amount values by transaction count, including all ties for third place. For each amount give its transaction count, total spend at that amount, and November vs December transaction counts.",
+    "expected": "Most frequent exact active expense amounts: ₹180.00 — 19 transactions totaling ₹3,420.00 (Nov 11, Dec 8); ₹120.00 — 13 transactions totaling ₹1,560.00 (Nov 8, Dec 5); tie at 10 transactions for third: ₹52.00 — 10 transactions totaling ₹520.00 (Nov 5, Dec 5) and ₹450.00 — 10 transactions totaling ₹4,500.00 (Nov 7, Dec 3).",
+    "checks": [
+      {
+        "label": "180 count 19",
+        "anyOf": [
+          "180"
+        ]
+      },
+      {
+        "label": "180 count value",
+        "anyOf": [
+          "19 transactions",
+          "19 txn",
+          "19 times",
+          "19 expense"
+        ]
+      },
+      {
+        "label": "180 total 3420",
+        "anyOf": [
+          "3420"
+        ]
+      },
+      {
+        "label": "120 count 13",
+        "anyOf": [
+          "120"
+        ]
+      },
+      {
+        "label": "120 count value",
+        "anyOf": [
+          "13 transactions",
+          "13 txn",
+          "13 times",
+          "13 expense"
+        ]
+      },
+      {
+        "label": "120 total 1560",
+        "anyOf": [
+          "1560"
+        ]
+      },
+      {
+        "label": "52 count 10 total 520",
+        "anyOf": [
+          "520"
+        ]
+      },
+      {
+        "label": "450 count 10 total 4500",
+        "anyOf": [
+          "4500"
+        ]
+      },
+      {
+        "label": "Tie noted",
+        "anyOf": [
+          "tie",
+          "tied",
+          "both 10",
+          "10 each"
+        ]
+      }
+    ],
+    "mustNot": []
+  }
+]

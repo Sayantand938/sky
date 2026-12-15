@@ -12,6 +12,7 @@ import 'package:sky_server/src/http/handler.dart';
 import 'package:sky_server/src/infrastructure/chat_repository.dart';
 import 'package:sky_server/src/infrastructure/database.dart';
 import 'package:sky_server/src/infrastructure/database_backup.dart';
+import 'package:sky_server/src/infrastructure/calculator_tool.dart';
 import 'package:sky_server/src/infrastructure/database_query_tool.dart';
 import 'package:sky_server/src/infrastructure/document_tools.dart';
 import 'package:sky_server/src/infrastructure/finance_tools.dart';
@@ -54,6 +55,7 @@ Future<void> main() async {
     ...sessionTools.tools,
     ...documentTools.tools,
     ...queryTools.tools,
+    const CalculatorTool(),
   ];
   final schemaSummary = queryTools.schemaSummary();
   final snapshotService = ContextSnapshotService(

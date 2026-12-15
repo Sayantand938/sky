@@ -106,6 +106,7 @@ void main() {
     expect(line, contains('calls=2'));
     expect(line, contains('rounds=2'));
     expect(line, contains('tools=1'));
+    expect(line, contains('tool_counts=[echo:1]'));
     expect(line, contains('ttft_ms=?'));
     expect(line, isNot(contains('SUPER_SECRET_MESSAGE_TEXT')));
     expect(line, isNot(contains('tool-secret')));

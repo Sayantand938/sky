@@ -66,6 +66,10 @@ class _EngineSupport {
         )
         .join(',');
     final rounds = result.calls.map((stats) => stats.round).toSet().length;
+    final countKeys = result.toolCounts.keys.toList()..sort();
+    final toolCounts = countKeys
+        .map((name) => '$name:${result.toolCounts[name]}')
+        .join(',');
     final line = 'reply calls=${result.calls.length} '
         'rounds=$rounds '
         'tools=${result.toolCallsUsed} '
@@ -76,7 +80,8 @@ class _EngineSupport {
         'completion=${value(sum((stats) => stats.completionTokens))} '
         'reasoning=${value(sum((stats) => stats.reasoningTokens))} '
         'ttft_ms=${value(firstToken)} '
-        'per_call=[$perCall]';
+        'per_call=[$perCall] '
+        'tool_counts=[$toolCounts]';
     if (error == null) return line;
     final raw = error is ReplyException ? error.message : error.toString();
     final message = raw.length > 300 ? '${raw.substring(0, 300)}…' : raw;
@@ -115,12 +120,33 @@ class _EngineSupport {
     const snapshotGuidance =
         'Answer from the live snapshot when it already contains the answer; '
         'do not call tools for it.';
+    const analysisGuidance =
+        'Analysis discipline: let SQL compute all totals, ratios, and rounded '
+        'percentages (use ROUND(..., 2) in SQL) instead of estimating or '
+        'hand-adding. When a report splits figures by month, category, or '
+        'group, include combined totals. For calendar-date distributions, '
+        'mention the date(s) with the highest count. Report the requested scope '
+        'only: do not add unrequested speculative caveats or alternative '
+        'totals, such as excluding future-dated rows. For calendar-week '
+        'reports, bucket in SQL by Monday start with '
+        "date(started_at, 'weekday 0', '-6 days') (use the relevant timestamp "
+        'column), include boundary weeks containing in-range sessions, and '
+        'verify every row and the total in SQL. For day-over-day or '
+        'adjacent-row comparisons within a calendar month, compute in SQL '
+        'with LAG(...) OVER (PARTITION BY month ORDER BY date) and exclude '
+        'the first day of each month; never compare across a month boundary. '
+        'For row-level or daily tables, generate the rows with one SQL query '
+        'and copy the cells directly; do not hand-recompute or paraphrase '
+        'table values. Copy table values into prose exactly; never restate a '
+        'total with a different number. Before '
+        'answering, check that every number in prose matches your tables and '
+        'tool results.';
     const sqlExamples =
         'Example read-only SQL queries (UTC, active transactions):\n'
         '- Weekly expense/income totals by UTC week:\n'
-        "  SELECT strftime('%Y-%W', occurred_at) AS week, type, "
-        'SUM(amount_minor) AS total_minor FROM active_transactions '
-        'GROUP BY week, type ORDER BY week;\n'
+        "  SELECT date(occurred_at, 'weekday 0', '-6 days') AS week_start, "
+        'type, SUM(amount_minor) AS total_minor FROM active_transactions '
+        'GROUP BY week_start, type ORDER BY week_start;\n'
         '- This month compared with last month:\n'
         "  SELECT strftime('%Y-%m', occurred_at) AS month, type, "
         'SUM(amount_minor) AS total_minor FROM active_transactions '
@@ -143,6 +169,7 @@ class _EngineSupport {
         'Use the timer tool ops start, stop, update, list, delete for timed '
         'sessions. '
         '$financeGuidance '
+        '${tools.any((tool) => tool.name == 'calculator') ? 'Use the calculator tool only for arithmetic on numbers you already have that no tool computed (such as final percentages, rounding, or checking a derived sum); if SQL or the snapshot already computed a total, use it directly without another call. ' : ''}'
         'Work step by step like a careful assistant: gather information with '
         'tools before answering, verify tool results, and continue calling '
         'tools only while needed; do not repeat a failing call with identical '
@@ -153,6 +180,7 @@ class _EngineSupport {
       parts.add(financeGuidance);
     }
     parts.add(snapshotGuidance);
+    parts.add(analysisGuidance);
     if (schemaSummary.isNotEmpty) {
       parts.add(
         'Database schema (call describe_schema only if a query fails on a '

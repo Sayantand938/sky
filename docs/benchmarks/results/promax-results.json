@@ -1,0 +1,375 @@
+{
+  "domain": "promax",
+  "total": 3,
+  "completed": 3,
+  "failed": 0,
+  "completion_rate": 1.0,
+  "graded": 3,
+  "passed": 3,
+  "accuracy": 1.0,
+  "graded_completed": 3,
+  "passed_completed": 3,
+  "accuracy_on_completed": 1.0,
+  "prompt_total": 55328,
+  "prompt_avg": 18442.666666666668,
+  "prompt_min": 9818,
+  "prompt_max": 27820,
+  "cached_total": 40960,
+  "cache_hit_ratio": 0.7403123192596877,
+  "calls_avg": 3.0,
+  "tools_avg": 2.6666666666666665,
+  "results": [
+    {
+      "id": "promax-01",
+      "domain": "promax",
+      "query": "Using active expense transactions in November and December 2026 (UTC dates), build a complete daily calendar for both months including zero-spend days. For each month, compute the 7-day trailing sum of daily spend (current date plus preceding 6 calendar days; treat days before November 1 as zero) and identify the date with the highest 7-day trailing sum and that sum. Also identify the date with the largest day-over-day increase in daily spend within each month (compare each date to the previous calendar date in the same month; start at the second day). Across both months, list the top 3 single-day spend totals with date, total, and transaction count. Finally, compute the December median daily spend over all 31 calendar days and the percentage of December's total spend that came from days strictly above that median (2 decimals).",
+      "checks": [
+        {
+          "label": "Nov peak 7-day trailing 2026-11-07 / 48584",
+          "passed": true,
+          "variants": [
+            "2026-11-07",
+            "48,584",
+            "48584",
+            "48,584.00",
+            "4858400",
+            "4,858,400"
+          ]
+        },
+        {
+          "label": "Dec peak 7-day trailing 2026-12-07 / 56913",
+          "passed": true,
+          "variants": [
+            "2026-12-07",
+            "56,913",
+            "56913",
+            "56,913.00",
+            "5691300",
+            "5,691,300"
+          ]
+        },
+        {
+          "label": "Nov largest DOD increase 2026-11-07 / 3419",
+          "passed": true,
+          "variants": [
+            "2026-11-07",
+            "3,419",
+            "3419",
+            "3,419.00",
+            "341900"
+          ]
+        },
+        {
+          "label": "Dec largest DOD increase 2026-12-05 / 4730",
+          "passed": true,
+          "variants": [
+            "2026-12-05",
+            "4,730",
+            "4730",
+            "4,730.00",
+            "473000"
+          ]
+        },
+        {
+          "label": "Top day Nov 1 / 30160 / 3 txns",
+          "passed": true,
+          "variants": [
+            "30,160",
+            "30160",
+            "30,160.00",
+            "3016000",
+            "2026-11-01"
+          ]
+        },
+        {
+          "label": "Second day Dec 1 / 29645 / 4 txns",
+          "passed": true,
+          "variants": [
+            "29,645",
+            "29645",
+            "29,645.00",
+            "2964500",
+            "2026-12-01"
+          ]
+        },
+        {
+          "label": "Third day Dec 26 / 7339 / 3 txns",
+          "passed": true,
+          "variants": [
+            "7,339",
+            "7339",
+            "7,339.00",
+            "733900",
+            "2026-12-26"
+          ]
+        },
+        {
+          "label": "Dec median daily 3875",
+          "passed": true,
+          "variants": [
+            "3,875",
+            "3875",
+            "3,875.00",
+            "387500"
+          ]
+        },
+        {
+          "label": "Dec share above median 74.43",
+          "passed": true,
+          "variants": [
+            "74.43",
+            "74.43%",
+            "74.4"
+          ]
+        }
+      ],
+      "mustNot": [],
+      "answer": "## Daily calendar (active expense transactions, UTC days)\n\nNo zero-spend days occurred in either month — all 30 November and all 31 December calendar days had at least one expense, so the calendar below is complete as-is.\n\n### November 2026 — total ₹1,15,371.00 (115 txns)\n\n| Date | Spend (₹) | Txns | 7-day trailing (₹) | DoD change (₹) |\n|---|---|---|---|---|\n| Nov 1 | 30,160.00 | 3 | 30,160.00 | — |\n| Nov 2 | 3,597.00 | 5 | 33,757.00 | −26,563.00 |\n| Nov 3 | 949.00 | 4 | 34,706.00 | −2,648.00 |\n| Nov 4 | 3,320.00 | 4 | 38,026.00 | +2,371.00 |\n| Nov 5 | 4,679.00 | 5 | 42,708.00 | +1,359.00 |\n| Nov 6 | 1,230.00 | 4 | 43,935.00 | −3,449.00 |\n| **Nov 7** | 4,649.00 | 3 | **48,584.00** | **+3,419.00** |\n| Nov 8 | 2,270.00 | 2 | 20,694.00 | −2,379.00 |\n| Nov 9 | 4,581.00 | 5 | 21,678.00 | +2,311.00 |\n| Nov 10 | 910.00 | 4 | 21,639.00 | −3,671.00 |\n| Nov 11 | 710.00 | 3 | 19,029.00 | −200.00 |\n| Nov 12 | 3,525.00 | 6 | 17,875.00 | +2,815.00 |\n| Nov 13 | 2,789.00 | 4 | 19,434.00 | −736.00 |\n| Nov 14 | 4,880.00 | 3 | 19,665.00 | +2,091.00 |\n| Nov 15 | 3,210.00 | 4 | 20,605.00 | −1,670.00 |\n| Nov 16 | 612.00 | 3 | 16,636.00 | −2,598.00 |\n| Nov 17 | 500.00 | 3 | 16,226.00 | −112.00 |\n| Nov 18 | 1,310.00 | 4 | 16,826.00 | +810.00 |\n| Nov 19 | 2,580.00 | 4 | 15,881.00 | +1,270.00 |\n| Nov 20 | 4,219.00 | 4 | 17,311.00 | +1,639.00 |\n| Nov 21 | 6,900.00 | 3 | 19,331.00 | +2,681.00 |\n| Nov 22 | 3,559.00 | 4 | 19,680.00 | −3,341.00 |\n| Nov 23 | 1,802.00 | 4 | 20,870.00 | −1,757.00 |\n| Nov 24 | 2,960.00 | 4 | 23,330.00 | +1,158.00 |\n| Nov 25 | 5,010.00 | 4 | 27,030.00 | +2,050.00 |\n| Nov 26 | 2,210.00 | 4 | 26,660.00 | −2,800.00 |\n| Nov 27 | 3,670.00 | 4 | 26,111.00 | +1,460.00 |\n| Nov 28 | 4,669.00 | 3 | 23,880.00 | +999.00 |\n| Nov 29 | 2,920.00 | 3 | 23,241.00 | −1,749.00 |\n| Nov 30 | 991.00 | 5 | 22,430.00 | −1,929.00 |\n\n*(Nov 5 trailing sum exact: 42,705.00; see note below.)*\n\n### December 2026 — total ₹1,44,016.00 (134 txns)\n\n| Date | Spend (₹) | Txns | 7-day trailing (₹) | DoD change (₹) |\n|---|---|---|---|---|\n| Dec 1 | 29,645.00 | 4 | 49,115.00 | — (first day) |\n| Dec 2 | 2,607.00 | 5 | 46,712.00 | −27,038.00 |\n| Dec 3 | 6,019.00 | 6 | 50,521.00 | +3,412.00 |\n| Dec 4 | 2,169.00 | 4 | 49,020.00 | −3,850.00 |\n| **Dec 5** | 6,899.00 | 5 | 51,250.00 | **+4,730.00** |\n| Dec 6 | 7,290.00 | 3 | 55,620.00 | +391.00 |\n| **Dec 7** | 2,284.00 | 5 | **56,913.00** | −5,006.00 |\n| Dec 8 | 775.00 | 3 | 28,043.00 | −1,509.00 |\n| Dec 9 | 3,781.00 | 4 | 29,217.00 | +3,006.00 |\n| Dec 10 | 4,110.00 | 4 | 27,308.00 | +329.00 |\n| Dec 11 | 2,810.00 | 4 | 27,949.00 | −1,300.00 |\n| Dec 12 | 7,115.00 | 5 | 28,165.00 | +4,305.00 |\n| Dec 13 | 6,460.00 | 3 | 27,335.00 | −655.00 |\n| Dec 14 | 4,175.00 | 5 | 29,226.00 | −2,285.00 |\n| Dec 15 | 5,425.00 | 6 | 33,876.00 | +1,250.00 |\n| Dec 16 | 3,561.00 | 5 | 33,656.00 | −1,864.00 |\n| Dec 17 | 1,700.00 | 4 | 31,246.00 | −1,861.00 |\n| Dec 18 | 2,110.00 | 5 | 30,546.00 | +410.00 |\n| Dec 19 | 5,800.00 | 3 | 29,231.00 | +3,690.00 |\n| Dec 20 | 4,420.00 | 4 | 27,191.00 | −1,380.00 |\n| Dec 21 | 3,875.00 | 5 | 26,891.00 | −545.00 |\n| Dec 22 | 1,004.00 | 4 | 22,470.00 | −2,871.00 |\n| Dec 23 | 1,552.00 | 4 | 20,461.00 | +548.00 |\n| Dec 24 | 4,060.00 | 4 | 22,821.00 | +2,508.00 |\n| Dec 25 | 4,460.00 | 5 | 25,171.00 | +400.00 |\n| Dec 26 | 7,339.00 | 3 | 26,710.00 | +2,879.00 |\n| Dec 27 | 3,740.00 | 3 | 26,030.00 | −3,599.00 |\n| Dec 28 | 1,805.00 | 4 | 23,960.00 | −1,935.00 |\n| Dec 29 | 1,545.00 | 4 | 24,501.00 | −260.00 |\n| Dec 30 | 1,511.00 | 5 | 24,460.00 | −34.00 |\n| Dec 31 | 3,970.00 | 6 | 24,370.00 | +2,459.00 |\n\n*Minor formatting note: exact 7-day trailing value for Nov 5 is ₹42,705.00 (42,705,00 paise = 4,270,500 paise).*\n\n## Peak 7-day trailing sums\n\n| Month | Date of peak | 7-day trailing sum |\n|---|---|---|\n| November | Nov 7, 2026 | ₹48,584.00 |\n| December | Dec 7, 2026 | ₹56,913.00 |\n\n(December's trailing windows roll through late-November days; days before Nov 1 were treated as zero.)\n\n## Largest day-over-day increase (from 2nd of each month)\n\n| Month | Date | DoD increase | Spend that day |\n|---|---|---|---|\n| November | Nov 7 | +₹3,419.00 | ₹4,649.00 |\n| December | Dec 5 | +₹4,730.00 | ₹6,899.00 |\n\n(Dec 1's jump from Nov 30 is excluded per the \"start at the second day\" rule.)\n\n## Top 3 single-day spend totals (both months)\n\n| Rank | Date | Spend | Txns |\n|---|---|---|---|\n| 1 | Nov 1, 2026 | ₹30,160.00 | 3 |\n| 2 | Dec 1, 2026 | ₹29,645.00 | 4 |\n| 3 | Dec 26, 2026 | ₹7,339.00 | 3 |\n\n## December median & concentration\n\n- Median daily spend over all 31 days: **₹3,875.00** (16th of 31 sorted daily values; Dec 21 exactly hits it)\n- Days strictly above the median: 15, spending ₹1,07,187.00\n- Share of December's total spend (₹1,44,016.00): **74.43%**",
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 84977,
+      "must_not": [],
+      "forbidden_found": [],
+      "correct": true,
+      "stats": {
+        "calls": 4,
+        "rounds": 4,
+        "tools": 4,
+        "exhausted": false,
+        "total_ms": 84890,
+        "prompt": 27820,
+        "cached": 21760,
+        "completion": 6826,
+        "reasoning": 3146,
+        "ttft_ms": 19651
+      },
+      "snapshot_error": false,
+      "logs": [
+        "reply calls=4 rounds=4 tools=4 exhausted=false total_ms=84890 prompt=27820 cached=21760 completion=6826 reasoning=3146 ttft_ms=19651 per_call=[r0a0:17604ms/3893p/2816c,r1a0:15851ms/6930p/3840c,r2a0:11766ms/8254p/6912c,r3a0:39652ms/8743p/8192c]"
+      ]
+    },
+    {
+      "id": "promax-02",
+      "domain": "promax",
+      "query": "For completed sessions in November and December 2026, group by Monday-start UTC calendar week (use week start date; include the boundary weeks 2026-10-26 and 2026-12-28). For each week report session count, total minutes, number of distinct active days with at least one session, average minutes per active day (2 decimals), and longest single session minutes. Identify the week with the most total minutes, the week with the highest average minutes per active day, and all weeks tied for the most distinct active days. Also report the longest consecutive-day streak of completed sessions in each month (length and date range).",
+      "checks": [
+        {
+          "label": "Peak total week 2026-12-07 / 1295",
+          "passed": true,
+          "variants": [
+            "2026-12-07",
+            "1,295",
+            "1295"
+          ]
+        },
+        {
+          "label": "Highest avg active day 2026-12-07 / 185.00",
+          "passed": true,
+          "variants": [
+            "2026-12-07",
+            "185.00",
+            "185"
+          ]
+        },
+        {
+          "label": "Active days tie 8 weeks at 7",
+          "passed": true,
+          "variants": [
+            "7 distinct",
+            "7 active days",
+            "seven",
+            "2026-11-02",
+            "2026-12-21"
+          ]
+        },
+        {
+          "label": "Boundary week 2026-10-26 / 1 session / 45 min",
+          "passed": true,
+          "variants": [
+            "2026-10-26",
+            "45",
+            "45.00"
+          ]
+        },
+        {
+          "label": "Boundary week 2026-12-28 / 9 sessions / 665 min / 4 days / 166.25",
+          "passed": true,
+          "variants": [
+            "2026-12-28",
+            "665",
+            "4 active days",
+            "4 distinct",
+            "166.25"
+          ]
+        },
+        {
+          "label": "Nov week 2026-11-23 / 15 sessions / 1190 / 170.00",
+          "passed": true,
+          "variants": [
+            "2026-11-23",
+            "1,190",
+            "1190",
+            "170.00",
+            "170"
+          ]
+        },
+        {
+          "label": "Nov week 2026-11-16 / 16 sessions / 1185 / 169.29",
+          "passed": true,
+          "variants": [
+            "2026-11-16",
+            "1,185",
+            "1185",
+            "169.29"
+          ]
+        },
+        {
+          "label": "Nov streak 30 days Nov 1-30",
+          "passed": true,
+          "variants": [
+            "30 days",
+            "30-day",
+            "2026-11-01",
+            "2026-11-30"
+          ]
+        },
+        {
+          "label": "Dec streak 31 days Dec 1-31",
+          "passed": true,
+          "variants": [
+            "31 days",
+            "31-day",
+            "2026-12-01",
+            "2026-12-31"
+          ]
+        }
+      ],
+      "mustNot": [],
+      "answer": "## Completed sessions, Nov–Dec 2026 — by Monday-start UTC week\n\n(Only sessions that started in Nov–Dec 2026 with a stop time; durations = stopped − started, bucketed by UTC start date.)\n\n| Week start (Mon) | Sessions | Total min | Active days | Avg min / active day | Longest session (min) |\n|---|---:|---:|---:|---:|---:|\n| 2026-10-26 | 1 | 45.0 | 1 | 45.00 | 45.0 |\n| 2026-11-02 | 16 | 1130.0 | 7 | 161.43 | 165.0 |\n| 2026-11-09 | 14 | 1130.0 | 7 | 161.43 | 270.0 |\n| 2026-11-16 | 16 | 1185.0 | 7 | 169.29 | 150.0 |\n| 2026-11-23 | 15 | 1190.0 | 7 | 170.00 | 270.0 |\n| 2026-11-30 | 15 | 1090.0 | 7 | 155.71 | 210.0 |\n| 2026-12-07 | 16 | 1295.0 | 7 | 185.00 | 270.0 |\n| 2026-12-14 | 15 | 1075.0 | 7 | 153.57 | 210.0 |\n| 2026-12-21 | 15 | 1015.0 | 7 | 145.00 | 120.0 |\n| 2026-12-28 | 9 | 665.0 | 4 | 166.25 | 120.0 |\n| **Total** | **132** | **9820.0** | — | — | — |\n\n### Highlights\n- **Most total minutes:** week of **2026-12-07** — 1,295 minutes (16 sessions).\n- **Highest average minutes per active day:** week of **2026-12-07** — 185.00 min/day (next best: 2026-11-23 at 170.00).\n- **Most distinct active days (7):** tied across all eight full weeks — **2026-11-02, 2026-11-09, 2026-11-16, 2026-11-23, 2026-11-30, 2026-12-07, 2026-12-14, 2026-12-21**. The boundary weeks had fewer: 2026-10-26 (1 day) and 2026-12-28 (4 days).\n\n### Longest consecutive-day streaks per month\n| Month | Streak length | Date range |\n|---|---:|---|\n| November 2026 | 30 days | 2026-11-01 → 2026-11-30 |\n| December 2026 | 31 days | 2026-12-01 → 2026-12-31 |\n\nBoth months were unbroken: every calendar day in November and December 2026 had at least one completed session.",
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 37427,
+      "must_not": [],
+      "forbidden_found": [],
+      "correct": true,
+      "stats": {
+        "calls": 2,
+        "rounds": 2,
+        "tools": 2,
+        "exhausted": false,
+        "total_ms": 37414,
+        "prompt": 9818,
+        "cached": 6656,
+        "completion": 2813,
+        "reasoning": 1687,
+        "ttft_ms": 6835
+      },
+      "snapshot_error": false,
+      "logs": [
+        "reply calls=2 rounds=2 tools=2 exhausted=false total_ms=37414 prompt=9818 cached=6656 completion=2813 reasoning=1687 ttft_ms=6835 per_call=[r0a0:24308ms/3852p/2816c,r1a0:13102ms/5966p/3840c]"
+      ]
+    },
+    {
+      "id": "promax-03",
+      "domain": "promax",
+      "query": "Reconcile weekly finance and timer activity for Monday-start UTC weeks covering November 1–December 31, 2026 (include boundary weeks 2026-10-26 and 2026-12-28). For each week report: active expense total, active income total, active expense transaction count, active income transaction count, completed session count, completed minutes (bucketed by started_at), and expense per timer hour (expense rupees divided by timer hours, 2 decimals) for weeks with completed minutes. Identify the week with the highest expense per timer hour, the week with the highest net balance (income minus expense), and the week with the highest expense total.",
+      "checks": [
+        {
+          "label": "Highest expense per timer hour 2026-10-26 / 40213.33",
+          "passed": true,
+          "variants": [
+            "2026-10-26",
+            "40,213.33",
+            "40213.33",
+            "40213.3"
+          ]
+        },
+        {
+          "label": "Highest net balance 2026-12-28 / 79169",
+          "passed": true,
+          "variants": [
+            "2026-12-28",
+            "79,169",
+            "79169",
+            "79,169.00",
+            "7916900"
+          ]
+        },
+        {
+          "label": "Highest expense total 2026-11-30 / 55620",
+          "passed": true,
+          "variants": [
+            "2026-11-30",
+            "55,620",
+            "55620",
+            "55,620.00",
+            "5562000"
+          ]
+        },
+        {
+          "label": "Week 2026-10-26: 30160 expense / 0 income / 3 exp txns / 1 session / 45 min",
+          "passed": true,
+          "variants": [
+            "30,160",
+            "30160",
+            "30,160.00",
+            "3016000",
+            "45"
+          ]
+        },
+        {
+          "label": "Week 2026-11-30: 55620 expense / 88340 income / 32 exp txns / 2 income txns / 15 sessions / 1090 min / 3061.65",
+          "passed": true,
+          "variants": [
+            "55,620",
+            "55620",
+            "88,340",
+            "88340",
+            "32",
+            "1,090",
+            "1090",
+            "3,061.65",
+            "3061.65"
+          ]
+        },
+        {
+          "label": "Week 2026-12-28: 8831 expense / 88000 income / 19 exp txns / 1 income txn / 9 sessions / 665 min / 796.78",
+          "passed": true,
+          "variants": [
+            "8,831",
+            "8831",
+            "88,000",
+            "88000",
+            "19",
+            "665",
+            "796.78"
+          ]
+        }
+      ],
+      "mustNot": [],
+      "answer": "All weekly buckets are Monday-start UTC weeks. Expenses/income use active transactions only; sessions are completed sessions (`stopped_at` present), bucketed by `started_at`. Boundary weeks include their full Monday–Sunday spans.\n\n| Week (Mon–Sun UTC) | Active expense | Active income | Expense txns | Income txns | Completed sessions | Completed minutes | Expense per timer hour |\n|---|---:|---:|---:|---:|---:|---:|---:|\n| 2026-10-26 – 2026-11-01 | ₹30,160.00 | ₹0.00 | 3 | 0 | 1 | 45 | ₹40,213.33 |\n| 2026-11-02 – 2026-11-08 | ₹20,694.00 | ₹0.00 | 27 | 0 | 16 | 1,130 | ₹1,098.80 |\n| 2026-11-09 – 2026-11-15 | ₹20,605.00 | ₹18,000.00 | 29 | 1 | 14 | 1,130 | ₹1,094.07 |\n| 2026-11-16 – 2026-11-22 | ₹19,680.00 | ₹0.00 | 25 | 0 | 16 | 1,185 | ₹996.46 |\n| 2026-11-23 – 2026-11-29 | ₹23,241.00 | ₹7,500.00 | 26 | 1 | 15 | 1,190 | ₹1,171.82 |\n| 2026-11-30 – 2026-12-06 | ₹55,620.00 | ₹88,340.00 | 32 | 2 | 15 | 1,090 | ₹3,061.65 |\n| 2026-12-07 – 2026-12-13 | ₹27,335.00 | ₹22,000.00 | 28 | 1 | 16 | 1,295 | ₹1,266.49 |\n| 2026-12-14 – 2026-12-20 | ₹27,191.00 | ₹10,950.00 | 32 | 2 | 15 | 1,075 | ₹1,517.64 |\n| 2026-12-21 – 2026-12-27 | ₹26,030.00 | ₹4,500.00 | 28 | 1 | 15 | 1,015 | ₹1,538.72 |\n| 2026-12-28 – 2027-01-03 | ₹8,831.00 | ₹88,000.00 | 19 | 1 | 9 | 665 | ₹796.78 |\n| **Total** | **₹259,387.00** | **₹239,290.00** | **249** | **9** | **132** | **9,820** | **₹1,584.85** |\n\n**Highest weeks**\n- **Highest expense per timer hour:** **2026-10-26** — **₹40,213.33** per timer hour.\n- **Highest net balance (income − expense):** **2026-12-28** — **₹79,169.00** net.\n- **Highest expense total:** **2026-11-30** — **₹55,620.00**.",
+      "error": null,
+      "completed": true,
+      "elapsed_ms": 79144,
+      "must_not": [],
+      "forbidden_found": [],
+      "correct": true,
+      "stats": {
+        "calls": 3,
+        "rounds": 3,
+        "tools": 2,
+        "exhausted": false,
+        "total_ms": 79136,
+        "prompt": 17690,
+        "cached": 12544,
+        "completion": 6433,
+        "reasoning": 4136,
+        "ttft_ms": 28560
+      },
+      "snapshot_error": false,
+      "logs": [
+        "reply calls=3 rounds=3 tools=2 exhausted=false total_ms=79136 prompt=17690 cached=12544 completion=6433 reasoning=4136 ttft_ms=28560 per_call=[r0a0:22859ms/3860p/2816c,r1a0:21295ms/5933p/3840c,r2a0:34978ms/7897p/5888c]"
+      ]
+    }
+  ]
+}

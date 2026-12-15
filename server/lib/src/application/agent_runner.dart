@@ -51,6 +51,7 @@ class AgentRunResult {
     required this.budgetExhausted,
     required this.totalMs,
     this.actions = const [],
+    this.toolCounts = const {},
   });
 
   final String text;
@@ -59,6 +60,7 @@ class AgentRunResult {
   final bool budgetExhausted;
   final int totalMs;
   final List<ParkedAction> actions;
+  final Map<String, int> toolCounts;
 }
 
 /// Runs a bounded model/tool loop: reads run concurrently, writes are barriers,
@@ -77,6 +79,7 @@ class AgentRunner {
     ActionParker? actionParker,
     ReceiptFormatter? receiptFormatter,
     void Function(AgentRunResult result, Object error)? onRunFailed,
+    void Function(String)? onWarning,
   })  : assert(maxToolRounds >= 0),
         assert(maxToolCalls >= 0),
         assert(maxToolResultChars > 0),
@@ -84,6 +87,7 @@ class AgentRunner {
         assert(maxMalformedRetries >= 0),
         _actionParker = actionParker,
         _onRunFailed = onRunFailed,
+        _onWarning = onWarning,
         _receiptFormatter = receiptFormatter ?? ReceiptFormatter(),
         _tools = List.unmodifiable(tools) {
     final seen = <String>{};
@@ -102,6 +106,7 @@ class AgentRunner {
   final Duration toolTimeout;
   final ActionParker? _actionParker;
   final void Function(AgentRunResult result, Object error)? _onRunFailed;
+  final void Function(String)? _onWarning;
   final ReceiptFormatter _receiptFormatter;
   final List<AssistantTool> _tools;
 
@@ -192,19 +197,93 @@ class AgentRunner {
 
   String _truncate(String value, int limit) {
     if (value.length <= limit) return value;
-    final jsonTruncated = _truncateJsonRows(value, limit);
-    if (jsonTruncated != null) return jsonTruncated;
-    return '${value.substring(0, limit)}\n…[truncated]';
-  }
-
-  String? _truncateJsonRows(String value, int limit) {
     Object? decoded;
     try {
       decoded = jsonDecode(value);
     } on FormatException {
-      return null;
+      decoded = null;
     }
-    if (decoded is! Map) return null;
+    if (decoded != null) {
+      final jsonTruncated = _truncateJsonValue(decoded, limit);
+      if (jsonTruncated != null) return jsonTruncated;
+    }
+    return '${value.substring(0, limit)}\n…[truncated]';
+  }
+
+  String? _truncateJsonValue(Object decoded, int limit) {
+    if (decoded is Map && decoded['rows'] is List) {
+      final rowsTruncated = _truncateJsonRows(decoded, limit);
+      if (rowsTruncated != null) return rowsTruncated;
+    }
+    if (decoded is Map) {
+      final map = <String, Object?>{
+        for (final entry in decoded.entries)
+          entry.key.toString(): entry.value,
+      };
+      for (var guard = 0;
+          guard < 10000 && jsonEncode(map).length > limit;
+          guard++) {
+        String? listKey;
+        var largestList = 0;
+        for (final entry in map.entries) {
+          final value = entry.value;
+          if (value is List && value.length > largestList) {
+            largestList = value.length;
+            listKey = entry.key;
+          }
+        }
+        if (listKey != null) {
+          final list = List<Object?>.from(map[listKey] as List)..removeLast();
+          map[listKey] = list;
+          map['truncated'] = true;
+          continue;
+        }
+        String? stringKey;
+        var longest = 0;
+        for (final entry in map.entries) {
+          final value = entry.value;
+          if (value is String && value.length > longest) {
+            longest = value.length;
+            stringKey = entry.key;
+          }
+        }
+        if (stringKey == null) break;
+        final current = map[stringKey] as String;
+        final overflow = jsonEncode(map).length - limit;
+        final cut = overflow < 1 ? 1 : overflow;
+        final nextLength = current.length - cut - 8;
+        map[stringKey] =
+            nextLength <= 0 ? '' : current.substring(0, nextLength);
+        map['truncated'] = true;
+      }
+      final encoded = jsonEncode(map);
+      if (encoded.length <= limit) return encoded;
+    }
+    if (decoded is List) {
+      final list = List<Object?>.from(decoded);
+      while (list.isNotEmpty && jsonEncode(list).length > limit) {
+        list.removeLast();
+      }
+      final encoded = jsonEncode(list);
+      if (encoded.length <= limit) return encoded;
+    }
+    final preview = jsonEncode(decoded);
+    var end = preview.length;
+    while (end > 0) {
+      final candidate = jsonEncode({
+        'truncated': true,
+        'preview': '${preview.substring(0, end)}…',
+      });
+      if (candidate.length <= limit) return candidate;
+      final over = candidate.length - limit;
+      end -= over < 1 ? 1 : over;
+    }
+    const minimal = '{"truncated":true}';
+    if (minimal.length <= limit) return minimal;
+    return null;
+  }
+
+  String? _truncateJsonRows(Map<dynamic, dynamic> decoded, int limit) {
     final rawRows = decoded['rows'];
     if (rawRows is! List) return null;
     final rows = List<Object?>.from(rawRows);

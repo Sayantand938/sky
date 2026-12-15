@@ -1,0 +1,382 @@
+[
+  {
+    "id": "timer-new-01",
+    "domain": "timer",
+    "query": "For November and December 2026 separately, analyze completed sessions by UTC weekday of started_at. Report the weekday with the most sessions and its count, the weekday with the most total minutes and its minutes, and the weekday with the lowest average session length in each month. Also report combined Saturday+Sunday totals per month (sessions, minutes, average), and the weekday with the largest total-minute increase from November to December.",
+    "checks": [
+      {
+        "label": "Nov busiest Saturday 12",
+        "anyOf": [
+          "Saturday",
+          "12 sessions",
+          "12"
+        ]
+      },
+      {
+        "label": "Nov highest minutes Saturday 1380",
+        "anyOf": [
+          "Saturday",
+          "1380",
+          "1,380",
+          "23 h"
+        ]
+      },
+      {
+        "label": "Dec busiest Thursday 14",
+        "anyOf": [
+          "Thursday",
+          "14 sessions",
+          "14"
+        ]
+      },
+      {
+        "label": "Dec highest minutes Saturday 945",
+        "anyOf": [
+          "Saturday",
+          "945",
+          "15 h 45"
+        ]
+      },
+      {
+        "label": "Nov lowest avg Sunday 57.5",
+        "anyOf": [
+          "Sunday",
+          "57.5",
+          "57.50"
+        ]
+      },
+      {
+        "label": "Dec lowest avg Thursday 63.21",
+        "anyOf": [
+          "Thursday",
+          "63.21",
+          "63.2"
+        ]
+      },
+      {
+        "label": "Nov weekend 18 / 1725",
+        "anyOf": [
+          "1725",
+          "1,725",
+          "18 sessions"
+        ]
+      },
+      {
+        "label": "Dec weekend 17 / 1605",
+        "anyOf": [
+          "1605",
+          "1,605",
+          "17 sessions"
+        ]
+      },
+      {
+        "label": "Largest minute increase Sunday +315",
+        "anyOf": [
+          "Sunday",
+          "315",
+          "315 min",
+          "315 minutes"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-new-02",
+    "domain": "timer",
+    "query": "For completed sessions in November and December 2026 separately, identify sessions longer than 120 minutes. Report count, total minutes, average minutes (2 decimals), share of each month's total completed minutes (2 decimals), and the top category by minutes among these long sessions. Also list all sessions longer than 180 minutes with id, start date, category, and minutes.",
+    "checks": [
+      {
+        "label": "Nov long >120 count/min 9/1530",
+        "anyOf": [
+          "1530",
+          "1,530",
+          "9 sessions"
+        ]
+      },
+      {
+        "label": "Nov long avg 170",
+        "anyOf": [
+          "170",
+          "170.00"
+        ]
+      },
+      {
+        "label": "Nov long share 31.97",
+        "anyOf": [
+          "31.97",
+          "31.97%",
+          "32.0"
+        ]
+      },
+      {
+        "label": "Dec long >120 count/min 3/690",
+        "anyOf": [
+          "690",
+          "3 sessions"
+        ]
+      },
+      {
+        "label": "Dec long avg 230",
+        "anyOf": [
+          "230",
+          "230.00"
+        ]
+      },
+      {
+        "label": "Dec long share 13.70",
+        "anyOf": [
+          "13.70",
+          "13.70%",
+          "13.7"
+        ]
+      },
+      {
+        "label": "Nov top long category coding 975",
+        "anyOf": [
+          "coding",
+          "975"
+        ]
+      },
+      {
+        "label": "Dec top long category study 270",
+        "anyOf": [
+          "study",
+          "270"
+        ]
+      },
+      {
+        "label": "Longest >180 ids",
+        "anyOf": [
+          "sess_202611_030",
+          "sess_202611_061",
+          "sess_202612_029"
+        ]
+      },
+      {
+        "label": "Other >180 ids",
+        "anyOf": [
+          "sess_202612_012",
+          "sess_202612_045"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-new-03",
+    "domain": "timer",
+    "query": "Identify completed sessions in November and December 2026 that crossed a UTC date boundary (date(started_at) differs from date(stopped_at)). Report total count and minutes, per-month count and minutes, and the top 3 longest cross-date sessions with id, start date, end date, and minutes.",
+    "checks": [
+      {
+        "label": "Total cross-date 4 / 615",
+        "anyOf": [
+          "615",
+          "4 sessions",
+          "four sessions"
+        ]
+      },
+      {
+        "label": "Nov cross-date 2 / 315",
+        "anyOf": [
+          "315",
+          "2 sessions"
+        ]
+      },
+      {
+        "label": "Dec cross-date 2 / 300",
+        "anyOf": [
+          "300",
+          "2 sessions"
+        ]
+      },
+      {
+        "label": "Longest sess_202612_012 210",
+        "anyOf": [
+          "sess_202612_012",
+          "210"
+        ]
+      },
+      {
+        "label": "Second sess_202611_015 165",
+        "anyOf": [
+          "sess_202611_015",
+          "165"
+        ]
+      },
+      {
+        "label": "Third sess_202611_046 150",
+        "anyOf": [
+          "sess_202611_046",
+          "150"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-new-04",
+    "domain": "timer",
+    "query": "Using completed sessions in November and December 2026 ordered by started_at, compute gaps between consecutive sessions: gap = next.started_at \u2212 previous.stopped_at in minutes (negative for overlaps). Report total gap count, number of gaps \u226460 minutes, >60 minutes, and overlapping (negative) gaps; average gap (2 decimals), longest gap with previous/next session ids and minutes, and average gap by month of the previous session and which month is larger.",
+    "checks": [
+      {
+        "label": "Total gaps 131",
+        "anyOf": [
+          "131",
+          "131 gaps"
+        ]
+      },
+      {
+        "label": "Gaps <=60 5",
+        "anyOf": [
+          "5",
+          "five",
+          "<= 60"
+        ]
+      },
+      {
+        "label": "Gaps >60 126",
+        "anyOf": [
+          "126"
+        ]
+      },
+      {
+        "label": "Overlaps 1 / -30",
+        "anyOf": [
+          "-30",
+          "sess_202612_012",
+          "sess_202612_013"
+        ]
+      },
+      {
+        "label": "Average gap 591.49",
+        "anyOf": [
+          "591.49",
+          "591.5"
+        ]
+      },
+      {
+        "label": "Longest gap sess_202611_047 to sess_202611_048 1430",
+        "anyOf": [
+          "sess_202611_047",
+          "sess_202611_048",
+          "1430",
+          "1,430"
+        ]
+      },
+      {
+        "label": "Month average Nov 600.47",
+        "anyOf": [
+          "600.47",
+          "600.5"
+        ]
+      },
+      {
+        "label": "Month average Dec 582.91",
+        "anyOf": [
+          "582.91",
+          "582.9"
+        ]
+      },
+      {
+        "label": "Larger average month November",
+        "anyOf": [
+          "November",
+          "Nov"
+        ]
+      }
+    ],
+    "mustNot": []
+  },
+  {
+    "id": "timer-new-05",
+    "domain": "timer",
+    "query": "For completed sessions in November and December 2026 separately, group by UTC start-time bucket: 00-05, 06-11, 12-17, and 18-23. Report count, total minutes, and average minutes (2 decimals) per bucket. Identify the busiest bucket by session count and the highest-total-minutes bucket in each month, and the bucket with the largest total-minute decrease from November to December.",
+    "checks": [
+      {
+        "label": "Nov 00-05 30 / 2175 / 72.50",
+        "anyOf": [
+          "2175",
+          "2,175",
+          "72.50",
+          "72.5"
+        ]
+      },
+      {
+        "label": "Nov 06-11 9 / 1035 / 115.00",
+        "anyOf": [
+          "1035",
+          "1,035",
+          "115.00",
+          "115"
+        ]
+      },
+      {
+        "label": "Nov 12-17 22 / 1125 / 51.14",
+        "anyOf": [
+          "1125",
+          "1,125",
+          "51.14"
+        ]
+      },
+      {
+        "label": "Nov 18-23 3 / 450 / 150.00",
+        "anyOf": [
+          "450",
+          "150.00",
+          "150"
+        ]
+      },
+      {
+        "label": "Dec 00-05 30 / 2295 / 76.50",
+        "anyOf": [
+          "2295",
+          "2,295",
+          "76.50",
+          "76.5"
+        ]
+      },
+      {
+        "label": "Dec 06-11 9 / 980 / 108.89",
+        "anyOf": [
+          "980",
+          "108.89",
+          "108.9"
+        ]
+      },
+      {
+        "label": "Dec 12-17 25 / 1295 / 51.80",
+        "anyOf": [
+          "1295",
+          "1,295",
+          "51.80",
+          "51.8"
+        ]
+      },
+      {
+        "label": "Dec 18-23 4 / 465 / 116.25",
+        "anyOf": [
+          "465",
+          "116.25",
+          "116.3"
+        ]
+      },
+      {
+        "label": "Busiest bucket 00-05 both months",
+        "anyOf": [
+          "00-05",
+          "00\u201305"
+        ]
+      },
+      {
+        "label": "Largest minute decrease 06-11 55",
+        "anyOf": [
+          "06-11",
+          "06\u201311",
+          "55"
+        ]
+      }
+    ],
+    "mustNot": []
+  }
+]

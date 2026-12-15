@@ -416,6 +416,144 @@ void main() {
     expect(assistant['reasoning_content'], 'first plan');
   });
 
+  test('truncates generic JSON tool results into valid JSON', () async {
+    final tool = _FakeTool(
+      'docs',
+      (args) async => jsonEncode({
+        'path': 'notes.md',
+        'content': 'x' * 300,
+        'offset': 0,
+        'totalChars': 300,
+        'truncated': false,
+      }),
+    );
+    var step = 0;
+    String? toolContent;
+    final runner = AgentRunner(
+      tools: [tool],
+      maxToolRounds: 1,
+      maxToolResultChars: 120,
+    );
+    final reply = await runner.run(
+      systemPrompt: 'sys',
+      history: const [],
+      callModel: (messages, {required allowTools, onText}) async {
+        step++;
+        if (step == 1) {
+          return _replyWithTools([
+            _toolCall('c1', 'docs', {'op': 'read'}),
+          ]);
+        }
+        toolContent = messages
+            .firstWhere((message) => message['role'] == 'tool')['content']
+            as String;
+        return _reply('ok');
+      },
+    );
+    expect(reply, 'ok');
+    expect(toolContent, isNotNull);
+    expect(toolContent!.length, lessThanOrEqualTo(120));
+    final decoded = jsonDecode(toolContent!) as Map<String, Object?>;
+    expect(decoded['path'], 'notes.md');
+    expect(decoded['truncated'], true);
+    expect(decoded['content'], isA<String>());
+  });
+
+  test('streamed length continuation matches the saved joined text', () async {
+    final out = StringBuffer();
+    var step = 0;
+    final runner = AgentRunner(tools: const []);
+    final result = await runner.runDetailed(
+      systemPrompt: 'sys',
+      history: const [],
+      sink: ReplySink(onDelta: out.write),
+      callModel: (messages, {required allowTools, onText}) async {
+        step++;
+        if (step == 1) {
+          onText?.call('Part one.');
+          return {
+            'role': 'assistant',
+            'content': 'Part one.',
+            '_finish_reason': 'length',
+          };
+        }
+        onText?.call('Part two.');
+        return {
+          'role': 'assistant',
+          'content': 'Part two.',
+          '_finish_reason': 'stop',
+        };
+      },
+    );
+    expect(result.text, 'Part one. Part two.');
+    expect(out.toString(), result.text);
+  });
+
+  test('accepts end_turn with content and function_call tool calls', () async {
+    final warnings = <String>[];
+    final runner = AgentRunner(tools: const [], onWarning: warnings.add);
+    final reply = await runner.run(
+      systemPrompt: 'sys',
+      history: const [],
+      callModel: (messages, {required allowTools, onText}) async => {
+        'role': 'assistant',
+        'content': 'done',
+        '_finish_reason': 'end_turn',
+      },
+    );
+    expect(reply, 'done');
+    expect(warnings, ['finish_reason=end_turn']);
+
+    final echo = _FakeTool('echo', (args) async => jsonEncode(args));
+    var step = 0;
+    final legacy = AgentRunner(tools: [echo]);
+    final legacyReply = await legacy.run(
+      systemPrompt: 'sys',
+      history: const [],
+      callModel: (messages, {required allowTools, onText}) async {
+        step++;
+        if (step == 1) {
+          return {
+            'role': 'assistant',
+            'content': '',
+            'function_call': {
+              'name': 'echo',
+              'arguments': jsonEncode({'text': 'hi'}),
+            },
+            '_finish_reason': 'function_call',
+          };
+        }
+        return _reply('done');
+      },
+    );
+    expect(legacyReply, 'done');
+    expect(echo.calls, [
+      {'text': 'hi'}
+    ]);
+  });
+
+  test('unknown finish_reason with empty content fails clearly', () async {
+    final runner = AgentRunner(tools: const []);
+    await expectLater(
+      runner.run(
+        systemPrompt: 'sys',
+        history: const [],
+        callModel: (messages, {required allowTools, onText}) async => {
+          'role': 'assistant',
+          'content': '',
+          '_finish_reason': 'insufficient_system_resource',
+        },
+      ),
+      throwsA(
+        isA<ReplyException>().having(
+          (error) => error.message,
+          'message',
+          contains('stopped unexpectedly'),
+        ),
+      ),
+    );
+  });
+
   test('retries a length-truncated reply and concatenates continuation',
       () async {
     var step = 0;
