@@ -135,7 +135,9 @@ void _registerMalformedTest() {
       expect(started['description'], 'recovered');
       expect(started['category'], 'work');
       expect(started['tags'], ['a']);
-      expect(stored(repo).then((s) => s.single.id), completion(started['id']));
+      final storedSessions = await stored(repo);
+      expect(storedSessions, hasLength(1));
+      expect(storedSessions.single.id, started['id']);
     } finally {
       await server.close(force: true);
       await db?.close();
