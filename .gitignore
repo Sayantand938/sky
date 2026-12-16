@@ -7,6 +7,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies / build output
 node_modules
 dist
 dist-ssr
@@ -23,7 +24,7 @@ dist-ssr
 *.sln
 *.sw?
 
-# App runtime / build output
-server/data/
-server/.dart_tool/
-server/build/
+# Dart / runtime output (monorepo)
+.dart_tool/
+build/
+packages/*/data/

@@ -1,0 +1,34 @@
+name: sky_flutter
+description: "Sky chat client embedding the shared sky_core backend."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.13.0
+  sky_core:
+    path: ../../packages/sky_core
+  path_provider: ^2.1.6
+  sqlite3_flutter_libs: ^0.5.42
+  shared_preferences: ^2.5.6
+  flutter_secure_storage: ^9.2.4
+  flutter_markdown_plus: ^1.0.12
+  flutter_svg: ^2.6.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/sky_logo.svg
+  fonts:
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono.ttf

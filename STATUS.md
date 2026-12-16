@@ -1,5 +1,7 @@
 # Status
 
+
+> Repo layout: `apps/sky_web` (React UI), `packages/sky_core` (single embedded backend package), `packages/sky_server` (thin shelf HTTP adapter), `apps/sky_flutter` (planned Flutter client embedding `sky_core`).
 ## Current behaviour
 
 - Single chat screen at `/` with four states: loading skeletons, unreachable panel

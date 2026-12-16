@@ -1,0 +1,13 @@
+name: sky_server
+publish_to: none
+description: Thin shelf HTTP adapter over sky_core for the Sky web UI.
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+dependencies:
+  http_parser: ^4.1.3
+  shelf: ^1.4.3
+  sky_core:
+    path: ../sky_core
+dev_dependencies:
+  lints: ^6.1.0
+  test: ^1.34.0

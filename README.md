@@ -9,10 +9,20 @@ canvas. Type `/new` in the composer to clear the conversation.
 ## Run
 
 ```bash
-npm install
-cd server && dart pub get && cd ..
+(cd apps/sky_web && npm install)
+(cd packages/sky_core && dart pub get)
+(cd packages/sky_server && dart pub get)
 ./start.sh
 ```
+
+## Layout
+
+- `apps/sky_web/` — React + Vite frontend.
+- `apps/sky_flutter/` — Flutter app (later; embeds `sky_core`, no server).
+- `packages/sky_core/` — the single backend package (domain, application,
+  infrastructure, tools, Drift DB, OpenCode Go engine).
+- `packages/sky_server/` — thin shelf HTTP/SSE adapter and `bin/server.dart`.
+- `start.sh` — runs `sky_server` + `apps/sky_web` for development.
 
 With portless installed and trusted, the frontend is served at
 `https://sky.localhost` (and `portless get sky` recovers it). The backend listens on
@@ -32,9 +42,9 @@ raw Vite on `http://localhost:5173` (override with `VITE_PORT`).
 |---|---|---|
 | `HOST` | `127.0.0.1` | Backend bind address (local only) |
 | `PORT` | `8080` | Backend port; `start.sh` also uses it for the Vite proxy |
-| `SKY_DB_FILE` | `data/sky.db` (under `server/`) | SQLite database file |
-| `SKY_RUN_LOG` | `data/runs.log` (under `server/`) | Append-only per-reply stats log |
-| `SKY_DOCUMENTS_DIR` | `data/documents` (under `server/`) | Folder of documents Sky can list, search and read |
+| `SKY_DB_FILE` | `data/sky.db` (under `packages/sky_server/`) | SQLite database file |
+| `SKY_RUN_LOG` | `data/runs.log` (under `packages/sky_server/`) | Append-only per-reply stats log |
+| `SKY_DOCUMENTS_DIR` | `data/documents` (under `packages/sky_server/`) | Folder of documents Sky can list, search and read |
 | `OPENCODE_API_KEY` | from `opencode auth export` | OpenCode Go API key fallback when Settings has none |
 | `OPENCODE_GO_BASE_URL` | `https://opencode.ai/inference/go/openai/v1` | OpenCode Go API base |
 | `TZ` | host zone | Fixed zone logged at startup; timestamps are stored as ISO-8601 UTC |
@@ -199,11 +209,12 @@ selection is disabled for now. Leave the key empty to use the
 ## Verify
 
 ```bash
-cd server && dart analyze && dart test
-cd server && TZ=America/New_York dart test
-npm run build && npm run lint && npm run check:contract
+cd packages/sky_core && dart analyze && dart test
+cd packages/sky_core && TZ=America/New_York dart test
+cd packages/sky_server && dart analyze && dart test
+cd apps/sky_web && npm run build && npm run lint && npm run check:contract
 ```
 
-`check:contract` scans `src/` for copied backend limits, reply literals, or the
+`check:contract` scans `apps/sky_web/src/` for copied backend limits, reply literals, or the
 default model; a clean run is a tripwire, not a proof. See `STATUS.md` for current
 behaviour and `AGENTS.md` for invariants.

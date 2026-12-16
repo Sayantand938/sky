@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PORT="${PORT:-8080}"
 APP_NAME="${PORTLESS_NAME:-sky}"
 die() { echo "start: $*" >&2; exit 1; }
 # Both address families: Vite may listen on ::1 only.
 busy() { ss -ltnH | awk '{print $4}' | grep -qE "[:.]$1\$"; }
 
-[[ -d node_modules ]] || die "run npm install first"
+[[ -d "$ROOT/apps/sky_web/node_modules" ]] || die "run npm install in apps/sky_web first"
 busy "$PORT" && die "port $PORT is in use (set PORT to a free port)"
 if command -v portless >/dev/null 2>&1 && [[ "${PORTLESS:-1}" != 0 ]]; then
   USE_PORTLESS=1
@@ -25,7 +25,7 @@ pids=()
 cleanup() { trap - EXIT INT TERM; kill "${pids[@]}" 2>/dev/null || true; wait || true; }
 trap cleanup EXIT INT TERM
 
-(cd server && PORT="$PORT" exec dart run bin/server.dart) & pids+=($!)
+(cd "$ROOT/packages/sky_server" && PORT="$PORT" exec dart run bin/server.dart) & pids+=($!)
 ready=
 for _ in $(seq 160); do
   kill -0 "${pids[0]}" 2>/dev/null || die "the backend exited during startup"
@@ -35,9 +35,9 @@ done
 [[ -n "$ready" ]] || die "the backend did not become healthy"
 
 if [[ "$USE_PORTLESS" == 1 ]]; then
-  portless "$APP_NAME" node_modules/.bin/vite & pids+=($!)
+  (cd "$ROOT/apps/sky_web" && portless "$APP_NAME" node_modules/.bin/vite) & pids+=($!)
 else
   echo "start: http://localhost:$VITE_PORT" >&2
-  node_modules/.bin/vite --port "$VITE_PORT" --strictPort & pids+=($!)
+  (cd "$ROOT/apps/sky_web" && node_modules/.bin/vite --port "$VITE_PORT" --strictPort) & pids+=($!)
 fi
 wait -n || true   # either side dying stops both
