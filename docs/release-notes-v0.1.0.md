@@ -19,37 +19,27 @@ backend (`sky_core`), local SQLite history, tools, and a Flutter client.
   - Enter an OpenCode Go API key in **Settings** (or rely on
     `OPENCODE_API_KEY` / the local `opencode auth export` login on desktop).
 
-## Checksums and signatures
+## Checksums and Android signature
 
-`SHA256SUMS` lists both release files. Verify the download first:
+`SHA256SUMS` lists both release files. Verify the downloads first:
 
 ```bash
 sha256sum -c SHA256SUMS
 ```
 
-`SHA256SUMS` is signed with keyless Sigstore/cosign from this repository's
-GitHub Actions release workflow. The signature bundle is
-`SHA256SUMS.bundle`:
-
-```bash
-cosign verify-blob \
-  --bundle SHA256SUMS.bundle \
-  --certificate-identity-regexp '^https://github\.com/Sayantand938/sky/\.github/workflows/release\.yml@refs/tags/v0\.1\.0$' \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  SHA256SUMS
-```
-
-Android APK signing certificate SHA-256:
+Only the Android APK is signed. Its signing certificate SHA-256 is:
 
 ```text
 F9:EC:B6:18:A3:94:3A:AA:17:9D:94:76:B1:D9:99:7F:6D:AF:B4:74:D5:B2:34:31:C1:80:F7:70:84:3C:49:87
 ```
 
-Verify the APK certificate with Android build-tools:
+Verify the APK signature with Android build-tools:
 
 ```bash
 apksigner verify --verbose --print-certs Sky-0.1.0-android-arm64-v8a.apk
 ```
+
+The Linux AppImage is published unsigned with the same SHA-256 checksums.
 
 ## Notes
 

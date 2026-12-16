@@ -5,10 +5,13 @@ material belongs in this repository.
 
 ## Release identities
 
-| Platform | Signing identity | Private-key location |
+| Platform | Signing status | Private-key location |
 |---|---|---|
-| Android direct APK (`arm64-v8a`) | RSA 4096 PKCS12 release keystore, alias `sky` | GitHub environment `release-sky-android` secrets + encrypted offline backup |
-| Linux x86_64 AppImage | No long-lived key; `SHA256SUMS` signed keylessly with Sigstore/cosign via GitHub Actions OIDC | None |
+| Android direct APK (`arm64-v8a`) | Signed with the Sky Android release keystore | GitHub environment `release-sky-android` secrets + encrypted offline backup |
+| Linux x86_64 AppImage | Unsigned | No signing key |
+
+Only the Android APK is signed. Linux release files are published with
+`SHA256SUMS` (checksums, not a signature).
 
 ### Android
 
@@ -32,37 +35,23 @@ outside Obelisk and GitHub.
 
 ### Linux
 
-The AppImage and Android APK are listed in `SHA256SUMS`. The release workflow
-signs `SHA256SUMS` using cosign keyless signing (GitHub Actions OIDC) and
-uploads `SHA256SUMS.bundle`. There is no long-lived Linux private key.
-
-Verify the signature against the release tag workflow identity:
-
-```bash
-cosign verify-blob \
-  --bundle SHA256SUMS.bundle \
-  --certificate-identity-regexp '^https://github\.com/Sayantand938/sky/\.github/workflows/release\.yml@refs/tags/v.*$' \
-  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  SHA256SUMS
-```
-
-The `release-sky-linux` GitHub environment requires a reviewer and restricts
-deployments to `v*` tags.
+The Linux AppImage is not signed. `SHA256SUMS` lists both the APK and AppImage
+checksums for integrity checking only. No Linux signing key or signing
+environment exists.
 
 ## Release process
 
-1. Bump `version` in `apps/sky_flutter/pubspec.yaml` and update release notes.
+1. Bump `version` in `apps/sky_flutter/pubspec.yaml` and optionally add
+   `docs/release-notes-v<version>.md`.
 2. Commit and push `master`.
-3. Push a matching tag, e.g. `git tag v0.1.0 && git push origin v0.1.0`.
-4. The `Release` workflow runs tests, builds the Linux AppImage and unsigned
-   Android arm64 APK, then waits for approval on:
-   - `release-sky-android` (sign APK)
-   - `release-sky-linux` (sign checksums keylessly)
-5. Approve both deployments. The publish job creates the GitHub Release with:
-   - `Sky-<version>-android-arm64-v8a.apk`
-   - `Sky-<version>-linux-x86_64.AppImage`
+3. Push a matching tag, e.g. `git tag v0.1.1 && git push origin v0.1.1`.
+4. The `Release` workflow runs tests, builds the unsigned Android arm64 APK and
+   Linux AppImage, then signs the APK after approval on
+   `release-sky-android`.
+5. The publish job creates the GitHub Release with:
+   - `Sky-<version>-android-arm64-v8a.apk` (signed)
+   - `Sky-<version>-linux-x86_64.AppImage` (unsigned)
    - `SHA256SUMS`
-   - `SHA256SUMS.bundle`
 
 If the release job fails after distribution, fix forward with a new patch
 version/tag rather than replacing published assets.
@@ -71,13 +60,12 @@ version/tag rather than replacing published assets.
 
 - **Android keystore lost:** existing installs cannot be updated with a new
   package identity key in the direct-APK channel. Restore from the encrypted
-  offline backup. Losing the key means planning a migration/new package ID.
+  offline backup.
 - **Android keystore compromised:** treat it as a signing incident; rotate the
   package signing key with a documented migration plan and remove old GitHub
   environment secrets.
 - **Workflow or GitHub account compromised:** revoke GitHub sessions/tokens,
-  rotate the Android keystore and environment secrets, revoke the Apple-style
-  identity if any, and audit release workflow/tag rules. Keyless Linux
-  signatures are tied to the workflow identity and transparency log.
-- **Environment secrets:** only the protected environments hold Android key
-  material in CI; build jobs never receive signing secrets.
+  rotate the Android keystore and environment secrets, and audit release
+  workflow/tag rules.
+- **Environment secrets:** only the protected `release-sky-android` environment
+  holds Android key material in CI; build jobs never receive signing secrets.
