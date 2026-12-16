@@ -1,0 +1,280 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  APP_ID: io.github.sayantand938.sky
+  ANDROID_CERT_SHA256: F9:EC:B6:18:A3:94:3A:AA:17:9D:94:76:B1:D9:99:7F:6D:AF:B4:74:D5:B2:34:31:C1:80:F7:70:84:3C:49:87
+  FLUTTER_VERSION: 3.50.2
+
+jobs:
+  verify:
+    name: Verify project
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Verify tag matches pubspec version
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          PUB_VERSION="$(sed -n 's/^version:[[:space:]]*\([^+]*\).*/\1/p' apps/sky_flutter/pubspec.yaml | head -1)"
+          test "$VERSION" = "$PUB_VERSION" || { echo "Tag $GITHUB_REF_NAME does not match pubspec version $PUB_VERSION"; exit 1; }
+
+      - name: Core analyze and tests
+        run: |
+          cd packages/sky_core
+          dart pub get
+          dart analyze
+          dart test
+
+      - name: Flutter analyze and tests
+        run: |
+          cd apps/sky_flutter
+          flutter pub get
+          flutter analyze
+          flutter test
+
+  build-linux:
+    name: Build Linux AppImage
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang cmake ninja-build pkg-config binutils libgtk-3-dev liblzma-dev \
+            libsecret-1-dev libsqlite3-dev libstdc++-12-dev
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Build Linux release and AppImage
+        run: |
+          set -euo pipefail
+          cd apps/sky_flutter
+          flutter pub get
+          flutter build linux --release
+          cd ../..
+          bash scripts/package-linux-appimage.sh
+
+      - name: Upload AppImage
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: linux-appimage
+          if-no-files-found: error
+          path: dist/Sky-*-linux-x86_64.AppImage
+
+  build-android:
+    name: Build Android arm64 APK (unsigned)
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Java
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Build unsigned release APK
+        run: |
+          set -euo pipefail
+          cd apps/sky_flutter
+          flutter pub get
+          flutter build apk --release --split-per-abi --target-platform android-arm64
+          APK="$(find build/app/outputs -type f -name '*arm64-v8a*.apk' -print -quit)"
+          test -n "$APK" || { echo "arm64-v8a APK not found"; exit 1; }
+          cd ../..
+          mkdir -p out
+          cp "$APK" out/unsigned.apk
+          ls -l out/unsigned.apk
+
+      - name: Upload unsigned APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-unsigned
+          if-no-files-found: error
+          path: out/unsigned.apk
+
+  sign-android:
+    name: Sign Android arm64 APK
+    needs: build-android
+    runs-on: ubuntu-latest
+    environment: release-sky-android
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Java
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download unsigned APK
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: android-unsigned
+          path: unsigned
+
+      - name: Sign and verify APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BUILD_TOOLS="$(find "$SDK/build-tools" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -1)"
+          test -x "$BUILD_TOOLS/apksigner" && test -x "$BUILD_TOOLS/zipalign"
+          VERSION="${GITHUB_REF_NAME#v}"
+          PUB_VERSION="$(sed -n 's/^version:[[:space:]]*\([^+]*\).*/\1/p' apps/sky_flutter/pubspec.yaml | head -1)"
+          BUILD_NUMBER="$(sed -n 's/^version:[^+]*+\([0-9][0-9]*\).*/\1/p' apps/sky_flutter/pubspec.yaml | head -1)"
+          # gradle.properties keeps the pubspec versionCode for this arm64-only split.
+          EXPECTED_VERSION_CODE="$BUILD_NUMBER"
+          test "$VERSION" = "$PUB_VERSION" || { echo "Tag does not match pubspec version"; exit 1; }
+          KEYSTORE="$RUNNER_TEMP/release.jks"
+          ALIGNED="$RUNNER_TEMP/aligned.apk"
+          OUT="dist/Sky-${VERSION}-android-arm64-v8a.apk"
+          trap 'rm -f "$KEYSTORE" "$ALIGNED"' EXIT
+          mkdir -p dist
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\n\r' | base64 -d > "$KEYSTORE"
+          test -s "$KEYSTORE" || { echo "Decoded keystore is empty"; exit 1; }
+          "$BUILD_TOOLS/zipalign" -f -p 4 unsigned/unsigned.apk "$ALIGNED"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --key-pass env:ANDROID_KEY_PASSWORD \
+            --out "$OUT" \
+            "$ALIGNED"
+          SIGNER_OUT="$("$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$OUT")"
+          printf '%s\n' "$SIGNER_OUT"
+          ACTUAL="$(printf '%s\n' "$SIGNER_OUT" | sed -n -E 's/^.*(Signer #[0-9]+|Signer:) certificate SHA-256 digest: //p' | head -1 | tr '[:upper:]' '[:lower:]')"
+          EXPECTED="$(printf '%s' "$ANDROID_CERT_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          test -n "$ACTUAL" && test "$ACTUAL" = "$EXPECTED" || { echo "APK signer certificate fingerprint mismatch"; exit 1; }
+          BADGING="$("$BUILD_TOOLS/aapt" dump badging "$OUT")"
+          printf '%s\n' "$BADGING" | grep -q "^package: name='${APP_ID}' versionCode='${EXPECTED_VERSION_CODE}' versionName='${VERSION}'"
+          printf '%s\n' "$BADGING" | grep -q "^native-code: 'arm64-v8a'$"
+          printf '%s\n' "$BADGING" | grep -q "^uses-permission: name='android.permission.INTERNET'$"
+          ls -l "$OUT"
+
+      - name: Upload signed APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-signed
+          if-no-files-found: error
+          path: dist/Sky-*-android-arm64-v8a.apk
+
+  release-bundle:
+    name: Checksums and Sigstore signature
+    needs: [sign-android, build-linux]
+    runs-on: ubuntu-latest
+    environment: release-sky-linux
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download signed APK
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: android-signed
+          path: dist
+
+      - name: Download AppImage
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: linux-appimage
+          path: dist
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
+        with:
+          cosign-release: 'v2.4.3'
+
+      - name: Generate checksums and sign keylessly
+        run: |
+          set -euo pipefail
+          cd dist
+          ls -la
+          sha256sum Sky-*-android-arm64-v8a.apk Sky-*-linux-x86_64.AppImage > SHA256SUMS
+          cat SHA256SUMS
+          cosign sign-blob --yes --bundle SHA256SUMS.bundle SHA256SUMS
+          ls -la
+
+      - name: Upload release bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-bundle
+          if-no-files-found: error
+          path: dist/*
+
+  publish:
+    name: Publish GitHub Release
+    needs: release-bundle
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Download release bundle
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-bundle
+          path: release
+
+      - name: Verify checksums and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd release
+          sha256sum -c SHA256SUMS
+          ls -la
+          cd ..
+          NOTES="docs/release-notes-${GITHUB_REF_NAME}.md"
+          if [ -f "$NOTES" ]; then
+            gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --title "Sky $GITHUB_REF_NAME" --notes-file "$NOTES" --verify-tag
+          else
+            gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --title "Sky $GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi

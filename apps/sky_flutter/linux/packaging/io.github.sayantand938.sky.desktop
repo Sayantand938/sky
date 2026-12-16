@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Sky
+Comment=Local-first AI chat with tools
+Exec=sky
+Icon=io.github.sayantand938.sky
+Terminal=false
+Categories=Utility;Network;
+StartupNotify=true
+StartupWMClass=io.github.sayantand938.sky

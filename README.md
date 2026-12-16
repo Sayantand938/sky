@@ -15,10 +15,19 @@ canvas. Type `/new` in the composer to clear the conversation.
 ./start.sh
 ```
 
+## Release
+
+Tagged releases (`v*`) are built and published by the GitHub Actions `Release`
+workflow. Android is a direct `arm64-v8a` APK signed in the protected
+`release-sky-android` environment; Linux is an x86_64 AppImage verified with a
+keyless Sigstore signature. See [docs/release-signing.md](docs/release-signing.md)
+for signing details and [docs/release-notes-v0.1.0.md](docs/release-notes-v0.1.0.md)
+for the first release notes.
+
 ## Layout
 
 - `apps/sky_web/` — React + Vite frontend.
-- `apps/sky_flutter/` — Flutter app (later; embeds `sky_core`, no server).
+- `apps/sky_flutter/` — Flutter desktop/mobile app embedding `sky_core` (no server).
 - `packages/sky_core/` — the single backend package (domain, application,
   infrastructure, tools, Drift DB, OpenCode Go engine).
 - `packages/sky_server/` — thin shelf HTTP/SSE adapter and `bin/server.dart`.

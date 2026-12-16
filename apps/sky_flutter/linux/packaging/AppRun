@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+# Keep the caller's working directory and pass all arguments through. Do not cd
+# into the AppDir: the app may interpret relative paths from the caller's cwd.
+if [ -z "${APPDIR:-}" ]; then
+  APPDIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+  export APPDIR
+fi
+
+# The Flutter release bundle (sky executable, lib/, data/) is installed side by
+# side in usr/bin so the engine's executable-relative lookups find data/ and
+# lib/ unchanged.
+BUNDLE_DIR="$APPDIR/usr/bin"
+export LD_LIBRARY_PATH="$BUNDLE_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+exec "$BUNDLE_DIR/sky" "$@"
