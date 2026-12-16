@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import '../config.dart';
+import '../domain/config.dart';
 import '../domain/assistant_tool.dart';
 import '../domain/document_catalog.dart';
 

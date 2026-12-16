@@ -37,13 +37,16 @@ void main() {
     now = DateTime(2026, 12, 15, 13, 5);
     final tools = FinanceTools(txRepo, now: () => now).tools;
     handler = createHandler(AppServices(
-      chat: ChatService(chat, engine: _FakeEngine(), actions: actions),
-      actions: ActionService(
-        actions: actions,
-        messages: chat,
-        tools: tools,
-        now: () => now,
-        formatter: ReceiptFormatter(now: () => now),
+      backend: SkyBackend(
+        chat: ChatService(chat, engine: _FakeEngine(), actions: actions),
+        actions: ActionService(
+          actions: actions,
+          messages: chat,
+          tools: tools,
+          now: () => now,
+          formatter: ReceiptFormatter(now: () => now),
+        ),
+        settings: SettingsService(DriftSettingsRepository(db)),
       ),
     ));
     await txRepo.insert(FinanceTransaction(

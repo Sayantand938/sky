@@ -55,7 +55,7 @@ void main() {
   late String css;
 
   setUpAll(() {
-    css = File('../sky_web/src/index.css').readAsStringSync();
+    css = File('../sky_web/src/tokens.gen.css').readAsStringSync();
   });
 
   test('web CSS has no breakpoint overrides; breakpoints match Tailwind', () {
@@ -75,7 +75,7 @@ void main() {
           ? _cssBlock(css, r'@theme\s*\{([\s\S]*?)\n\}')
           : _cssBlock(
               css,
-              r":root\[data-theme='light'\]\s*\{([\s\S]*?)\n\}",
+              r"\[data-theme='light'\]\s*\{([\s\S]*?)\n\}",
             );
       final web = _parseColors(block);
       expect(web, hasLength(15));
@@ -112,7 +112,7 @@ void main() {
           ? _cssBlock(css, r'@theme\s*\{([\s\S]*?)\n\}')
           : _cssBlock(
               css,
-              r":root\[data-theme='light'\]\s*\{([\s\S]*?)\n\}",
+              r"\[data-theme='light'\]\s*\{([\s\S]*?)\n\}",
             );
       final web = <String, List<BoxShadow>>{};
       final re = RegExp(r'--shadow-([a-z0-9-]+):\s*([^;]+);');

@@ -41,6 +41,13 @@ function mergeSentExchange(list: ChatList, sent: SentExchange): ChatList {
   return { messages, totalMessages: sent.totalMessages }
 }
 
+function withoutMessage(list: ChatList, messageId: string): ChatList {
+  return {
+    ...list,
+    messages: list.messages.filter((message) => message.id !== messageId),
+  }
+}
+
 function removePending(list: ChatList, userId: string, replyId: string): ChatList {
   return {
     ...list,
@@ -62,8 +69,9 @@ function applyAction(list: ChatList, response: ActionResponse): ChatList {
       ),
     }
   })
-  if (!messages.some((message) => message.id === response.message.id)) {
-    messages.push(response.message)
+  const message = response.message
+  if (message && !messages.some((existing) => existing.id === message.id)) {
+    messages.push(message)
   }
   return { messages, totalMessages: response.totalMessages }
 }
@@ -144,7 +152,8 @@ export function useChat({ apiKey = '' }: ChatOptions = {}) {
           ? pendingRef.current.id
           : crypto.randomUUID()
       pendingRef.current = { text, id }
-      const replyId = `${id}-reply`
+      // Client-only streaming placeholder; the server owns the real reply id.
+      const replyId = `pending-reply-${id}`
       streamTextRef.current = ''
       const trimmed = text.trim()
       const optimisticUser: ChatMessage | null =
@@ -179,7 +188,9 @@ export function useChat({ apiKey = '' }: ChatOptions = {}) {
         applied = true
         pendingRef.current = null
         cancelFrame()
-        setList((current) => mergeSentExchange(current, sent))
+        setList((current) =>
+          mergeSentExchange(withoutMessage(current, replyId), sent),
+        )
       }
 
       try {

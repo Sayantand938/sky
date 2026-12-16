@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import '../config.dart';
+import '../domain/config.dart';
 import '../domain/assistant_tool.dart';
 import '../domain/pending_action.dart';
 import '../domain/receipt_formatter.dart';

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../application/agent_runner.dart';
-import '../config.dart';
+import '../domain/config.dart';
 import '../domain/assistant_tool.dart';
 import '../domain/chat_message.dart';
 import '../domain/context_snapshot.dart';

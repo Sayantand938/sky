@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, Eye, EyeOff, Lock, Monitor, Moon, Sun } from 'lucide-react'
+import { THEMES } from '../../../config/themes.gen'
 import { Button } from '../../../shared/ui/Button'
-import type { ThemePreference } from '../useTheme'
+import { Panel } from '../../../shared/ui/Panel'
+import { Skeleton } from '../../../shared/ui/Skeleton'
+import type { ThemePreference } from '../types'
 
 const THEME_OPTIONS: {
   value: ThemePreference
@@ -9,8 +12,13 @@ const THEME_OPTIONS: {
   icon: typeof Monitor
 }[] = [
   { value: 'system', label: 'System', icon: Monitor },
-  { value: 'light', label: 'Light', icon: Sun },
-  { value: 'dark', label: 'Dark', icon: Moon },
+  ...[...THEMES]
+    .sort((a, b) => Number(a.dark) - Number(b.dark))
+    .map((theme) => ({
+      value: theme.id as ThemePreference,
+      label: theme.label,
+      icon: theme.dark ? Moon : Sun,
+    })),
 ]
 
 const SHORTCUTS = [
@@ -19,9 +27,12 @@ const SHORTCUTS = [
   { label: 'Start a new chat', keys: '/new' },
 ]
 
-interface SettingsScreenProps {
+export interface SettingsScreenProps {
   theme: ThemePreference
   onThemeChange: (theme: ThemePreference) => void
+  themeLoading: boolean
+  themeError: string | null
+  onRetryTheme: () => void
   apiKey: string
   onApiKeyChange: (apiKey: string) => void
   defaultModel: string
@@ -32,6 +43,9 @@ interface SettingsScreenProps {
 export function SettingsScreen({
   theme,
   onThemeChange,
+  themeLoading,
+  themeError,
+  onRetryTheme,
   apiKey,
   onApiKeyChange,
   defaultModel,
@@ -72,6 +86,54 @@ export function SettingsScreen({
     onApiKeyChange(trimmedDraft)
   }
 
+  const appearanceControl = themeError ? (
+    <div
+      role="alert"
+      className="mt-4 sm:mt-0 sm:w-[19.5rem] sm:shrink-0"
+    >
+      <p className="text-xs leading-relaxed text-muted">{themeError}</p>
+      <Button className="mt-2" onClick={onRetryTheme}>
+        Retry
+      </Button>
+    </div>
+  ) : themeLoading ? (
+    <Skeleton className="mt-4 h-[50px] w-full rounded-full sm:mt-0 sm:w-[19.5rem] sm:shrink-0" />
+  ) : (
+    <div
+      role="radiogroup"
+      aria-labelledby="appearance-title"
+      className="relative mt-4 grid grid-cols-3 rounded-full border border-line/85 bg-surface-3/62 p-1 sm:mt-0 sm:w-[19.5rem] sm:shrink-0 [[data-theme=light]_&]:bg-surface-3"
+    >
+      <span
+        aria-hidden="true"
+        className="border border-line-strong bg-surface-3 shadow-elevation-1 pointer-events-none absolute inset-y-1 left-1 w-[calc((100%_-_0.5rem)/3)] rounded-full transition-transform duration-200 ease-out [[data-theme=light]_&]:border-line [[data-theme=light]_&]:bg-surface-2"
+        style={{ transform: `translateX(${selectedIndex * 100}%)` }}
+      />
+      {THEME_OPTIONS.map(({ value, label, icon: Icon }) => {
+        const selected = value === theme
+        return (
+          <label
+            key={value}
+            className={`focus-ring-within pressable relative z-10 flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2 py-2 text-xs font-medium transition-colors duration-150 ${
+              selected ? 'text-ink' : 'text-muted hover:text-ink'
+            }`}
+          >
+            <input
+              type="radio"
+              name="theme"
+              value={value}
+              checked={selected}
+              onChange={() => onThemeChange(value)}
+              className="sr-only"
+            />
+            <Icon size={15} strokeWidth={2} aria-hidden="true" />
+            {label}
+          </label>
+        )
+      })}
+    </div>
+  )
+
   return (
     <div className="material-surface flex h-dvh w-full flex-col overflow-hidden text-ink">
       <header className="z-20 shrink-0 border-b border-line/70 bg-canvas/80 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:px-6">
@@ -89,11 +151,12 @@ export function SettingsScreen({
         </div>
       </header>
 
-      <main className="chat-scroll page-enter min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 sm:py-8">
+      <main className="scroll-thin page-enter min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 sm:py-8">
         <div className="mx-auto w-full max-w-2xl space-y-4">
-          <section
+          <Panel
+            as="section"
             aria-labelledby="appearance-title"
-            className="rounded-2xl border border-line bg-surface-2 p-4 sm:p-5"
+            className="p-4 sm:p-5"
           >
             <div className="sm:flex sm:items-center sm:justify-between sm:gap-6">
               <div className="sm:max-w-[17rem]">
@@ -108,45 +171,14 @@ export function SettingsScreen({
                       : 'Always uses the dark theme.'}
                 </p>
               </div>
-              <div
-                role="radiogroup"
-                aria-labelledby="appearance-title"
-                className="appearance-switcher relative mt-4 grid grid-cols-3 rounded-full p-1 sm:mt-0 sm:w-[19.5rem] sm:shrink-0"
-              >
-                <span
-                  aria-hidden="true"
-                  className="appearance-thumb pointer-events-none absolute inset-y-1 left-1 w-[calc((100%_-_0.5rem)/3)] rounded-full transition-transform duration-200 ease-out"
-                  style={{ transform: `translateX(${selectedIndex * 100}%)` }}
-                />
-                {THEME_OPTIONS.map(({ value, label, icon: Icon }) => {
-                  const selected = value === theme
-                  return (
-                    <label
-                      key={value}
-                      className={`focus-ring-within pressable relative z-10 flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2 py-2 text-xs font-medium transition-colors duration-150 ${
-                        selected ? 'text-ink' : 'text-muted hover:text-ink'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="theme"
-                        value={value}
-                        checked={selected}
-                        onChange={() => onThemeChange(value)}
-                        className="sr-only"
-                      />
-                      <Icon size={15} strokeWidth={2} aria-hidden="true" />
-                      {label}
-                    </label>
-                  )
-                })}
-              </div>
+              {appearanceControl}
             </div>
-          </section>
+          </Panel>
 
-          <section
+          <Panel
+            as="section"
             aria-labelledby="model-title"
-            className="rounded-2xl border border-line bg-surface-2 p-4 sm:p-5"
+            className="p-4 sm:p-5"
           >
             <div className="sm:flex sm:items-center sm:justify-between sm:gap-6">
               <div className="sm:max-w-[17rem]">
@@ -165,11 +197,12 @@ export function SettingsScreen({
                 <Lock size={14} strokeWidth={2} aria-hidden="true" className="shrink-0 text-muted" />
               </div>
             </div>
-          </section>
+          </Panel>
 
-          <section
+          <Panel
+            as="section"
             aria-labelledby="api-key-title"
-            className="rounded-2xl border border-line bg-surface-2 p-4 sm:p-5"
+            className="p-4 sm:p-5"
           >
             <h2 id="api-key-title" className="text-[0.95rem] font-semibold tracking-[-0.01em]">
               OpenCode Go API key
@@ -210,11 +243,12 @@ export function SettingsScreen({
             {apiKey && !keyDirty && (
               <p className="mt-2 text-xs text-muted">API key saved on this device.</p>
             )}
-          </section>
+          </Panel>
 
-          <section
+          <Panel
+            as="section"
             aria-labelledby="shortcuts-title"
-            className="rounded-2xl border border-line bg-surface-2 p-4 sm:p-5"
+            className="p-4 sm:p-5"
           >
             <h2 id="shortcuts-title" className="text-[0.95rem] font-semibold tracking-[-0.01em]">
               Shortcuts
@@ -234,7 +268,7 @@ export function SettingsScreen({
                 </div>
               ))}
             </dl>
-          </section>
+          </Panel>
 
           <p className="px-1 pt-1 text-xs leading-relaxed text-muted">
             Messages stay on this machine.

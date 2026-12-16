@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import '../config.dart';
+import '../domain/config.dart';
 import '../domain/assistant_tool.dart';
 
 /// Safe, deterministic arithmetic evaluator for totals, percentages and rounding.

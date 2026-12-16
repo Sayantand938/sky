@@ -3,6 +3,11 @@ import 'pending_action.dart';
 import 'session.dart';
 import 'transaction.dart';
 
+abstract interface class SettingsRepository {
+  Future<String?> read(String key);
+  Future<void> write(String key, String value);
+}
+
 abstract interface class ChatRepository {
   Future<ChatPage> list();
   Future<int> count();

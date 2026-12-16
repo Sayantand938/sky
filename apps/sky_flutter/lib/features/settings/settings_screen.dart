@@ -22,6 +22,9 @@ class SettingsScreen extends StatefulWidget {
     super.key,
     required this.theme,
     required this.onThemeChange,
+    this.themeLoading = false,
+    this.themeError,
+    this.onRetryTheme,
     required this.apiKey,
     required this.onApiKeyChange,
     required this.defaultModel,
@@ -31,6 +34,9 @@ class SettingsScreen extends StatefulWidget {
 
   final ThemePreference theme;
   final ValueChanged<ThemePreference> onThemeChange;
+  final bool themeLoading;
+  final String? themeError;
+  final VoidCallback? onRetryTheme;
   final String apiKey;
   final ValueChanged<String> onApiKeyChange;
   final String defaultModel;
@@ -41,10 +47,9 @@ class SettingsScreen extends StatefulWidget {
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-const _themeOptions = <_ThemeOptionSpec>[
-  _ThemeOptionSpec(ThemePreference.system, 'System', 'monitor'),
-  _ThemeOptionSpec(ThemePreference.light, 'Light', 'sun'),
-  _ThemeOptionSpec(ThemePreference.dark, 'Dark', 'moon'),
+final _themeOptions = <_ThemeOptionSpec>[
+  for (final value in ThemePreference.values)
+    _ThemeOptionSpec(value, value.label, value.icon),
 ];
 
 const _shortcuts = <({String label, String keys})>[
@@ -406,10 +411,38 @@ class _SettingsScreenState extends State<SettingsScreen>
         _bodyText(_themeDescription, bodyStyle),
       ],
     );
-    final switcher = _ThemeSwitcher(
-      theme: widget.theme,
-      onThemeChange: widget.onThemeChange,
-    );
+    final Widget switcher;
+    if (widget.themeError != null) {
+      switcher = Column(
+        key: const ValueKey('settings-theme-error'),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _bodyText(widget.themeError!, bodyStyle),
+          const SizedBox(height: 8),
+          SkyButton(
+            key: const ValueKey('settings-theme-retry'),
+            variant: SkyButtonVariant.secondary,
+            label: 'Retry',
+            onPressed: widget.onRetryTheme,
+          ),
+        ],
+      );
+    } else if (widget.themeLoading) {
+      switcher = Container(
+        key: const ValueKey('settings-theme-loading'),
+        height: 50,
+        decoration: BoxDecoration(
+          color: colors.surface3.withValues(alpha: 0.6),
+          borderRadius: BorderRadius.circular(999),
+        ),
+      );
+    } else {
+      switcher = _ThemeSwitcher(
+        theme: widget.theme,
+        onThemeChange: widget.onThemeChange,
+      );
+    }
 
     return SkyCard(
       key: const ValueKey('settings-appearance-card'),

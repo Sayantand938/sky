@@ -23,6 +23,10 @@ abstract interface class SkyApi {
 
   Future<ModelCatalog> models({String? apiKey});
 
+  Future<AppSettings> loadSettings();
+
+  Future<AppSettings> patchSettings({String? theme});
+
   Future<void> close();
 }
 
@@ -60,6 +64,13 @@ class SkyBackendApi implements SkyApi {
   @override
   Future<ModelCatalog> models({String? apiKey}) =>
       _backend.models(apiKey: apiKey);
+
+  @override
+  Future<AppSettings> loadSettings() => _backend.loadSettings();
+
+  @override
+  Future<AppSettings> patchSettings({String? theme}) =>
+      _backend.patchSettings(theme: theme);
 
   @override
   Future<void> close() => _backend.close();

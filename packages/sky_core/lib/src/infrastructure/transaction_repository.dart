@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-import '../config.dart';
+import '../domain/config.dart';
 import '../domain/repositories.dart';
 import '../domain/transaction.dart';
 import 'database.dart';

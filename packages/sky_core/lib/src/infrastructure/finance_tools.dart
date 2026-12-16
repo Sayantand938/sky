@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import '../config.dart';
+import '../domain/config.dart';
 import '../domain/assistant_tool.dart';
 import '../domain/repositories.dart';
 import '../domain/transaction.dart';

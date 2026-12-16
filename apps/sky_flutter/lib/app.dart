@@ -174,6 +174,11 @@ class _SkyAppState extends State<SkyApp> with WidgetsBindingObserver {
             onThemeChange: (value) {
               unawaited(settings.setThemePreference(value));
             },
+            themeLoading: settings.themeLoading,
+            themeError: settings.themeError,
+            onRetryTheme: () {
+              unawaited(settings.retryTheme());
+            },
             apiKey: settings.apiKey,
             onApiKeyChange: (value) {
               unawaited(settings.setApiKey(value));

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:sky_core/src/config.dart';
+import 'package:sky_core/src/domain/config.dart';
 import 'package:sky_core/src/domain/assistant_tool.dart';
 import 'package:sky_core/src/domain/chat_message.dart';
 import 'package:sky_core/src/infrastructure/calculator_tool.dart';

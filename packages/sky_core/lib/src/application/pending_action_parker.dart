@@ -1,4 +1,4 @@
-import '../config.dart';
+import '../domain/config.dart';
 import '../domain/pending_action.dart';
 import '../domain/receipt_formatter.dart';
 import '../domain/repositories.dart';

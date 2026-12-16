@@ -40,11 +40,7 @@ RouteGroup chatRoutes(SkyBackend backend) => (request) async {
 
       switch (request.method) {
         case 'GET':
-          final page = await backend.loadChat();
-          return jsonResponse(200, {
-            'messages': [for (final message in page.messages) message.toJson()],
-            'totalMessages': page.totalMessages,
-          });
+          return jsonResponse(200, (await backend.loadChat()).toJson());
         case 'POST':
           final body = await readJsonObject(request);
           final sent = await backend.sendOnce(
@@ -54,11 +50,7 @@ RouteGroup chatRoutes(SkyBackend backend) => (request) async {
           );
           return jsonResponse(201, sent.toJson());
         case 'DELETE':
-          final page = await backend.clearConversation();
-          return jsonResponse(200, {
-            'messages': [for (final message in page.messages) message.toJson()],
-            'totalMessages': page.totalMessages,
-          });
+          return jsonResponse(200, (await backend.clearConversation()).toJson());
         default:
           return null;
       }

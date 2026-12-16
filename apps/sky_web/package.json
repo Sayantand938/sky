@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "server": "cd ../../packages/sky_server && dart run bin/server.dart",
-    "check:contract": "node scripts/check-frontend-contract.mjs"
+    "check:contract": "node scripts/gen-contract.mjs --check && node scripts/check-frontend-contract.mjs",
+    "gen:contract": "node scripts/gen-contract.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

@@ -112,6 +112,7 @@ void main() {
     backend = SkyBackend(
       chat: chatService,
       actions: actionService,
+      settings: SettingsService(DriftSettingsRepository(db)),
       onClose: () async => closed++,
       onUnexpectedError: (error, stack) => unexpected++,
     );

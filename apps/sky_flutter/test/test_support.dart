@@ -51,6 +51,7 @@ class FakeSkyApi implements SkyApi {
   final ChatContract contract;
 
   ChatPage page = const ChatPage(messages: [], totalMessages: 0);
+  AppSettings settings = AppSettings.defaults;
   Future<ChatPage> Function()? loadHandler;
   Future<ChatPage> Function()? clearHandler;
   Future<ActionResponse> Function(String id)? confirmHandler;
@@ -123,6 +124,21 @@ class FakeSkyApi implements SkyApi {
         defaultModel: ReplyEngine.defaultModel,
         models: [],
       );
+
+  @override
+  Future<AppSettings> loadSettings() async => settings;
+
+  @override
+  Future<AppSettings> patchSettings({String? theme}) async {
+    if (theme != null) {
+      final parsed = ThemePreference.tryParse(theme);
+      if (parsed == null) {
+        throw const ApiFailure(400, 'Unknown theme.', 'theme');
+      }
+      settings = AppSettings(theme: parsed);
+    }
+    return settings;
+  }
 
   @override
   Future<void> close() async {

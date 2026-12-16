@@ -1,26 +1,14 @@
 import { useCallback, useState } from 'react'
-import { STORAGE_KEYS } from '../../config/app'
 
-const API_KEY_STORAGE = STORAGE_KEYS.apiKey
-
-function read() {
-  try {
-    return localStorage.getItem(API_KEY_STORAGE) ?? ''
-  } catch {
-    return ''
-  }
-}
-
+/**
+ * The API key is a secret: it stays in memory for this session and is sent
+ * only to the local backend. It is never written to localStorage or any other
+ * browser storage. Flutter persists it in flutter_secure_storage instead.
+ */
 export function useSettings() {
-  const [apiKey, setApiKeyState] = useState(read)
-
+  const [apiKey, setApiKeyState] = useState('')
   const setApiKey = useCallback((value: string) => {
     setApiKeyState(value)
-    try {
-      if (value) localStorage.setItem(API_KEY_STORAGE, value)
-      else localStorage.removeItem(API_KEY_STORAGE)
-    } catch {}
   }, [])
-
   return { apiKey, setApiKey }
 }

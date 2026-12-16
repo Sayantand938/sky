@@ -76,7 +76,7 @@ export function Composer({ maxLength, isSending, disabled, error, onSend, onNew 
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Message Sky…"
-            className="composer-scroll field-sizing-content max-h-40 min-h-9 min-w-0 flex-1 resize-none bg-transparent px-4 py-1.5 text-[0.93rem] leading-relaxed text-ink outline-none placeholder:text-muted disabled:cursor-not-allowed disabled:opacity-60"
+            className="scroll-thin field-sizing-content max-h-40 min-h-9 min-w-0 flex-1 resize-none bg-transparent px-4 py-1.5 text-[0.93rem] leading-relaxed text-ink outline-none placeholder:text-muted disabled:cursor-not-allowed disabled:opacity-60"
           />
           <Button
             type="submit"

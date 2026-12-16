@@ -4,6 +4,7 @@ import '../application/action_service.dart';
 import '../application/chat_service.dart';
 import '../application/context_snapshot_service.dart';
 import '../application/pending_action_parker.dart';
+import '../application/settings_service.dart';
 import '../application/sky_backend.dart';
 import 'calculator_tool.dart';
 import 'chat_repository.dart';
@@ -16,6 +17,7 @@ import 'open_code_go_reply_engine.dart';
 import 'pending_action_repository.dart';
 import 'run_log_writer.dart';
 import 'session_repository.dart';
+import 'settings_repository.dart';
 import 'session_tools.dart';
 import 'transaction_repository.dart';
 
@@ -89,6 +91,7 @@ abstract final class SkyBootstrap {
       actions: pendingActions,
       now: now,
     );
+    final settingsService = SettingsService(DriftSettingsRepository(database));
     final actionService = ActionService(
       actions: pendingActions,
       messages: chatRepository,
@@ -100,6 +103,7 @@ abstract final class SkyBootstrap {
     return SkyBackend(
       chat: chatService,
       actions: actionService,
+      settings: settingsService,
       onUnexpectedError: onUnexpectedError,
       onClose: () async {
         if (closed) return;

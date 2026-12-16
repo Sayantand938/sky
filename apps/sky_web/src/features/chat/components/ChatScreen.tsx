@@ -1,7 +1,9 @@
 import { RotateCw, Settings as SettingsIcon, WifiOff } from 'lucide-react'
 import { APP_NAME } from '../../../config/app'
 import { Button } from '../../../shared/ui/Button'
+import { Skeleton } from '../../../shared/ui/Skeleton'
 import { SkyLogo } from '../../../shared/ui/SkyLogo'
+import { Tag } from '../../../shared/ui/Tag'
 import { messageCountLabel } from '../format'
 import type { ChatContract, ChatMessage, SendError } from '../types'
 import { Composer } from './Composer'
@@ -40,7 +42,7 @@ export function ChatScreen(props: ChatScreenProps) {
           <div className="flex min-w-0 items-center gap-3">
             <div
               aria-hidden="true"
-              className="brand-badge grid h-9 w-9 shrink-0 place-items-center rounded-full shadow-elevation-1"
+              className="bg-primary text-on-primary grid h-9 w-9 shrink-0 place-items-center rounded-full shadow-elevation-1 [[data-theme=light]_&]:border [[data-theme=light]_&]:border-line-strong [[data-theme=light]_&]:bg-surface-3 [[data-theme=light]_&]:text-ink"
             >
               <SkyLogo className="h-5 w-5" />
             </div>
@@ -55,9 +57,9 @@ export function ChatScreen(props: ChatScreenProps) {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <span className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-xs font-medium tabular-nums text-muted">
+            <Tag>
               {props.isLoading ? 'Loading' : offline ? 'Offline' : messageCountLabel(props.totalMessages)}
-            </span>
+            </Tag>
             <Button
               variant="ghost"
               size="iconSm"
@@ -93,7 +95,7 @@ function ChatBody(props: ChatScreenProps) {
     return (
       <div
         role="alert"
-        className="chat-scroll flex h-full flex-col items-center justify-center overflow-y-auto px-6 py-10 text-center"
+        className="scroll-thin flex h-full flex-col items-center justify-center overflow-y-auto px-6 py-10 text-center"
       >
         <div className="grid h-14 w-14 place-items-center rounded-full border border-line bg-surface-2 text-ink">
           <WifiOff size={22} strokeWidth={1.8} aria-hidden="true" />
@@ -120,23 +122,23 @@ function ChatBody(props: ChatScreenProps) {
       >
         <div className="mx-auto w-full max-w-3xl space-y-6" aria-hidden="true">
           <div className="flex justify-end">
-            <div className="skeleton-pulse h-12 w-1/3 rounded-[20px] rounded-br-[6px] bg-ink/[0.08] sm:w-1/4" />
+            <Skeleton className="h-12 w-1/3 rounded-[20px] rounded-br-[6px] bg-ink/[0.08] sm:w-1/4" />
           </div>
           <div className="flex items-start gap-3">
-            <div className="skeleton-pulse mt-0.5 h-8 w-8 shrink-0 rounded-full bg-ink/[0.08]" />
+            <Skeleton className="mt-0.5 h-8 w-8 shrink-0 rounded-full bg-ink/[0.08]" />
             <div className="space-y-2.5 pt-0.5">
-              <div className="skeleton-pulse h-3 w-16 rounded-full bg-ink/[0.07]" />
-              <div className="skeleton-pulse h-4 w-44 rounded-full bg-ink/[0.06]" />
+              <Skeleton className="h-3 w-16 rounded-full bg-ink/[0.07]" />
+              <Skeleton className="h-4 w-44 rounded-full bg-ink/[0.06]" />
             </div>
           </div>
           <div className="flex justify-end">
-            <div className="skeleton-pulse h-12 w-2/5 rounded-[20px] rounded-br-[6px] bg-ink/[0.08] sm:w-1/3" />
+            <Skeleton className="h-12 w-2/5 rounded-[20px] rounded-br-[6px] bg-ink/[0.08] sm:w-1/3" />
           </div>
           <div className="flex items-start gap-3">
-            <div className="skeleton-pulse mt-0.5 h-8 w-8 shrink-0 rounded-full bg-ink/[0.08]" />
+            <Skeleton className="mt-0.5 h-8 w-8 shrink-0 rounded-full bg-ink/[0.08]" />
             <div className="space-y-2.5 pt-0.5">
-              <div className="skeleton-pulse h-3 w-16 rounded-full bg-ink/[0.07]" />
-              <div className="skeleton-pulse h-4 w-56 rounded-full bg-ink/[0.06]" />
+              <Skeleton className="h-3 w-16 rounded-full bg-ink/[0.07]" />
+              <Skeleton className="h-4 w-56 rounded-full bg-ink/[0.06]" />
             </div>
           </div>
         </div>
@@ -146,10 +148,10 @@ function ChatBody(props: ChatScreenProps) {
 
   if (props.messages.length === 0) {
     return (
-      <div className="chat-scroll flex h-full flex-col items-center justify-center overflow-y-auto px-6 py-10 text-center">
+      <div className="scroll-thin flex h-full flex-col items-center justify-center overflow-y-auto px-6 py-10 text-center">
         <div
           aria-hidden="true"
-          className="brand-badge grid h-14 w-14 place-items-center rounded-full shadow-elevation-2"
+          className="bg-primary text-on-primary grid h-14 w-14 place-items-center rounded-full shadow-elevation-2 [[data-theme=light]_&]:border [[data-theme=light]_&]:border-line-strong [[data-theme=light]_&]:bg-surface-3 [[data-theme=light]_&]:text-ink"
         >
           <SkyLogo className="h-8 w-8" />
         </div>

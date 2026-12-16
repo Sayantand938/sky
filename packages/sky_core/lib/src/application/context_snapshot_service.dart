@@ -1,4 +1,4 @@
-import '../config.dart';
+import '../domain/config.dart';
 import '../domain/context_snapshot.dart';
 import '../domain/document_catalog.dart';
 import '../domain/repositories.dart';

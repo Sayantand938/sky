@@ -38,15 +38,18 @@ void main() {
     engine = _FakeEngine();
     final chatRepo = DriftChatRepository(db);
     handler = createHandler(AppServices(
-      chat: ChatService(
-        chatRepo,
-        engine: engine,
-        actions: DriftPendingActionRepository(db),
-      ),
-      actions: ActionService(
-        actions: DriftPendingActionRepository(db),
-        messages: chatRepo,
-        tools: const [],
+      backend: SkyBackend(
+        chat: ChatService(
+          chatRepo,
+          engine: engine,
+          actions: DriftPendingActionRepository(db),
+        ),
+        actions: ActionService(
+          actions: DriftPendingActionRepository(db),
+          messages: chatRepo,
+          tools: const [],
+        ),
+        settings: SettingsService(DriftSettingsRepository(db)),
       ),
     ));
   });
@@ -205,6 +208,45 @@ void main() {
     expect(status, 201);
     expect(engine.lastKey, 'k1');
     expect(engine.lastModel, isNull);
+  });
+
+  test('contract exposes settings limits too', () async {
+    final (status, body) = await send('GET', '/api/contract');
+    expect(status, 200);
+    final settings = body['settings'] as Map<String, Object?>;
+    expect(settings['themeDefault'], AppSettings.defaultTheme.name);
+    expect(settings['themeValues'], SettingsLimits.themeValues);
+  });
+
+  test('settings default to system and PATCH keeps partial semantics', () async {
+    final (status, body) = await send('GET', '/api/settings');
+    expect(status, 200);
+    expect(body['theme'], 'system');
+
+    final (patchedStatus, patched) = await send(
+      'PATCH',
+      '/api/settings',
+      {'theme': 'dark'},
+    );
+    expect(patchedStatus, 200);
+    expect(patched['theme'], 'dark');
+
+    final (keepStatus, kept) = await send('PATCH', '/api/settings', {});
+    expect(keepStatus, 200);
+    expect(kept['theme'], 'dark');
+
+    final (_, loaded) = await send('GET', '/api/settings');
+    expect(loaded['theme'], 'dark');
+  });
+
+  test('invalid theme is refused and names theme', () async {
+    final (status, body) = await send(
+      'PATCH',
+      '/api/settings',
+      {'theme': 'neon'},
+    );
+    expect(status, 400);
+    expect(body['field'], 'theme');
   });
 
   test('unknown route is 404', () async {

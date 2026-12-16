@@ -1,5 +1,9 @@
-import { API_BASE, BACKEND_UNREACHABLE } from '../../config/app'
-import { ApiError, deleteJson, getJson, postJson } from '../../shared/api'
+import { BACKEND_UNREACHABLE } from '../../config/app'
+import { deleteJson, getJson, postEventStream, postJson } from '../../shared/api'
+import {
+  MESSAGE_ROLE_VALUES,
+  PENDING_ACTION_STATUS_VALUES,
+} from '../../shared/contract.gen'
 import type {
   ActionResponse,
   ChatAction,
@@ -13,20 +17,15 @@ import type {
   StreamHandlers,
 } from './types'
 
-const STATUSES: PendingActionStatus[] = [
-  'pending',
-  'confirmed',
-  'cancelled',
-  'expired',
-  'failed',
-]
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isRole(value: unknown): value is MessageRole {
-  return value === 'user' || value === 'bot'
+  return (
+    typeof value === 'string' &&
+    (MESSAGE_ROLE_VALUES as readonly string[]).includes(value)
+  )
 }
 
 function asAction(value: unknown): ChatAction {
@@ -35,7 +34,7 @@ function asAction(value: unknown): ChatAction {
     typeof value.id !== 'string' ||
     typeof value.summary !== 'string' ||
     typeof value.status !== 'string' ||
-    !STATUSES.includes(value.status as PendingActionStatus) ||
+    !(PENDING_ACTION_STATUS_VALUES as readonly string[]).includes(value.status) ||
     typeof value.expiresAt !== 'string'
   ) {
     throw new Error('Malformed chat action')
@@ -102,17 +101,15 @@ function asSentExchange(payload: unknown): SentExchange {
 }
 
 function asActionResponse(payload: unknown): ActionResponse {
-  if (
-    !isRecord(payload) ||
-    !isRecord(payload.action) ||
-    !isRecord(payload.message) ||
-    typeof payload.totalMessages !== 'number'
-  ) {
+  if (!isRecord(payload) || typeof payload.totalMessages !== 'number') {
     throw new Error('Malformed action response')
   }
+  const action = asAction(payload.action)
+  const message =
+    payload.message === undefined ? undefined : asMessage(payload.message)
   return {
-    action: asAction(payload.action),
-    message: asMessage(payload.message),
+    action,
+    ...(message ? { message } : {}),
     totalMessages: payload.totalMessages,
   }
 }
@@ -173,32 +170,16 @@ export async function sendMessageStream(
   handlers: StreamHandlers,
   signal?: AbortSignal,
 ) {
-  let response: Response
-  try {
-    response = await fetch(`${API_BASE}/messages/stream`, {
-      method: 'POST',
-      signal,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        id: body.id,
-        text: body.text,
-        apiKey: body.apiKey ?? '',
-      }),
-    })
-  } catch (cause) {
-    if (signal?.aborted) throw cause
-    throw new Error(BACKEND_UNREACHABLE)
-  }
-  if (!response.ok) {
-    const payload: unknown = await response.json().catch(() => undefined)
-    const { error, field } = (payload ?? {}) as { error?: unknown; field?: unknown }
-    if (typeof error === 'string') {
-      throw new ApiError(error, response.status, typeof field === 'string' ? field : undefined)
-    }
-    throw new Error(BACKEND_UNREACHABLE)
-  }
-  if (!response.body) throw new Error(BACKEND_UNREACHABLE)
-  const reader = response.body.getReader()
+  const streamBody = await postEventStream(
+    '/messages/stream',
+    {
+      id: body.id,
+      text: body.text,
+      apiKey: body.apiKey ?? '',
+    },
+    signal,
+  )
+  const reader = streamBody.getReader()
   const decoder = new TextDecoder()
   let buffer = ''
   let eventName = ''

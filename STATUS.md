@@ -1,7 +1,7 @@
 # Status
 
 
-> Repo layout: `apps/sky_web` (React UI), `packages/sky_core` (single embedded backend package), `packages/sky_server` (thin shelf HTTP adapter), `apps/sky_flutter` (planned Flutter client embedding `sky_core`).
+> Repo layout: `apps/sky_web` (React UI), `packages/sky_core` (single embedded backend package), `packages/sky_server` (thin shelf HTTP adapter), `apps/sky_flutter` (Flutter client embedding `sky_core`).
 ## Current behaviour
 
 - Single chat screen at `/` with four states: loading skeletons, unreachable panel
@@ -15,8 +15,11 @@
 - Bot replies render rich Markdown (GFM: headings, lists, tables, code blocks,
   blockquotes, links) with no bubble/background/border; user messages render as
   right-aligned plain-text bubbles.
-- Full-viewport Material 3-style layout with System / Light / Dark themes (persisted
-  in `localStorage`). Settings includes Appearance, Model, OpenCode Go API key, and
+- Full-viewport Material 3-style layout with System / Light / Dark themes. The
+  theme preference is stored by the backend (`GET/PATCH /api/settings`, SQLite
+  schema v5); web `localStorage` and Flutter `shared_preferences` hold only a
+  pre-paint cache. The Settings screen has loading, unreachable/Retry, and loaded
+  appearance states. Settings includes Appearance, Model, OpenCode Go API key, and
   Shortcuts cards. The theme switcher is an animated pill segmented control with a
   sliding, theme-aware thumb and stable description text that does not wrap-shift
   the layout.
@@ -25,18 +28,26 @@
   backend `field: "text"` validation under the input, and limits come from
   `GET /api/contract`. The send button is a 36px rounded square with a paper-plane
   icon; the bottom hint/counter row has been removed.
+- Settings: `GET /api/settings` returns `{theme}`; `PATCH /api/settings` accepts a
+  partial `{theme}` and validates it in the core (unknown values are 400 with
+  `field: "theme"`). The API key is kept in memory for the web session (never in `localStorage`) and
+  stored in `flutter_secure_storage` in Flutter.
 - Header count is the server's `totalMessages`; the custom Sky logo mark comes from
   the provided SVG and adapts to light mode with a neutral badge.
 - Local-only HTTP boundary: loopback bind, origin allow-list including
   `*.localhost`, JSON content-type check, 1 MiB body cap, request ids and logs.
+
+- Generated sources: `design/tokens.json` feeds web tokens and Flutter
+  `AppColors`; `contract.dart` feeds `contract/contract.json` and web
+  `contract.gen.ts`. Rule scenarios run through both the facade and HTTP.
 
 ## Known limitations
 
 - No editing, auth, or multi-user rooms.
 - Streaming is enabled by default; the client falls back to the non-streaming
   `POST /api/messages` endpoint if the stream request fails before any event.
-- Schema version is v4; startup backs up older files and migrates v1-v3 stores
-  (messages, sessions, transactions, pending_actions).
+- Schema version is v5; startup backs up older files and migrates v1-v4 stores
+  (messages, sessions, transactions, pending_actions, settings).
 - Model selection is locked to the default model until the switcher is added later.
 - Context window uses the most recent 20 messages.
 - Agent loop: bounded tool rounds (6) and total tool calls (12); reads run

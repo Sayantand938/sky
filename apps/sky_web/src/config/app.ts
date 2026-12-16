@@ -7,6 +7,5 @@ export const BACKEND_UNREACHABLE =
   'Could not reach the backend. Start it with npm run server, then retry.'
 
 export const STORAGE_KEYS = {
-  apiKey: 'sky.apiKey',
   theme: 'sky.theme',
 } as const

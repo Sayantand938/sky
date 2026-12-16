@@ -154,7 +154,8 @@ class ChatController extends ChangeNotifier {
 
     final id = _pending?.text == text ? _pending!.id : newClientId();
     _pending = (text: text, id: id);
-    final replyId = '$id-reply';
+    // Client-only streaming placeholder; the server owns the real reply id.
+    final replyId = 'pending-reply-$id';
     _streamText = '';
     _pendingReplyId = replyId;
 
@@ -205,6 +206,7 @@ class ChatController extends ChangeNotifier {
       _pending = null;
       _cancelFrameFlush();
       _pendingReplyId = null;
+      messages = messages.where((m) => m.id != replyId).toList();
       _mergeSentExchange(sent);
       notifyListeners();
     }

@@ -1,20 +1,30 @@
-/// Theme choice stored in shared_preferences (web `sky.theme` values).
-enum ThemePreference { system, light, dark }
+import 'package:sky_core/sky_core.dart' show ThemePreference;
 
+import 'tokens.g.dart';
+
+export 'package:sky_core/sky_core.dart' show ThemePreference;
+
+/// Theme choice values come from the core contract; labels/icons come from
+/// `design/tokens.json` via generated `appThemes`.
 extension ThemePreferenceX on ThemePreference {
-  /// Value written to storage, matching the web.
   String get storageValue => name;
 
-  /// Web settings label.
-  String get label => switch (this) {
-        ThemePreference.system => 'System',
-        ThemePreference.light => 'Light',
-        ThemePreference.dark => 'Dark',
-      };
-
-  static ThemePreference fromStorage(String? value) {
-    if (value == 'light') return ThemePreference.light;
-    if (value == 'dark') return ThemePreference.dark;
-    return ThemePreference.system;
+  String get label {
+    if (this == ThemePreference.system) return 'System';
+    for (final theme in appThemes) {
+      if (theme.id == name) return theme.label;
+    }
+    return name;
   }
+
+  String get icon {
+    if (this == ThemePreference.system) return 'monitor';
+    for (final theme in appThemes) {
+      if (theme.id == name) return theme.dark ? 'moon' : 'sun';
+    }
+    return 'monitor';
+  }
+
+  static ThemePreference fromStorage(String? value) =>
+      ThemePreference.tryParse(value) ?? ThemePreference.system;
 }

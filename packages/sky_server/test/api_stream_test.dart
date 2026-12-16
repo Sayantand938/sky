@@ -67,15 +67,18 @@ void main() {
     chat = DriftChatRepository(db);
     engine = _StreamEngine();
     handler = createHandler(AppServices(
-      chat: ChatService(
-        chat,
-        engine: engine,
-        actions: DriftPendingActionRepository(db),
-      ),
-      actions: ActionService(
-        actions: DriftPendingActionRepository(db),
-        messages: chat,
-        tools: const [],
+      backend: SkyBackend(
+        chat: ChatService(
+          chat,
+          engine: engine,
+          actions: DriftPendingActionRepository(db),
+        ),
+        actions: ActionService(
+          actions: DriftPendingActionRepository(db),
+          messages: chat,
+          tools: const [],
+        ),
+        settings: SettingsService(DriftSettingsRepository(db)),
       ),
     ));
   });

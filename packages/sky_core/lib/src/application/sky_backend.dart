@@ -5,8 +5,10 @@ import '../domain/chat_message.dart';
 import '../domain/reply_engine.dart';
 import 'action_response.dart';
 import 'action_service.dart';
+import '../domain/settings.dart';
 import 'api_failure.dart';
 import 'chat_service.dart';
+import 'settings_service.dart';
 
 /// Events emitted by [SkyBackend.sendMessage], mirroring the SSE stream the
 /// web adapter serves.
@@ -51,15 +53,18 @@ class SkyBackend {
   SkyBackend({
     required ChatService chat,
     required ActionService actions,
+    required SettingsService settings,
     Future<void> Function()? onClose,
     void Function(Object error, StackTrace stack)? onUnexpectedError,
   })  : _chat = chat,
         _actions = actions,
+        _settings = settings,
         _onClose = onClose,
         _onUnexpectedError = onUnexpectedError;
 
   final ChatService _chat;
   final ActionService _actions;
+  final SettingsService _settings;
   final Future<void> Function()? _onClose;
   final void Function(Object error, StackTrace stack)? _onUnexpectedError;
 
@@ -84,6 +89,15 @@ class SkyBackend {
 
   Future<ActionResponse> cancelAction(String id) =>
       _actions.cancelResponse(id);
+
+  Future<AppSettings> loadSettings() => _settings.load();
+
+  /// Null theme keeps the stored value (partial PATCH).
+  Future<AppSettings> patchSettings({String? theme}) =>
+      _settings.patch(theme: theme);
+
+  Future<AppSettings> setTheme(ThemePreference theme) =>
+      _settings.setTheme(theme);
 
   /// Streams one turn with the same validation, idempotency, storage and
   /// ordering as the HTTP SSE route.

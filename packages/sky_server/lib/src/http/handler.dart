@@ -8,19 +8,11 @@ import 'package:shelf/shelf.dart';
 import 'action_routes.dart';
 import 'chat_routes.dart';
 import 'json_response.dart';
+import 'settings_routes.dart';
 
-/// Every service, non-nullable: a forgotten one is a compile error.
+/// The typed facade, non-nullable: a forgotten dependency is a compile error.
 class AppServices {
-  AppServices({
-    SkyBackend? backend,
-    ChatService? chat,
-    ActionService? actions,
-  })  : assert(backend != null || (chat != null && actions != null)),
-        backend = backend ??
-            SkyBackend(
-              chat: chat!,
-              actions: actions!,
-            );
+  const AppServices({required this.backend});
 
   final SkyBackend backend;
 }
@@ -59,6 +51,7 @@ Handler createHandler(AppServices services) {
   final groups = <RouteGroup>[
     chatRoutes(backend),
     actionRoutes(backend),
+    settingsRoutes(backend),
   ];
 
   Future<Response> dispatch(Request request) async {
@@ -75,9 +68,7 @@ Handler createHandler(AppServices services) {
         return jsonResponse(200, {'status': 'ok'});
       }
       if (request.url.path == 'api/contract') {
-        return jsonResponse(200, {
-          'chat': backend.contract.toJson(),
-        });
+        return jsonResponse(200, contractLimits());
       }
     }
     for (final group in groups) {

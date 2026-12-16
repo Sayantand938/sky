@@ -38,6 +38,9 @@ export function App() {
         <SettingsScreen
           theme={theme.preference}
           onThemeChange={theme.setPreference}
+          themeLoading={theme.isLoading}
+          themeError={theme.loadError}
+          onRetryTheme={theme.retry}
           apiKey={settings.apiKey}
           onApiKeyChange={settings.setApiKey}
           defaultModel={chat.contract?.defaultModel ?? ''}

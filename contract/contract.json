@@ -1,0 +1,82 @@
+{
+  "types": {
+    "ChatAction": {
+      "id": "string",
+      "summary": "string",
+      "status": "PendingActionStatus",
+      "expiresAt": "string"
+    },
+    "ChatMessage": {
+      "id": "string",
+      "role": "MessageRole",
+      "text": "string",
+      "createdAt": "string",
+      "actions": "ChatAction[]?"
+    },
+    "ChatList": {
+      "messages": "ChatMessage[]",
+      "totalMessages": "number"
+    },
+    "ChatContract": {
+      "idMaxLength": "number",
+      "textMaxLength": "number",
+      "defaultModel": "string",
+      "defaultModelName": "string"
+    },
+    "ChatExchange": {
+      "userMessage": "ChatMessage",
+      "replyMessage": "ChatMessage"
+    },
+    "SentExchange": {
+      "userMessage": "ChatMessage",
+      "replyMessage": "ChatMessage",
+      "totalMessages": "number"
+    },
+    "ActionResponse": {
+      "action": "ChatAction",
+      "message": "ChatMessage?",
+      "totalMessages": "number"
+    },
+    "ApiError": {
+      "error": "string",
+      "field": "string?"
+    },
+    "ModelInfo": {
+      "id": "string",
+      "name": "string"
+    },
+    "ModelCatalog": {
+      "defaultModel": "string",
+      "models": "ModelInfo[]"
+    },
+    "AppSettings": {
+      "theme": "ThemePreference"
+    },
+    "SettingsLimits": {
+      "themeDefault": "ThemePreference",
+      "themeValues": "ThemePreference[]"
+    },
+    "Contract": {
+      "chat": "ChatContract",
+      "settings": "SettingsLimits"
+    }
+  },
+  "enums": {
+    "MessageRole": [
+      "user",
+      "bot"
+    ],
+    "PendingActionStatus": [
+      "pending",
+      "confirmed",
+      "cancelled",
+      "expired",
+      "failed"
+    ],
+    "ThemePreference": [
+      "system",
+      "light",
+      "dark"
+    ]
+  }
+}

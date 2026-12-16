@@ -38,7 +38,7 @@ export function MessageList({
       aria-live="polite"
       aria-relevant="additions"
       aria-label="Conversation"
-      className="chat-scroll h-full overflow-y-auto px-4 pb-10 pt-6 sm:px-6 sm:pb-12 sm:pt-8"
+      className="scroll-thin h-full overflow-y-auto px-4 pb-10 pt-6 sm:px-6 sm:pb-12 sm:pt-8"
     >
       <ol className="mx-auto flex w-full max-w-3xl flex-col gap-6">
         {messages.map((message) =>

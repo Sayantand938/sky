@@ -53,6 +53,15 @@ class Transactions extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+@DataClassName('SettingRow')
+class Settings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}
+
 @DataClassName('PendingActionRow')
 class PendingActions extends Table {
   TextColumn get id => text()();
@@ -70,12 +79,12 @@ class PendingActions extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Messages, Sessions, Transactions, PendingActions])
+@DriftDatabase(tables: [Messages, Sessions, Transactions, PendingActions, Settings])
 class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(NativeDatabase.memory());
   AppDatabase.file(File file) : super(NativeDatabase.createInBackground(file));
 
-  static const int currentSchemaVersion = 4;
+  static const int currentSchemaVersion = 5;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -98,6 +107,12 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 4) {
             await m.createTable(pendingActions);
+          }
+          if (from < 5) {
+            await customStatement(
+              'CREATE TABLE IF NOT EXISTS settings ('
+              'key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL)',
+            );
           }
           await _createIndexes();
           await _createView();

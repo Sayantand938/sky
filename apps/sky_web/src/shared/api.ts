@@ -50,4 +50,36 @@ export const getJson = (
   headers?: Record<string, string>,
 ) => request('GET', path, undefined, signal, headers)
 export const postJson = (path: string, body: unknown) => request('POST', path, body)
+export const patchJson = (path: string, body: unknown, signal?: AbortSignal) =>
+  request('PATCH', path, body, signal)
 export const deleteJson = (path: string) => request('DELETE', path)
+
+/** Opens an SSE response stream from a JSON POST, mapping errors like \`request\`. */
+export async function postEventStream(
+  path: string,
+  body: unknown,
+  signal?: AbortSignal,
+): Promise<ReadableStream<Uint8Array>> {
+  let response: Response
+  try {
+    response = await fetch(API_BASE + path, {
+      method: 'POST',
+      signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+  } catch (cause) {
+    if (signal?.aborted) throw cause
+    throw new Error(BACKEND_UNREACHABLE)
+  }
+  if (!response.ok) {
+    const payload: unknown = await response.json().catch(() => undefined)
+    const { error, field } = (payload ?? {}) as { error?: unknown; field?: unknown }
+    if (typeof error === 'string') {
+      throw new ApiError(error, response.status, typeof field === 'string' ? field : undefined)
+    }
+    throw new Error(BACKEND_UNREACHABLE)
+  }
+  if (!response.body) throw new Error(BACKEND_UNREACHABLE)
+  return response.body
+}

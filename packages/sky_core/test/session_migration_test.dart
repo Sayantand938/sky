@@ -77,7 +77,7 @@ void main() {
       final version = await appDb
           .customSelect('PRAGMA user_version')
           .getSingle();
-      expect(version.data.values.first, 4);
+      expect(version.data.values.first, 5);
 
       final indexes = await appDb
           .customSelect(

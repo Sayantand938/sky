@@ -65,4 +65,9 @@ class ChatPage {
 
   final List<ChatMessage> messages;
   final int totalMessages;
+
+  Map<String, Object?> toJson() => {
+        'messages': [for (final message in messages) message.toJson()],
+        'totalMessages': totalMessages,
+      };
 }

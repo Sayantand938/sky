@@ -1,49 +1,26 @@
-export type MessageRole = 'user' | 'bot'
+import type { SentExchange } from '../../shared/contract.gen'
 
-export type PendingActionStatus = 'pending' | 'confirmed' | 'cancelled' | 'expired' | 'failed'
+// Wire types are generated from the core: edit packages/sky_core/lib/src/application/contract.dart.
+export type {
+  ActionResponse,
+  ApiError,
+  AppSettings,
+  ChatAction,
+  ChatContract,
+  ChatExchange,
+  ChatList,
+  ChatMessage,
+  Contract,
+  MessageRole,
+  ModelCatalog,
+  ModelInfo,
+  PendingActionStatus,
+  SentExchange,
+  SettingsLimits,
+  ThemePreference,
+} from '../../shared/contract.gen'
 
-export interface ChatAction {
-  id: string
-  summary: string
-  status: PendingActionStatus
-  expiresAt: string
-}
-
-export interface ChatMessage {
-  id: string
-  role: MessageRole
-  text: string
-  createdAt: string
-  actions?: ChatAction[]
-}
-
-export interface ChatList {
-  messages: ChatMessage[]
-  totalMessages: number
-}
-
-export interface ChatContract {
-  idMaxLength: number
-  textMaxLength: number
-  defaultModel: string
-  defaultModelName: string
-}
-
-export interface ChatExchange {
-  userMessage: ChatMessage
-  replyMessage: ChatMessage
-}
-
-export interface SentExchange extends ChatExchange {
-  totalMessages: number
-}
-
-export interface ActionResponse {
-  action: ChatAction
-  message: ChatMessage
-  totalMessages: number
-}
-
+/** UI-only stream/controller shapes. */
 export interface SendError {
   message: string
   field?: string

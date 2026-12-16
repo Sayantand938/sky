@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sky_core/sky_core.dart';
 import 'package:sky_flutter/features/chat/chat_controller.dart';
 import 'package:sky_flutter/features/settings/settings_controller.dart';
-import 'package:sky_flutter/theme/theme_preference.dart';
 
 import 'test_support.dart';
 
@@ -204,7 +203,8 @@ void main() {
 
   test('SettingsController loads/persists theme and key; contract from facade',
       () async {
-    final api = FakeSkyApi();
+    final api = FakeSkyApi()
+      ..settings = const AppSettings(theme: ThemePreference.dark);
     final store = MemorySettingsStore(theme: 'dark', apiKey: 'k-old');
     final settings = SettingsController(api, store);
     await settings.load();

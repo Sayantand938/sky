@@ -12,7 +12,14 @@ canvas. Type `/new` in the composer to clear the conversation.
 (cd apps/sky_web && npm install)
 (cd packages/sky_core && dart pub get)
 (cd packages/sky_server && dart pub get)
-./start.sh
+just          # every gate: generated files, analyze/tests, web build/lint/contract
+just dev      # backend on 127.0.0.1:8080, frontend at https://sky.localhost
+just gen      # after editing contract.dart or design/tokens.json
+just drift    # after changing Drift tables
+```
+
+```bash
+./start.sh    # backend + Vite proxy directly
 ```
 
 ## Release
@@ -29,8 +36,12 @@ for the first release notes.
 - `apps/sky_web/` — React + Vite frontend.
 - `apps/sky_flutter/` — Flutter desktop/mobile app embedding `sky_core` (no server).
 - `packages/sky_core/` — the single backend package (domain, application,
-  infrastructure, tools, Drift DB, OpenCode Go engine).
+  infrastructure, tools, Drift DB, OpenCode Go engine, typed facade `SkyBackend`).
 - `packages/sky_server/` — thin shelf HTTP/SSE adapter and `bin/server.dart`.
+- `design/tokens.json` — colours, font, schemes and shadows for web and Flutter.
+- `contract/contract.json` — generated wire types and enum ids from the core.
+- `tool/gen-tokens.mjs` — generates web tokens and Flutter `AppColors`.
+- `justfile` — `just`, `just gen`, `just check-gen`, `just drift`, `just dev`.
 - `start.sh` — runs `sky_server` + `apps/sky_web` for development.
 
 With portless installed and trusted, the frontend is served at
@@ -44,6 +55,27 @@ PORT=8090 ./start.sh
 `start.sh` refuses busy ports, waits for `/health`, exports `SKY_PROXY_PORT` so the
 Vite proxy matches `PORT`, and stops both halves on Ctrl-C. Set `PORTLESS=0` to use
 raw Vite on `http://localhost:5173` (override with `VITE_PORT`).
+
+## Facade
+
+`SkyBackend` (exported by `package:sky_core/sky_core.dart`) is the only backend
+surface both apps use. Every HTTP route maps 1:1 to one method:
+
+| Facade method | Route |
+|---|---|
+| `loadChat()` | `GET /api/messages` |
+| `sendOnce({id, text, apiKey})` | `POST /api/messages` |
+| `sendMessage({id, text, apiKey})` — `Stream<SkyChatEvent>` | `POST /api/messages/stream` |
+| `clearConversation()` | `DELETE /api/messages` |
+| `confirmAction(id)` / `cancelAction(id)` | `POST /api/actions/:id/confirm` / `cancel` |
+| `models({apiKey})` | `GET /api/models` |
+| `loadSettings()` / `patchSettings({theme})` | `GET/PATCH /api/settings` |
+| `contract` / `contractLimits()` | `GET /api/contract` |
+| `close()` | SIGINT/SIGTERM shutdown |
+
+Flutter calls these methods directly over the embedded core (no HTTP); the
+shelf adapter only parses requests and serialises results. `message` validation
+and `SettingsService` live in `packages/sky_core/application/`.
 
 ## Environment
 
@@ -83,10 +115,25 @@ loopback and `*.localhost` browser origins are accepted.
   "chat": {
     "idMaxLength": 128,
     "textMaxLength": 2000,
-    "defaultModel": "deepseek-v4.1-flash"
+    "defaultModel": "deepseek-v4.1-flash",
+    "defaultModelName": "DeepSeek V4.1 Flash 1214"
+  },
+  "settings": {
+    "themeDefault": "system",
+    "themeValues": ["system", "light", "dark"]
   }
 }
 ```
+
+Values come from the core contract; the web app reads them at runtime rather
+than copying them into generated TypeScript.
+
+### `GET /api/settings` and `PATCH /api/settings`
+
+`GET` returns `{"theme": "system"|"light"|"dark"}`. `PATCH` accepts a partial
+body `{"theme": "<value>"}`; an absent `theme` keeps the stored value. The
+theme lives in the backend database (schema v5); client storage is only a
+pre-paint cache. Unknown values are `400` with `field: "theme"`.
 
 ### `GET /api/models`
 
@@ -210,20 +257,26 @@ fails clearly.
 
 ## Settings
 
-The Settings screen stores the OpenCode API key in browser `localStorage`
-(`sky.apiKey`). The model is fixed to DeepSeek V4.1 Flash 1214 and model
-selection is disabled for now. Leave the key empty to use the
-`OPENCODE_API_KEY` environment variable or the machine's `opencode` login.
+The Settings screen stores the theme preference in the backend (`PATCH
+/api/settings`) and caches it in `localStorage` only to avoid a flash before
+the settings response arrives. The OpenCode API key is kept in memory for the web session (never
+`localStorage`) and stored in `flutter_secure_storage` in Flutter. The model is fixed to DeepSeek V4.1 Flash 1214 and model selection
+is disabled for now. Leave the key empty to use the `OPENCODE_API_KEY`
+environment variable or the machine's `opencode` login.
 
 ## Verify
 
 ```bash
-cd packages/sky_core && dart analyze && dart test
-cd packages/sky_core && TZ=America/New_York dart test
-cd packages/sky_server && dart analyze && dart test
-cd apps/sky_web && npm run build && npm run lint && npm run check:contract
+just          # all gates below
+just gen      # regenerate contract types and design tokens
+just check-gen
 ```
 
-`check:contract` scans `apps/sky_web/src/` for copied backend limits, reply literals, or the
-default model; a clean run is a tripwire, not a proof. See `STATUS.md` for current
-behaviour and `AGENTS.md` for invariants.
+`just` runs: generated files fresh (`tool/export_contract.dart --check`,
+`tool/gen-tokens.mjs --check`, `scripts/gen-contract.mjs --check`), core and
+server `dart analyze --fatal-infos` + tests, server tests again under
+`TZ=America/New_York`, and web build + lint + `check:contract`.
+`check:contract` scans `apps/sky_web/src/` for copied backend limits, reply
+literals, or the default model; it is a tripwire, not a proof. Rule scenarios
+live in `packages/sky_core/test/scenarios/` and run through both the facade and
+HTTP. See `STATUS.md` for current behaviour and `AGENTS.md` for invariants.
