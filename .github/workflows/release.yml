@@ -205,9 +205,57 @@ jobs:
           if-no-files-found: error
           path: dist/Sky-*-android-arm64-v8a.apk
 
+  build-windows:
+    name: Build Windows app (unsigned zip)
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Verify tag matches pubspec version
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          PUB_VERSION="$(sed -n 's/^version:[[:space:]]*\([^+]*\).*/\1/p' apps/sky_flutter/pubspec.yaml | head -1)"
+          test "$VERSION" = "$PUB_VERSION" || { echo "Tag $GITHUB_REF_NAME does not match pubspec version $PUB_VERSION"; exit 1; }
+
+      - name: Build Windows release
+        run: |
+          cd apps/sky_flutter
+          flutter pub get
+          flutter build windows --release
+
+      - name: Package Windows app (unsigned zip)
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $Version = $env:GITHUB_REF_NAME -replace '^v', ''
+          $ReleaseDir = 'apps/sky_flutter/build/windows/x64/runner/Release'
+          if (-not (Test-Path "$ReleaseDir/sky.exe")) { throw "sky.exe not found in $ReleaseDir" }
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $Zip = "dist/Sky-$Version-windows-x64.zip"
+          if (Test-Path $Zip) { Remove-Item $Zip }
+          Compress-Archive -Path "$ReleaseDir/*" -DestinationPath $Zip -CompressionLevel Optimal
+          Get-Item $Zip | Select-Object Name, Length
+
+      - name: Upload Windows app
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-app
+          if-no-files-found: error
+          path: dist/Sky-*-windows-x64.zip
+
   publish:
     name: Publish GitHub Release
-    needs: [sign-android, build-linux]
+    needs: [sign-android, build-linux, build-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -227,6 +275,12 @@ jobs:
           name: linux-appimage
           path: release
 
+      - name: Download Windows app
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: windows-app
+          path: release
+
       - name: Generate checksums and publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -234,13 +288,33 @@ jobs:
           set -euo pipefail
           cd release
           ls -la
-          sha256sum Sky-*-android-arm64-v8a.apk Sky-*-linux-x86_64.AppImage > SHA256SUMS
+          sha256sum Sky-*-android-arm64-v8a.apk Sky-*-linux-x86_64.AppImage Sky-*-windows-x64.zip > SHA256SUMS
           cat SHA256SUMS
           sha256sum -c SHA256SUMS
           cd ..
-          NOTES="docs/release-notes-${GITHUB_REF_NAME}.md"
-          if [ -f "$NOTES" ]; then
-            gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --title "Sky $GITHUB_REF_NAME" --notes-file "$NOTES" --verify-tag
+          VERSION="${GITHUB_REF_NAME#v}"
+          NOTES_OUT="$(mktemp)"
+          RELEASE_NOTES="docs/release-notes-${GITHUB_REF_NAME}.md"
+          # Changelog first: extract the "## [x.y.z]" section for this tag from CHANGELOG.md.
+          # index() does a literal prefix match, so no regex escaping is involved (mawk-safe).
+          SECTION=""
+          if [ -f CHANGELOG.md ]; then
+            SECTION="$(awk -v ver="$VERSION" 'index($0, "## [" ver "]") == 1 {found=1; next} found && index($0, "## [") == 1 {exit} found {print}' CHANGELOG.md | sed -n '/[^[:space:]]/,$p')"
+          fi
+          if [ -n "$SECTION" ]; then
+            { echo "# Sky $GITHUB_REF_NAME"; echo; printf '%s\n' "$SECTION"; } > "$NOTES_OUT"
+            {
+              echo ""
+              echo "## Downloads"
+              echo "- `Sky-${VERSION}-android-arm64-v8a.apk` - Android arm64-v8a, signed with the Sky release key"
+              echo "- `Sky-${VERSION}-linux-x86_64.AppImage` - Linux x86_64 AppImage (unsigned); make executable with `chmod +x`"
+              echo "- `Sky-${VERSION}-windows-x64.zip` - Windows x64 app (unsigned); unzip and run `sky.exe`"
+              echo ""
+              echo "Verify any download with the included `SHA256SUMS`: `sha256sum -c SHA256SUMS`"
+            } >> "$NOTES_OUT"
+            gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --title "Sky $GITHUB_REF_NAME" --notes-file "$NOTES_OUT" --verify-tag
+          elif [ -f "$RELEASE_NOTES" ]; then
+            gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --title "Sky $GITHUB_REF_NAME" --notes-file "$RELEASE_NOTES" --verify-tag
           else
             gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --title "Sky $GITHUB_REF_NAME" --generate-notes --verify-tag
           fi
