@@ -67,6 +67,70 @@ class FinanceRules {
         maxLength: maxCategoryLength,
       );
 
+  /// Deterministic fallback for a newly recorded transaction whose caller
+  /// omitted a category: infer one only when the description clearly names
+  /// a known kind of spend/income, otherwise leave it uncategorized (null).
+  /// Names reuse categories already used across the codebase and tests
+  /// ('Food', 'Travel', 'Salary'); there is no seeded taxonomy to extend.
+  static String? inferCategory({
+    required TransactionType type,
+    String? description,
+  }) {
+    final text = description?.trim().toLowerCase();
+    if (text == null || text.isEmpty) return null;
+    bool mentions(List<String> keywords) => keywords.any(
+          (keyword) => RegExp(r'\b' + keyword + r'\b').hasMatch(text),
+        );
+    if (type == TransactionType.income) {
+      return mentions(const [
+        'salary',
+        'payroll',
+        'wages',
+        'wage',
+        'pay',
+        'stipend',
+      ])
+          ? 'Salary'
+          : null;
+    }
+    if (mentions(const [
+      'lunch',
+      'dinner',
+      'breakfast',
+      'brunch',
+      'coffee',
+      'groceries',
+      'grocery',
+      'food',
+      'meal',
+      'meals',
+      'snack',
+      'snacks',
+      'restaurant',
+      'cafe',
+      'tiffin',
+    ])) {
+      return 'Food';
+    }
+    if (mentions(const [
+      'cab',
+      'taxi',
+      'fuel',
+      'petrol',
+      'diesel',
+      'uber',
+      'ola',
+      'metro',
+      'bus',
+      'train',
+      'flight',
+      'rickshaw',
+    ])) {
+      return 'Travel';
+    }
+    return null;
+  }
+
   static String? normalizePerson(Object? value) =>
       _normalizeOptionalString(
         value,

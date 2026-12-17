@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart'
@@ -17,6 +19,13 @@ import 'settings_text.dart';
 /// Web `SettingsScreenProps`, field for field.
 ///
 /// Port of `apps/sky_web/src/features/settings/components/SettingsScreen.tsx`.
+/// Android has no `opencode` CLI to fall back on, so it needs a key.
+String get _apiKeyHint => defaultTargetPlatform == TargetPlatform.android
+    ? 'Kept in secure storage on this device and sent to OpenCode Go with '
+          'each message. Required to chat.'
+    : 'Kept in this computer’s keyring and sent to OpenCode Go. Leave it '
+          'empty to use the OpenCode login here.';
+
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
@@ -270,7 +279,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                               key: const ValueKey('settings-footer'),
                               padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
                               child: _bodyText(
-                                'Messages stay on this machine.',
+                                'Chats are stored on this device.',
                                 bodyStyle,
                               ),
                             ),
@@ -368,8 +377,9 @@ class _SettingsScreenState extends State<SettingsScreen>
     );
   }
 
-  Widget _bodyText(String text, TextStyle style) {
+  Widget _bodyText(String text, TextStyle style, {Key? key}) {
     return CssTextBox(
+      key: key,
       lineHeight: 19.5,
       sourceLineHeight: 20,
       fontSize: 12,
@@ -377,8 +387,9 @@ class _SettingsScreenState extends State<SettingsScreen>
     );
   }
 
-  Widget _sectionTitle(SkyColors colors, String title) {
+  Widget _sectionTitle(SkyColors colors, String title, {Key? key}) {
     return CssTextBox(
+      key: key,
       lineHeight: 22.8,
       sourceLineHeight: 23,
       fontSize: 15.2,
@@ -406,9 +417,17 @@ class _SettingsScreenState extends State<SettingsScreen>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _sectionTitle(colors, 'Appearance'),
+        _sectionTitle(
+          colors,
+          'Appearance',
+          key: const ValueKey('h2-appearance'),
+        ),
         const SizedBox(height: 4),
-        _bodyText(_themeDescription, bodyStyle),
+        _bodyText(
+          _themeDescription,
+          bodyStyle,
+          key: const ValueKey('desc-appearance'),
+        ),
       ],
     );
     final Widget switcher;
@@ -418,7 +437,14 @@ class _SettingsScreenState extends State<SettingsScreen>
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _bodyText(widget.themeError!, bodyStyle),
+          SizedBox(
+            width: double.infinity,
+            child: _bodyText(
+              widget.themeError!,
+              bodyStyle,
+              key: const ValueKey('settings-theme-error-copy'),
+            ),
+          ),
           const SizedBox(height: 8),
           SkyButton(
             key: const ValueKey('settings-theme-retry'),
@@ -429,13 +455,10 @@ class _SettingsScreenState extends State<SettingsScreen>
         ],
       );
     } else if (widget.themeLoading) {
-      switcher = Container(
-        key: const ValueKey('settings-theme-loading'),
+      switcher = const SizedBox(
+        key: ValueKey('settings-theme-loading'),
         height: 50,
-        decoration: BoxDecoration(
-          color: colors.surface3.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(999),
-        ),
+        width: double.infinity,
       );
     } else {
       switcher = _ThemeSwitcher(
@@ -482,17 +505,18 @@ class _SettingsScreenState extends State<SettingsScreen>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _sectionTitle(colors, 'Model'),
+        _sectionTitle(colors, 'Model', key: const ValueKey('h2-model')),
         const SizedBox(height: 4),
         _bodyText(
           'Sky uses the default DeepSeek model. Model switching is coming later.',
           bodyStyle,
+          key: const ValueKey('desc-model'),
         ),
       ],
     );
     final pill = Semantics(
       container: true,
-      label: 'Current model',
+      label: 'Current model, locked',
       child: Container(
         key: const ValueKey('settings-model-pill'),
         height: 44,
@@ -529,6 +553,17 @@ class _SettingsScreenState extends State<SettingsScreen>
               ),
             ),
             const SizedBox(width: 12),
+            Text(
+              'Locked',
+              key: const ValueKey('settings-model-locked'),
+              style: TextStyle(
+                color: colors.muted,
+                fontSize: 12,
+                height: 1,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(width: 6),
             SkyIcon('lock', size: 14, strokeWidth: 2, color: colors.muted),
           ],
         ),
@@ -574,16 +609,20 @@ class _SettingsScreenState extends State<SettingsScreen>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          _sectionTitle(colors, 'OpenCode Go API key'),
+          _sectionTitle(
+            colors,
+            'OpenCode Go API key',
+            key: const ValueKey('h2-api'),
+          ),
           const SizedBox(height: 4),
           Align(
             alignment: Alignment.centerLeft,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 576),
               child: _bodyText(
-                'Stored only in this browser and sent to your local backend. '
-                'Leave it empty to use the OpenCode login on this machine.',
+                _apiKeyHint,
                 bodyStyle,
+                key: const ValueKey('desc-api'),
               ),
             ),
           ),
@@ -655,11 +694,16 @@ class _SettingsScreenState extends State<SettingsScreen>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          _sectionTitle(colors, 'Shortcuts'),
+          _sectionTitle(
+            colors,
+            'Shortcuts',
+            key: const ValueKey('h2-shortcuts'),
+          ),
           const SizedBox(height: 4),
           _bodyText(
             'Keyboard controls and commands for the conversation.',
             bodyStyle,
+            key: const ValueKey('desc-shortcuts'),
           ),
           const SizedBox(height: 16),
           Container(
@@ -684,7 +728,11 @@ class _SettingsScreenState extends State<SettingsScreen>
                       children: [
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
-                          child: Text(_shortcuts[i].label, style: dtStyle),
+                          child: Text(
+                            _shortcuts[i].label,
+                            key: ValueKey('dt$i'),
+                            style: dtStyle,
+                          ),
                         ),
                         const Spacer(),
                         const SizedBox(width: 16),

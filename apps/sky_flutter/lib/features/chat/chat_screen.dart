@@ -55,6 +55,7 @@ class ChatScreen extends StatelessWidget {
     final isSm = context.atLeast(Breakpoints.sm);
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     return SkyMaterialSurface(
+      key: const ValueKey('chat-surface'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -62,6 +63,8 @@ class ChatScreen extends StatelessWidget {
             isLoading: isLoading,
             offline: loadError != null,
             totalMessages: totalMessages,
+            isSending: isSending,
+            visibleMessageCount: messages.length,
             onOpenSettings: onOpenSettings,
           ),
           Expanded(
@@ -78,6 +81,7 @@ class ChatScreen extends StatelessWidget {
             ),
           ),
           Padding(
+            key: const ValueKey('footer'),
             padding: EdgeInsets.only(
               left: isSm ? 24 : 16,
               right: isSm ? 24 : 16,
@@ -104,12 +108,18 @@ class _Header extends StatelessWidget {
     required this.isLoading,
     required this.offline,
     required this.totalMessages,
+    required this.isSending,
+    required this.visibleMessageCount,
     required this.onOpenSettings,
   });
 
   final bool isLoading;
   final bool offline;
   final int totalMessages;
+  final bool isSending;
+
+  /// Length of the visible message list, including optimistic bubbles.
+  final int visibleMessageCount;
   final VoidCallback onOpenSettings;
 
   @override
@@ -117,16 +127,30 @@ class _Header extends StatelessWidget {
     final colors = context.sky;
     final isSm = context.atLeast(Breakpoints.sm);
     final topInset = MediaQuery.paddingOf(context).top;
+    // The loaded state has no connectivity probe behind it (it only
+    // means the conversation loaded); the parity-matching word is
+    // 'Online', and the semantics label spells out 'Sky is ready'.
     final connection = isLoading
         ? 'Connecting…'
         : offline
         ? 'Offline'
         : 'Online';
+    final statusLabel = isLoading
+        ? 'Connecting to Sky'
+        : offline
+        ? 'Sky is offline'
+        : 'Sky is ready';
+    // totalMessages counts persisted messages only. While sending, the
+    // visible list also holds the optimistic user bubble (plus its reply
+    // placeholder), so count that user bubble until it persists.
+    final pendingUser = isSending && visibleMessageCount > totalMessages
+        ? 1
+        : 0;
     final countLabel = isLoading
         ? 'Loading'
         : offline
         ? 'Offline'
-        : messageCountLabel(totalMessages);
+        : messageCountLabel(totalMessages + pendingUser);
     final dotColor = isLoading
         ? colors.muted
         : offline
@@ -137,6 +161,7 @@ class _Header extends StatelessWidget {
         : null;
 
     return Container(
+      key: const ValueKey('header'),
       foregroundDecoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
@@ -167,54 +192,72 @@ class _Header extends StatelessWidget {
                       child: Row(
                         children: [
                           ExcludeSemantics(
-                            child: const SkyBrandBadge(size: 36, logoSize: 20),
+                            child: const SkyBrandBadge(
+                              key: ValueKey('header-brand'),
+                              size: 36,
+                              logoSize: 20,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Sky',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    height: 1,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: -0.16,
-                                    color: colors.ink,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Row(
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: IntrinsicWidth(
+                                child: Column(
                                   mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
                                   children: [
-                                    ExcludeSemantics(
-                                      child: Container(
-                                        width: 6,
-                                        height: 6,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: dotColor,
-                                          border: dotBorder,
-                                        ),
+                                    Text(
+                                      'Sky',
+                                      key: const ValueKey('header-title'),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        height: 1,
+                                        fontWeight: FontWeight.w600,
+                                        letterSpacing: -0.16,
+                                        color: colors.ink,
                                       ),
                                     ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      connection,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        height: 1,
-                                        fontWeight: FontWeight.w500,
-                                        color: colors.muted,
+                                    const SizedBox(height: 6),
+                                    Semantics(
+                                      container: true,
+                                      label: statusLabel,
+                                      child: ExcludeSemantics(
+                                        child: Row(
+                                          key: const ValueKey('header-status'),
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            ExcludeSemantics(
+                                              child: Container(
+                                                width: 6,
+                                                height: 6,
+                                                decoration: BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  color: dotColor,
+                                                  border: dotBorder,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Text(
+                                              connection,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                height: 1,
+                                                fontWeight: FontWeight.w500,
+                                                color: colors.muted,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -222,9 +265,10 @@ class _Header extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Container(
+                                key: const ValueKey('header-count'),
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 13,
-                                  vertical: 7,
+                                  horizontal: 12,
+                                  vertical: 6,
                                 ),
                                 decoration: BoxDecoration(
                                   color: colors.surface2,
@@ -249,6 +293,7 @@ class _Header extends StatelessWidget {
                               ),
                               const SizedBox(width: 4),
                               SkyButton(
+                                key: const ValueKey('header-settings'),
                                 variant: SkyButtonVariant.ghost,
                                 size: SkyButtonSize.iconSm,
                                 semanticLabel: 'Open settings',
@@ -304,17 +349,51 @@ class _ChatBody extends StatelessWidget {
       return Semantics(
         liveRegion: true,
         child: _CenteredScroll(
+          key: const ValueKey('chat-offline'),
           child: _OfflineState(message: loadError!, onRetry: onRetry),
         ),
       );
     }
     if (isLoading) return const _LoadingSkeleton();
     if (messages.isEmpty) {
-      return _CenteredScroll(
-        child: _EmptyState(
-          isSending: isSending,
-          onSendHello: () => onSend('hello'),
-        ),
+      final emptyGroup = _EmptyState(
+        isSending: isSending,
+        onSendHello: () => onSend('hello'),
+      );
+      final examples = _ExamplesBlock(
+        isSending: isSending,
+        onSendExample: onSend,
+      );
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          // Short windows: flow the examples under the group inside the
+          // scroll area so they cannot cover Say hello. Tall windows:
+          // anchor them above the composer as an overlay, which keeps
+          // the centered group's parity landmarks pixel-identical.
+          if (constraints.maxHeight < 640) {
+            return _CenteredScroll(
+              key: const ValueKey('chat-empty'),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [emptyGroup, const SizedBox(height: 16), examples],
+              ),
+            );
+          }
+          return Stack(
+            children: [
+              _CenteredScroll(
+                key: const ValueKey('chat-empty'),
+                child: emptyGroup,
+              ),
+              Positioned(
+                left: 24,
+                right: 24,
+                bottom: 24,
+                child: Align(alignment: Alignment.center, child: examples),
+              ),
+            ],
+          );
+        },
       );
     }
     return MessageList(
@@ -328,7 +407,7 @@ class _ChatBody extends StatelessWidget {
 }
 
 class _CenteredScroll extends StatefulWidget {
-  const _CenteredScroll({required this.child});
+  const _CenteredScroll({super.key, required this.child});
 
   final Widget child;
 
@@ -447,11 +526,17 @@ class _EmptyState extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         ExcludeSemantics(
-          child: const SkyBrandBadge(size: 56, logoSize: 32, elevation: 2),
+          child: const SkyBrandBadge(
+            key: ValueKey('chat-empty-logo'),
+            size: 56,
+            logoSize: 32,
+            elevation: 2,
+          ),
         ),
         const SizedBox(height: 20),
         Text(
           'No messages yet.',
+          key: const ValueKey('chat-empty-title'),
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: isSm ? 28 : 24,
@@ -466,17 +551,70 @@ class _EmptyState extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 384),
           child: Text(
             'Ask Sky anything to get started.',
+            key: const ValueKey('chat-empty-body'),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, height: 1.625, color: colors.muted),
           ),
         ),
         const SizedBox(height: 24),
         SkyButton(
+          key: const ValueKey('chat-empty-say-hello'),
           variant: SkyButtonVariant.primary,
           label: isSending ? 'Sending…' : 'Say hello',
           onPressed: isSending ? null : () => unawaited(onSendHello()),
         ),
       ],
+    );
+  }
+}
+
+/// Read-only example prompts anchored above the composer in the empty
+/// state, so a first-run user can see what Sky does (ledger, sessions,
+/// summaries) without guessing. A sibling overlay of the centered
+/// scroll area, keeping the empty-state parity landmarks unchanged.
+class _ExamplesBlock extends StatelessWidget {
+  const _ExamplesBlock({required this.isSending, required this.onSendExample});
+
+  final bool isSending;
+  final Future<bool> Function(String text) onSendExample;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.sky;
+    // Read-only prompts a first-run user can tap to see what Sky does.
+    const examples = <String>[
+      'Show spending by category',
+      'Summarize my money this month',
+      'What can you track for me?',
+    ];
+    Widget exampleButton(int index) => SkyButton(
+      key: ValueKey('chat-empty-example-${index + 1}'),
+      variant: SkyButtonVariant.secondary,
+      label: examples[index],
+      onPressed: isSending
+          ? null
+          : () => unawaited(onSendExample(examples[index])),
+    );
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 384),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          exampleButton(0),
+          const SizedBox(height: 8),
+          exampleButton(1),
+          const SizedBox(height: 8),
+          exampleButton(2),
+          const SizedBox(height: 16),
+          Text(
+            '/new starts a fresh chat',
+            key: const ValueKey('chat-empty-new-command-hint'),
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, height: 1.5, color: colors.muted),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -489,6 +627,7 @@ class _LoadingSkeleton extends StatelessWidget {
     final colors = context.sky;
     final isSm = context.atLeast(Breakpoints.sm);
     return Semantics(
+      key: const ValueKey('chat-loading'),
       label: 'Loading conversation',
       container: true,
       child: ClipRect(

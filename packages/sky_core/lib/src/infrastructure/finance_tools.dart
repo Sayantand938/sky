@@ -54,12 +54,17 @@ class FinanceTools {
         final amountMinor = FinanceRules.parseAmountMinor(
           arguments['amountMinor'],
         );
-        final category = FinanceRules.normalizeCategory(arguments['category']);
         final person = FinanceRules.normalizePerson(arguments['person']);
         final place = FinanceRules.normalizePlace(arguments['place']);
         final method = FinanceRules.parseMethod(arguments['method']);
         final description =
             FinanceRules.normalizeDescription(arguments['description']);
+        final category =
+            FinanceRules.normalizeCategory(arguments['category']) ??
+                FinanceRules.inferCategory(
+                  type: type,
+                  description: description,
+                );
         final tags = FinanceRules.normalizeTags(arguments['tags']);
         final now = _nowUtc();
         final rawOccurredAt = arguments['occurredAt'];
@@ -325,6 +330,4 @@ class FinanceTools {
         }
         return jsonEncode(result);
       });
-
-
 }

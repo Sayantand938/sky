@@ -109,8 +109,12 @@ class _EngineSupport {
         'seconds (for example CAST(strftime(\'%s\', occurred_at) AS INTEGER)) '
         'or apply ROUND before boundary comparisons instead of raw fractional '
         'julianday values, to avoid floating-point errors at bucket boundaries. '
-        'Categories, person, place, method, description, and tags are '
-        'free-text and optional; do not force fields the user did not mention. '
+        'When recording a transaction, always pass a category when one is '
+        'obvious from the request (for example Food for lunch or groceries, '
+        'Travel for a cab or fuel, Salary for salary); do not leave obvious '
+        'expenses uncategorized. Categories, person, place, method, '
+        'description, and tags are free-text and optional; do not force '
+        'fields the user did not mention. '
         'Never invent transaction, session, or document ids. '
         'Deletes are never executed directly: calling a delete op asks the user '
         'to confirm with a button. Do not ask for confirmation in text first; '
@@ -163,9 +167,7 @@ class _EngineSupport {
       final names = tools.map((tool) => tool.name).join(', ');
       parts.add(
         'You have server-side tools: $names. '
-        'Use the documents tool (ops list, search, read) when the user asks '
-        'about their documents, notes, files or stored material; look before '
-        'answering and never invent document contents. '
+        '${tools.any((tool) => tool.name == 'documents') ? 'Use the documents tool (ops list, search, read) when the user asks about their documents, notes, files or stored material; look before answering and never invent document contents. ' : 'Reading PDFs and documents, and editing documents, are not available yet. If asked, or when listing what you can do, say those features are coming later and do not offer to do them now. '}'
         'Use the timer tool ops start, stop, update, list, delete for timed '
         'sessions. '
         '$financeGuidance '
@@ -261,9 +263,7 @@ class _EngineSupport {
       lines.add('- Recent transactions: $recent');
     }
     final docs = snapshot.documents;
-    if (snapshot.documentCount == 0) {
-      lines.add('- Documents (0): none');
-    } else {
+    if (snapshot.documentCount > 0) {
       final shown = docs.take(AppConfig.snapshotDocumentsShown).join(', ');
       final extra = docs.length < snapshot.documentCount ? ', …' : '';
       lines.add('- Documents (${snapshot.documentCount}): $shown$extra');

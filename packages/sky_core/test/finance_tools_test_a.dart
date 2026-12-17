@@ -110,6 +110,41 @@ void _registerFinanceCore() {
     expect(tx['updatedAt'], '2026-01-01T10:00:00.000Z');
   });
 
+  test('record without category infers it from description keywords', () async {
+    final lunch = _transaction(await recordExpense(25000, extra: {
+      'method': 'cash',
+      'description': 'Spent on lunch',
+    }));
+    expect(lunch['category'], 'Food');
+    final stored = await repository.findById(lunch['id'] as String);
+    expect(stored!.category, 'Food');
+
+    final cab = _transaction(await recordExpense(30000, extra: {
+      'description': 'Cab fare',
+    }));
+    expect(cab['category'], 'Travel');
+
+    final salary = _transaction(await call('record_income', {
+      'amountMinor': 5000000,
+      'description': 'Monthly salary',
+    }));
+    expect(salary['category'], 'Salary');
+  });
+
+  test('record keeps explicit category and leaves unmatched uncategorized',
+      () async {
+    final explicit = _transaction(await recordExpense(25000, extra: {
+      'category': 'Snacks',
+      'description': 'Lunch snacks',
+    }));
+    expect(explicit['category'], 'Snacks');
+
+    final unmatched = _transaction(await recordExpense(25000, extra: {
+      'description': 'Bought a notebook',
+    }));
+    expect(unmatched['category'], isNull);
+  });
+
   test('validation errors return error JSON without throwing', () async {
     for (final bad in [0, -1, -100, 10.5, '25050', true, null]) {
       final result = await call('record_expense', {'amountMinor': bad});

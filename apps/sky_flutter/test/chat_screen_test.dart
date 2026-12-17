@@ -147,8 +147,8 @@ void main() {
     expect(api.sent.single.text, 'hello');
     expect(find.text('hello'), findsOneWidget);
     expect(_waitingForSky(), findsOneWidget);
-    expect(find.text('0 messages'), findsOneWidget);
-    expect(_composerField(tester).enabled, isFalse);
+    expect(find.text('1 message'), findsOneWidget);
+    expect(_composerField(tester).enabled, isTrue);
     expect(tester.widget<SkyButton>(_sendButton()).onPressed, isNull);
     expect(_composerField(tester).controller!.text, isEmpty);
 
@@ -250,6 +250,17 @@ void main() {
     expect(find.text('2 messages'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '  /new  ');
     await _pressEnter(tester);
+    await tester.pumpAndSettle();
+    expect(clears, 0, reason: 'nothing is erased before confirming');
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(clears, 0);
+    expect(find.text('2 messages'), findsOneWidget);
+    expect(_composerField(tester).controller!.text, '  /new  ');
+
+    await _pressEnter(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete chat'));
     await tester.pumpAndSettle();
     expect(clears, 1);
     expect(find.text('0 messages'), findsOneWidget);
@@ -497,7 +508,7 @@ void main() {
     await tester.pump();
     expect(find.text('Sending…'), findsOneWidget);
     expect(find.text('Say hello'), findsNothing);
-    expect(_composerField(tester).enabled, isFalse);
+    expect(_composerField(tester).enabled, isTrue);
     expect(tester.widget<SkyButton>(_sendButton()).onPressed, isNull);
   });
 

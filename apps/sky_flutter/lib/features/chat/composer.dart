@@ -14,6 +14,7 @@ import 'package:sky_core/sky_core.dart';
 import '../../shared/ui/sky_button.dart';
 import '../../shared/ui/sky_icon.dart';
 import '../../theme/app_theme.dart';
+import 'clear_chat_dialog.dart';
 
 const _newChatCommand = '/new';
 
@@ -46,12 +47,16 @@ class _ComposerState extends State<Composer> {
   bool _shellFocused = false;
   bool _shouldRefocus = false;
   bool _submitting = false;
+  bool _isEmpty = true;
+  ApiFailure? _dismissedError;
 
   bool get _unavailable => widget.disabled || widget.isSending;
+  bool get _fieldDisabled => widget.disabled;
 
   @override
   void initState() {
     super.initState();
+    _draft.addListener(_onDraftChanged);
     if (widget.error?.field == 'text') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _focusNode.requestFocus();
@@ -72,26 +77,60 @@ class _ComposerState extends State<Composer> {
         if (mounted) _focusNode.requestFocus();
       });
     }
+    if (!identical(newError, oldError)) {
+      _dismissedError = null;
+    }
     final wasUnavailable = oldWidget.disabled || oldWidget.isSending;
     final nowUnavailable = _unavailable;
     if (!nowUnavailable && wasUnavailable) {
       _flushRefocus();
     }
+    final sendingFinished = oldWidget.isSending && !widget.isSending;
+    final enablingFinished = oldWidget.disabled && !widget.disabled;
+    if ((sendingFinished || enablingFinished) && !widget.disabled) {
+      _scheduleFocus();
+    }
   }
 
-  void _flushRefocus() {
-    if (!_shouldRefocus || _unavailable) return;
-    _shouldRefocus = false;
+  void _scheduleFocus() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focusNode.requestFocus();
     });
   }
 
+  void _flushRefocus() {
+    if (!_shouldRefocus || _unavailable) return;
+    _shouldRefocus = false;
+    _scheduleFocus();
+  }
+
+  void _onDraftChanged() {
+    final isEmpty = _draft.text.isEmpty;
+    if (isEmpty != _isEmpty && mounted) {
+      setState(() => _isEmpty = isEmpty);
+    }
+  }
+
+  void _onTextChanged(String value) {
+    if (value.isNotEmpty &&
+        widget.error != null &&
+        !identical(widget.error, _dismissedError)) {
+      setState(() => _dismissedError = widget.error);
+    }
+  }
+
   Future<void> _submit() async {
     if (_unavailable || _submitting) return;
+    _dismissedError = null;
     _submitting = true;
     try {
       if (_draft.text.trim() == _newChatCommand) {
+        final confirmed = await confirmClearChat(context);
+        if (!mounted) return;
+        if (!confirmed) {
+          _focusNode.requestFocus();
+          return;
+        }
         final cleared = await widget.onNew();
         if (!mounted) return;
         if (cleared) {
@@ -104,7 +143,7 @@ class _ComposerState extends State<Composer> {
       _draft.clear();
       final sent = await widget.onSend(outgoing);
       if (!mounted) return;
-      if (!sent) {
+      if (!sent && _draft.text.isEmpty) {
         _draft.value = TextEditingValue(
           text: outgoing,
           selection: TextSelection.collapsed(offset: outgoing.length),
@@ -134,6 +173,7 @@ class _ComposerState extends State<Composer> {
 
   @override
   void dispose() {
+    _draft.removeListener(_onDraftChanged);
     _draft.dispose();
     _focusNode.dispose();
     super.dispose();
@@ -143,9 +183,11 @@ class _ComposerState extends State<Composer> {
   Widget build(BuildContext context) {
     final colors = context.sky;
     final unavailable = _unavailable;
-    final invalid = widget.error?.field == 'text';
+    final fieldDisabled = _fieldDisabled;
+    final rawError = widget.error;
+    final error = identical(rawError, _dismissedError) ? null : rawError;
+    final invalid = error?.field == 'text';
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final error = widget.error;
 
     final textStyle = TextStyle(
       fontSize: 0.93 * 16,
@@ -158,17 +200,20 @@ class _ComposerState extends State<Composer> {
       canRequestFocus: false,
       onKeyEvent: _onTextFieldKey,
       child: ConstrainedBox(
+        key: const ValueKey('composer-input'),
         constraints: const BoxConstraints(minHeight: 36, maxHeight: 160),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           child: Material(
             type: MaterialType.transparency,
             child: Opacity(
-              opacity: unavailable ? 0.6 : 1,
+              opacity: fieldDisabled ? 0.6 : 1,
               child: TextField(
                 controller: _draft,
                 focusNode: _focusNode,
-                enabled: !unavailable,
+                autofocus: true,
+                onChanged: _onTextChanged,
+                enabled: !fieldDisabled,
                 maxLines: null,
                 minLines: 1,
                 maxLength: widget.maxLength,
@@ -194,6 +239,7 @@ class _ComposerState extends State<Composer> {
     );
 
     final shell = AnimatedContainer(
+      key: const ValueKey('composer-shell'),
       duration: reduceMotion
           ? Duration.zero
           : const Duration(milliseconds: 160),
@@ -213,13 +259,17 @@ class _ComposerState extends State<Composer> {
             children: [
               Expanded(child: field),
               const SizedBox(width: 8),
-              SkyButton(
-                variant: SkyButtonVariant.primary,
-                size: SkyButtonSize.icon,
-                shape: SkyButtonShape.soft,
-                semanticLabel: 'Send message',
-                onPressed: unavailable ? null : () => unawaited(_submit()),
-                child: const SkyIcon('send', size: 16, strokeWidth: 2.2),
+              Opacity(
+                opacity: !unavailable && _isEmpty ? 0.4 : 1,
+                child: SkyButton(
+                  key: const ValueKey('composer-send'),
+                  variant: SkyButtonVariant.primary,
+                  size: SkyButtonSize.icon,
+                  shape: SkyButtonShape.soft,
+                  semanticLabel: 'Send message',
+                  onPressed: unavailable ? null : () => unawaited(_submit()),
+                  child: const SkyIcon('send', size: 16, strokeWidth: 2.2),
+                ),
               ),
             ],
           ),
@@ -232,6 +282,7 @@ class _ComposerState extends State<Composer> {
                 bottom: 2,
               ),
               child: Semantics(
+                key: const ValueKey('composer-error'),
                 liveRegion: true,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,7 +336,7 @@ class _ComposerState extends State<Composer> {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 768),
-        child: Opacity(opacity: unavailable ? 0.8 : 1, child: outlined),
+        child: Opacity(opacity: fieldDisabled ? 0.8 : 1, child: outlined),
       ),
     );
   }

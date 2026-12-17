@@ -24,7 +24,11 @@ class FinanceTool implements OperationTool {
       'Finance in INR with integer paise. Ops: record_expense/record_income '
       '(amountMinor required), update/delete/restore (id required), list '
       '(filters), balance (from/to), summarize (groupBy required: category, '
-      'person, place, method, month, day; UTC buckets).';
+      'person, place, method, month, day; UTC buckets). On record, always '
+      'pass category when one is obvious from the request (for example '
+      'Food for lunch/groceries, Travel for cab/fuel, Salary for salary); '
+      'an omitted category is inferred from description keywords when '
+      'they match.';
 
   @override
   Map<String, Object?> get parameters => {
@@ -45,7 +49,11 @@ class FinanceTool implements OperationTool {
           },
           'category': {
             'type': ['string', 'null'],
-            'description': 'Optional category; null/blank clears on update.',
+            'description':
+                'Category; always pass when obvious from the request '
+                    '(e.g. Food for lunch/groceries, Travel for cab/fuel, '
+                    'Salary for salary). On record, an omitted category is '
+                    'inferred from description; null/blank clears on update.',
           },
           'person': {
             'type': ['string', 'null'],
