@@ -8,6 +8,19 @@ See `docs/releasing.md`.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-17
+
+### Added
+
+- Windows x64 app: unsigned `Sky-0.2.0-windows-x64.zip` (unzip and run
+  `sky.exe`) - third release artifact alongside the signed Android arm64 APK
+  and the Linux AppImage. Adds the Flutter Windows platform scaffold.
+- Push/PR CI (`.github/workflows/ci.yml`) and changelog-driven GitHub
+  Release notes (`CHANGELOG.md`, see `docs/releasing.md`).
+
+Android signing is unchanged from 0.1.0 (same release key), so direct-APK
+updates from 0.1.0 install in place.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added
