@@ -26,8 +26,7 @@ class _MemoryChatRepository implements ChatRepository {
   @override
   Future<ChatExchange?> findExchange(String userId) async {
     final user = messages.where((m) => m.id == userId).firstOrNull;
-    final reply =
-        messages.where((m) => m.id == '$userId-reply').firstOrNull;
+    final reply = messages.where((m) => m.id == '$userId-reply').firstOrNull;
     if (user == null || reply == null) return null;
     return ChatExchange(userMessage: user, replyMessage: reply);
   }
@@ -56,6 +55,16 @@ class _MemoryChatRepository implements ChatRepository {
   Future<void> deleteAll() async {
     messages.clear();
   }
+}
+
+class _MemorySettingsRepository implements SettingsRepository {
+  final Map<String, String> values = {};
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
 }
 
 class _FakeEngine implements ReplyEngine {
@@ -101,6 +110,27 @@ void main() {
       engine: engine,
       now: () => DateTime.utc(2026, 12, 15, 10, 0, tick++),
     );
+  });
+
+  test('passes the stored settings model to the engine', () async {
+    final settings = _MemorySettingsRepository()..values['model'] = 'museEmber';
+    final modelService = ChatService(
+      repository,
+      engine: engine,
+      settings: settings,
+    );
+    await modelService.send(id: 'm-model', text: 'hello');
+    expect(engine.lastModel, 'muse-ember-1.1');
+  });
+
+  test('passes the default DeepSeek model when nothing is stored', () async {
+    final modelService = ChatService(
+      repository,
+      engine: engine,
+      settings: _MemorySettingsRepository(),
+    );
+    await modelService.send(id: 'm-default', text: 'hello');
+    expect(engine.lastModel, 'deepseek-v4.1-flash');
   });
 
   test('sends history to the engine and persists both messages', () async {

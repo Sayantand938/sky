@@ -10,6 +10,7 @@ import '../domain/context_snapshot.dart';
 import '../domain/pending_action.dart';
 import '../domain/receipt_formatter.dart';
 import '../domain/reply_engine.dart';
+import '../domain/settings.dart';
 
 part 'engine_support.dart';
 part 'engine_streaming.dart';
@@ -104,8 +105,10 @@ class OpenCodeGoReplyEngine implements ReplyEngine {
       sink: sink,
       callModel: (conversation, {required allowTools, onText}) async {
         final stream = onText != null;
+        final effort = ChatModel.fromId(chosenModel)?.effort;
         final payload = <String, Object?>{
           'model': chosenModel,
+          if (effort != null) 'reasoning_effort': effort,
           'messages': conversation,
           'stream': stream,
           if (stream) 'stream_options': {'include_usage': true},

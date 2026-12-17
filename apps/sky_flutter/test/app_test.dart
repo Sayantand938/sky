@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sky_flutter/app.dart';
 import 'package:sky_flutter/data/sky_api.dart';
+import 'package:sky_flutter/shared/ui/sky_markdown.dart';
 
 import 'test_support.dart';
 
@@ -29,6 +31,60 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump();
     expect(api.closed, isTrue);
+  });
+
+  testWidgets('system Back leaves Settings instead of closing the app', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      SkyApp(
+        openBackend: () async => FakeSkyApi(),
+        settingsStore: MemorySettingsStore(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('header-settings')));
+    await tester.pumpAndSettle();
+    expect(find.text('Appearance'), findsOneWidget);
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(find.text('Appearance'), findsNothing);
+    expect(find.text('No messages yet.'), findsOneWidget);
+  });
+
+  testWidgets('a wide table scrolls sideways without splitting words', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      testApp(
+        const SkyMarkdown(
+          '| Date | Amount | Type | Category | Method | Place |\n'
+          '|---|---|---|---|---|---|\n'
+          '| 2026-12-16 | ₹40,000.00 | income | salary | unspecified | — |',
+        ),
+      ),
+    );
+    final table = tester.getSize(find.byType(Table));
+    expect(table.width, greaterThan(360));
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is SingleChildScrollView && w.scrollDirection == Axis.horizontal,
+      ),
+      findsOneWidget,
+    );
+
+    final before = tester.getTopLeft(find.byType(Table)).dx;
+    await tester.drag(
+      find.byType(Table),
+      const Offset(-200, 0),
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byType(Table)).dx, lessThan(before));
   });
 
   testWidgets('startup failure shows the error and Retry opens the backend', (

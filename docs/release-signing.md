@@ -44,7 +44,7 @@ environment exists.
 1. Bump `version` in `apps/sky_flutter/pubspec.yaml` and optionally add
    `docs/release-notes-v<version>.md`.
 2. Commit and push `master`.
-3. Push a matching tag, e.g. `git tag v0.1.1 && git push origin v0.1.1`.
+3. Push a matching tag, e.g. `git tag v1.0.0 && git push origin v1.0.0`.
 4. The `Release` workflow runs tests, builds the unsigned Android arm64 APK and
    Linux AppImage, then signs the APK after approval on
    `release-sky-android`.

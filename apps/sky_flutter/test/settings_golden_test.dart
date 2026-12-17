@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sky_core/sky_core.dart' show ChatContract;
+import 'package:sky_core/sky_core.dart' show ChatModel;
 import 'package:sky_flutter/features/settings/settings_screen.dart';
 import 'package:sky_flutter/theme/app_theme.dart';
 import 'package:sky_flutter/theme/theme_preference.dart';
@@ -35,8 +35,8 @@ Future<void> _pumpSettings(
             onRetryTheme: () {},
             apiKey: apiKey,
             onApiKeyChange: (_) {},
-            defaultModel: ChatContract.current.defaultModel,
-            defaultModelName: ChatContract.current.defaultModelName,
+            model: ChatModel.deepseekFlash,
+            onModelChange: (_) {},
             onBack: () {},
           ),
         ),

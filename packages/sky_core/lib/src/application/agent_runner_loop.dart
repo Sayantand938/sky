@@ -65,7 +65,7 @@ final totalWatch = Stopwatch()..start();
           'Here is what was prepared:',
       for (final action in parkedActions)
         if (action.summary.trim().isNotEmpty) action.summary.trim(),
-    ].join('\n');
+    ].join('\n\n');
   }
 
   try {
@@ -543,7 +543,8 @@ final totalWatch = Stopwatch()..start();
         }
       }
       return AgentRunResult(
-        text: lines.join('\n'),
+        // Blank line between receipts: Markdown folds single newlines.
+        text: lines.join('\n\n'),
         calls: List.unmodifiable(callStats),
         toolCallsUsed: toolCallsUsed,
         budgetExhausted: budgetExhausted,

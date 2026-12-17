@@ -4,6 +4,7 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 core := "packages/sky_core"
 server := "packages/sky_server"
 web := "apps/sky_web"
+flutter := "apps/sky_flutter"
 
 # Run every gate (the "done" check for any change).
 default: gates
@@ -18,7 +19,7 @@ gen:
 drift:
     cd {{core}} && dart run build_runner build -d
 
-gates: check-gen core server web
+gates: check-gen core server web flutter
 
 # Fail when a generated file is older than its source.
 check-gen:
@@ -35,6 +36,9 @@ server:
 
 web:
     cd {{web}} && npm run build && npm run lint && npm run check:contract
+
+flutter:
+    cd {{flutter}} && flutter analyze && flutter test
 
 # Backend + frontend (portless when installed).
 dev:

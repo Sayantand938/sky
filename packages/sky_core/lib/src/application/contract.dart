@@ -48,10 +48,12 @@ const wireTypes = <String, Map<String, String>>{
   'ApiError': {'error': 'string', 'field': 'string?'},
   'ModelInfo': {'id': 'string', 'name': 'string'},
   'ModelCatalog': {'defaultModel': 'string', 'models': 'ModelInfo[]'},
-  'AppSettings': {'theme': 'ThemePreference'},
+  'AppSettings': {'theme': 'ThemePreference', 'model': 'ChatModel'},
   'SettingsLimits': {
     'themeDefault': 'ThemePreference',
     'themeValues': 'ThemePreference[]',
+    'modelDefault': 'ChatModel',
+    'modelValues': 'ChatModel[]',
   },
   'Contract': {'chat': 'ChatContract', 'settings': 'SettingsLimits'},
 };
@@ -65,6 +67,7 @@ Map<String, List<String>> wireEnums() => {
       'ThemePreference': [
         for (final theme in ThemePreference.values) theme.name,
       ],
+      'ChatModel': [for (final model in ChatModel.values) model.name],
     };
 
 /// Body of `GET /api/contract`. Values stay runtime data: the web app reads

@@ -3,6 +3,7 @@ import { ChatScreen } from '../features/chat/components/ChatScreen'
 import { useChat } from '../features/chat/useChat'
 import { SettingsScreen } from '../features/settings/components/SettingsScreen'
 import { useSettings } from '../features/settings/useSettings'
+import { useModel } from '../features/settings/useModel'
 import { useTheme } from '../features/settings/useTheme'
 
 type Screen = 'chat' | 'settings'
@@ -11,6 +12,7 @@ export function App() {
   const settings = useSettings()
   const chat = useChat({ apiKey: settings.apiKey })
   const theme = useTheme()
+  const modelState = useModel()
   const [screen, setScreen] = useState<Screen>('chat')
   const showSettings = screen === 'settings'
 
@@ -43,8 +45,9 @@ export function App() {
           onRetryTheme={theme.retry}
           apiKey={settings.apiKey}
           onApiKeyChange={settings.setApiKey}
-          defaultModel={chat.contract?.defaultModel ?? ''}
-          defaultModelName={chat.contract?.defaultModelName ?? ''}
+          model={modelState.model}
+          onModelChange={modelState.setModel}
+          modelError={modelState.error}
           onBack={() => setScreen('chat')}
         />
       )}

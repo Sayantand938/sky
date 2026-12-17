@@ -92,12 +92,15 @@ class SkyBackend {
 
   Future<AppSettings> loadSettings() => _settings.load();
 
-  /// Null theme keeps the stored value (partial PATCH).
-  Future<AppSettings> patchSettings({String? theme}) =>
-      _settings.patch(theme: theme);
+  /// Null fields keep stored values (partial PATCH).
+  Future<AppSettings> patchSettings({String? theme, String? model}) =>
+      _settings.patch(theme: theme, model: model);
 
   Future<AppSettings> setTheme(ThemePreference theme) =>
       _settings.setTheme(theme);
+
+  Future<AppSettings> setModel(ChatModel model) =>
+      _settings.setModel(model);
 
   /// Streams one turn with the same validation, idempotency, storage and
   /// ordering as the HTTP SSE route.

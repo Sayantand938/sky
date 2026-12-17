@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 // flutter_markdown_plus still reads package:flutter/material.dart's Theme.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart' as legacy;
@@ -84,6 +86,7 @@ class SkyMarkdown extends StatelessWidget {
       listIndent: size * 1.35,
       listBullet: base.copyWith(color: colors.muted),
       listBulletPadding: const EdgeInsets.only(right: 4),
+      checkbox: base.copyWith(color: colors.muted),
       blockSpacing: size * 0.6,
       tableHead: base.copyWith(
         fontSize: size * 0.9,
@@ -92,7 +95,10 @@ class SkyMarkdown extends StatelessWidget {
       tableBody: base.copyWith(fontSize: size * 0.9),
       tableHeadAlign: TextAlign.left,
       tableBorder: TableBorder.all(color: colors.line, width: 1),
-      tableColumnWidth: const FlexColumnWidth(),
+      // Content-sized columns make wide tables scroll sideways, as on the web,
+      // instead of squeezing every column into the screen.
+      tableColumnWidth: const IntrinsicColumnWidth(),
+      tableScrollbarThumbVisibility: true,
       tableCellsPadding: const EdgeInsets.symmetric(
         horizontal: 9.5,
         vertical: 6,
@@ -106,11 +112,18 @@ class SkyMarkdown extends StatelessWidget {
       data: legacy.ThemeData(
         brightness: colors.isDark ? Brightness.dark : Brightness.light,
       ),
-      child: MarkdownBody(
-        data: data,
-        styleSheet: styleSheet,
-        selectable: false,
-        fitContent: true,
+      // Flutter ignores mouse drags on scroll views by default, which leaves
+      // a wide table stuck for anyone without a touchscreen or trackpad.
+      child: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(
+          dragDevices: PointerDeviceKind.values.toSet(),
+        ),
+        child: MarkdownBody(
+          data: data,
+          styleSheet: styleSheet,
+          selectable: false,
+          fitContent: true,
+        ),
       ),
     );
   }

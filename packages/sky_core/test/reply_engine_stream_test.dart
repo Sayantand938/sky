@@ -173,6 +173,54 @@ void main() {
     await server.close(force: true);
   });
 
+  test('sends model and reasoning_effort for the chosen model', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    final requests = <Map<String, Object?>>[];
+    server.listen((request) async {
+      final body = await utf8.decoder.bind(request).join();
+      requests.add(jsonDecode(body) as Map<String, Object?>);
+      await _sse(request.response, [
+        _data({
+          'choices': [
+            {
+              'delta': {'content': 'Hi'},
+            },
+          ],
+        }),
+        'data: [DONE]\n\n',
+      ]);
+    });
+    final engine = OpenCodeGoReplyEngine(
+      baseUrl: 'http://${server.address.host}:${server.port}',
+      now: () => DateTime.utc(2026, 12, 15, 10),
+    );
+    final sink = ReplySink(onDelta: (_) {});
+    await engine.replyTo(
+      _history('hi'),
+      apiKey: 'k',
+      model: 'muse-ember-1.1',
+      sink: sink,
+    );
+    expect(requests.single['model'], 'muse-ember-1.1');
+    expect(requests.single['reasoning_effort'], 'xhigh');
+
+    await engine.replyTo(_history('hi again'), apiKey: 'k', sink: sink);
+    expect(requests[1]['model'], 'deepseek-v4.1-flash');
+    expect(requests[1]['reasoning_effort'], 'high');
+
+    await engine.replyTo(
+      _history('hi once more'),
+      apiKey: 'k',
+      model: 'some-other-model',
+      sink: sink,
+    );
+    expect(requests[2]['model'], 'some-other-model');
+    expect(requests[2].containsKey('reasoning_effort'), isFalse);
+
+    await engine.close();
+    await server.close(force: true);
+  });
+
   test('stream_options rejection retries once without it', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final requests = <Map<String, Object?>>[];

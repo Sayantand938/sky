@@ -6,11 +6,14 @@
 
 - Single chat screen at `/` with four states: loading skeletons, unreachable panel
   with Retry, empty state, and loaded conversation.
-- Messages are sent to the OpenCode Go Chat Completions API using the fixed default
-  model DeepSeek V4.1 Flash 1214 (`deepseek-v4.1-flash`), with recent conversation
+- Messages are sent to the OpenCode Go Chat Completions API using the model
+  chosen in Settings (default DeepSeek V4.1 Flash 1214, `deepseek-v4.1-flash`,
+  reasoning effort high; alternative Muse Ember 1.1, `muse-ember-1.1`, effort
+  xhigh), with recent conversation
   history as context. The API key can be set in Settings (stored in browser
   `localStorage`); without a saved key the backend falls back to `OPENCODE_API_KEY`
-  or the local `opencode` login. Model switching is disabled for now. Exchanges persist in SQLite via Drift and reload in chronological
+  or the local `opencode` login. The model choice is a backend setting persisted
+  in SQLite and applied to new messages. Exchanges persist in SQLite via Drift and reload in chronological
   order. Provider failures show under the composer and store nothing.
 - Bot replies render rich Markdown (GFM: headings, lists, tables, code blocks,
   blockquotes, links) with no bubble/background/border; user messages render as
@@ -23,14 +26,14 @@
   Shortcuts cards. The theme switcher is an animated pill segmented control with a
   sliding, theme-aware thumb and stable description text that does not wrap-shift
   the layout.
-- Composer: Enter sends, Shift+Enter adds a line, `/new` clears the conversation on
+- Composer: Enter sends, Shift+Enter adds a line, `/new` asks for confirmation, then clears the conversation on
   screen and in storage (via `DELETE /api/messages`), blank submissions render the
   backend `field: "text"` validation under the input, and limits come from
   `GET /api/contract`. The send button is a 36px rounded square with a paper-plane
   icon; the bottom hint/counter row has been removed.
-- Settings: `GET /api/settings` returns `{theme}`; `PATCH /api/settings` accepts a
-  partial `{theme}` and validates it in the core (unknown values are 400 with
-  `field: "theme"`). The API key is kept in memory for the web session (never in `localStorage`) and
+- Settings: `GET /api/settings` returns `{theme, model}`; `PATCH /api/settings`
+  accepts a partial `{theme, model}` and validates it in the core (unknown
+  values are 400 with `field: "theme"` or `field: "model"`). The API key is kept in memory for the web session (never in `localStorage`) and
   stored in `flutter_secure_storage` in Flutter.
 - Header count is the server's `totalMessages`; the custom Sky logo mark comes from
   the provided SVG and adapts to light mode with a neutral badge.
@@ -48,7 +51,8 @@
   `POST /api/messages` endpoint if the stream request fails before any event.
 - Schema version is v5; startup backs up older files and migrates v1-v4 stores
   (messages, sessions, transactions, pending_actions, settings).
-- Model selection is locked to the default model until the switcher is added later.
+- Only two chat models are offered (DeepSeek V4.1 Flash 1214 by default and
+  Muse Ember 1.1); the choice is stored as a backend setting.
 - Context window uses the most recent 20 messages.
 - Agent loop: bounded tool rounds (6) and total tool calls (12); reads run
   concurrently, writes are barriers, destructive calls are parked for button
@@ -72,9 +76,9 @@
   context with clock and live snapshot (timer, today/week/month/last-month totals,
   recent transactions, document names), plus a startup database schema summary
   and example SQL queries.
-- Sky has server-side document tools (`list_documents`, `search_documents`,
-  `read_document`) over `SKY_DOCUMENTS_DIR`; plain-text/Markdown/CSV/JSON/YAML
-  and PDF (via `pdftotext`) are supported, with per-file and per-reply caps.
+- Documents are off for now: Sky says reading PDFs/documents and editing them
+  are coming later. The `documents` tool code and its tests remain but are not
+  registered in `sky_bootstrap.dart`.
 - Timer sessions live in the `sessions` table (schema v2) with typed tools
   `start_session`, `stop_session`, `update_session`, `list_sessions`,
   `delete_session`; one active session at a time.
@@ -86,7 +90,7 @@
   rounding; no code execution).
 - Read-only analytics via `query_data` and `describe_schema` (read-only SQLite
   connection, single SELECT/WITH, row/cell caps). Consolidated tools are injected
-  in order: `finance`, `timer`, `documents`, `query_data`, `describe_schema`,
+  in order: `finance`, `timer`, `query_data`, `describe_schema`,
   `calculator`;
   `finance` also has a `summarize` aggregate op.
 - Pending destructive actions expire after 15 minutes; `POST /api/actions/{id}/confirm`

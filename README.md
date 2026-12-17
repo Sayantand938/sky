@@ -26,10 +26,10 @@ just drift    # after changing Drift tables
 
 Tagged releases (`v*`) are built and published by the GitHub Actions `Release`
 workflow. Android is a direct `arm64-v8a` APK signed in the protected
-`release-sky-android` environment; Linux is an unsigned x86_64 AppImage published
-with checksums. Only the Android APK is signed. See [docs/release-signing.md](docs/release-signing.md)
-for signing details and [docs/release-notes-v0.1.0.md](docs/release-notes-v0.1.0.md)
-for the first release notes.
+`release-sky-android` environment; Linux is an unsigned x86_64 AppImage and
+Windows an unsigned x64 zip, both published with checksums. Only the Android
+APK is signed. See [docs/release-signing.md](docs/release-signing.md) for
+signing details and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## Layout
 
@@ -275,7 +275,8 @@ just check-gen
 `just` runs: generated files fresh (`tool/export_contract.dart --check`,
 `tool/gen-tokens.mjs --check`, `scripts/gen-contract.mjs --check`), core and
 server `dart analyze --fatal-infos` + tests, server tests again under
-`TZ=America/New_York`, and web build + lint + `check:contract`.
+`TZ=America/New_York`, web build + lint + `check:contract`, and Flutter
+`flutter analyze` + `flutter test`.
 `check:contract` scans `apps/sky_web/src/` for copied backend limits, reply
 literals, or the default model; it is a tripwire, not a proof. Rule scenarios
 live in `packages/sky_core/test/scenarios/` and run through both the facade and

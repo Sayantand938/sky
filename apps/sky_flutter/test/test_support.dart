@@ -45,7 +45,7 @@ class MemorySettingsStore implements SettingsStore {
 
 class FakeSkyApi implements SkyApi {
   FakeSkyApi({ChatContract? contract})
-      : contract = contract ?? ChatContract.current;
+    : contract = contract ?? ChatContract.current;
 
   @override
   final ChatContract contract;
@@ -60,7 +60,8 @@ class FakeSkyApi implements SkyApi {
     required String id,
     required String text,
     String? apiKey,
-  })? sendHandler;
+  })?
+  sendHandler;
 
   final List<({String id, String text, String? apiKey})> sent = [];
   bool closed = false;
@@ -116,26 +117,32 @@ class FakeSkyApi implements SkyApi {
   }
 
   @override
-  Future<ChatPage> clearConversation() async =>
-      clearHandler == null ? const ChatPage(messages: [], totalMessages: 0) : await clearHandler!();
+  Future<ChatPage> clearConversation() async => clearHandler == null
+      ? const ChatPage(messages: [], totalMessages: 0)
+      : await clearHandler!();
 
   @override
-  Future<ModelCatalog> models({String? apiKey}) async => const ModelCatalog(
-        defaultModel: ReplyEngine.defaultModel,
-        models: [],
-      );
+  Future<ModelCatalog> models({String? apiKey}) async =>
+      const ModelCatalog(defaultModel: ReplyEngine.defaultModel, models: []);
 
   @override
   Future<AppSettings> loadSettings() async => settings;
 
   @override
-  Future<AppSettings> patchSettings({String? theme}) async {
+  Future<AppSettings> patchSettings({String? theme, String? model}) async {
     if (theme != null) {
       final parsed = ThemePreference.tryParse(theme);
       if (parsed == null) {
         throw const ApiFailure(400, 'Unknown theme.', 'theme');
       }
-      settings = AppSettings(theme: parsed);
+      settings = settings.copyWith(theme: parsed);
+    }
+    if (model != null) {
+      final parsedModel = ChatModel.tryParse(model);
+      if (parsedModel == null) {
+        throw const ApiFailure(400, 'Unknown model.', 'model');
+      }
+      settings = settings.copyWith(model: parsedModel);
     }
     return settings;
   }
@@ -149,5 +156,4 @@ class FakeSkyApi implements SkyApi {
 /// Convenience for fake streams that complete asynchronously.
 Stream<SkyChatEvent> controlledEvents(
   StreamController<SkyChatEvent> controller,
-) =>
-    controller.stream;
+) => controller.stream;

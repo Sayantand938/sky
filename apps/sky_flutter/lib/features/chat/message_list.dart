@@ -84,6 +84,7 @@ class _MessageListState extends State<MessageList> {
     final colors = context.sky;
     final isSm = context.atLeast(Breakpoints.sm);
     return Semantics(
+      key: const ValueKey('message-list'),
       label: 'Conversation',
       container: true,
       liveRegion: true,
@@ -174,6 +175,7 @@ class _UserMessage extends StatelessWidget {
     final colors = context.sky;
     final isSm = context.atLeast(Breakpoints.sm);
     return LayoutBuilder(
+      key: ValueKey('user-message-${message.id}'),
       builder: (context, constraints) {
         final maxWidth = constraints.maxWidth * (isSm ? 0.72 : 0.88);
         return Column(
@@ -186,6 +188,7 @@ class _UserMessage extends StatelessWidget {
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: maxWidth),
                   child: Container(
+                    key: ValueKey('user-bubble-${message.id}'),
                     padding: EdgeInsets.symmetric(
                       horizontal: isSm ? 20 : 16,
                       vertical: isSm ? 12 : 10,
@@ -213,15 +216,19 @@ class _UserMessage extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.only(top: 6, right: 4),
-              child: Text(
-                formatMessageTime(message.createdAt),
-                style: TextStyle(
-                  fontSize: 12,
-                  height: 16 / 12,
-                  fontWeight: FontWeight.w500,
-                  color: colors.muted,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+              padding: const EdgeInsets.only(top: 6),
+              child: Padding(
+                key: ValueKey('user-time-${message.id}'),
+                padding: const EdgeInsets.only(right: 4),
+                child: Text(
+                  formatMessageTime(message.createdAt),
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 16 / 12,
+                    fontWeight: FontWeight.w500,
+                    color: colors.muted,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ),
             ),
@@ -248,11 +255,8 @@ class _BotMessage extends StatelessWidget {
   final Future<bool> Function(String id)? onCancelAction;
 
   double _chWidth(BuildContext context) {
-    final style = TextStyle(
-      fontSize: 0.93 * 16,
-      height: 1.7,
-      color: context.sky.ink,
-    );
+    final style = DefaultTextStyle.of(context).style
+        .copyWith(fontSize: 0.93 * 16, height: 1.7, color: context.sky.ink);
     final painter = TextPainter(
       text: TextSpan(text: '0', style: style),
       textDirection: TextDirection.ltr,
@@ -268,12 +272,14 @@ class _BotMessage extends StatelessWidget {
     final waiting = message.text.isEmpty && isSending;
     final actions = message.actions;
     return Row(
+      key: ValueKey('bot-message-${message.id}'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ExcludeSemantics(
           child: Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Container(
+              key: ValueKey('bot-avatar-${message.id}'),
               width: 32,
               height: 32,
               alignment: Alignment.center,
@@ -304,6 +310,7 @@ class _BotMessage extends StatelessWidget {
                   children: [
                     Text(
                       messageAuthorLabel(MessageRole.bot),
+                      key: ValueKey('bot-author-${message.id}'),
                       style: TextStyle(
                         fontSize: 12,
                         height: 16 / 12,
@@ -314,6 +321,7 @@ class _BotMessage extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       formatMessageTime(message.createdAt),
+                      key: ValueKey('bot-time-${message.id}'),
                       style: TextStyle(
                         fontSize: 12,
                         height: 16 / 12,
@@ -325,9 +333,11 @@ class _BotMessage extends StatelessWidget {
                   ],
                 ),
                 if (waiting)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 8),
-                    child: _WaitingDots(),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: _WaitingDots(
+                      key: ValueKey('bot-waiting-${message.id}'),
+                    ),
                   )
                 else
                   Padding(
@@ -341,8 +351,12 @@ class _BotMessage extends StatelessWidget {
                         return Align(
                           alignment: Alignment.centerLeft,
                           child: ConstrainedBox(
+                            key: ValueKey('bot-body-${message.id}'),
                             constraints: BoxConstraints(maxWidth: maxWidth),
-                            child: SkyMarkdown(message.text),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: SkyMarkdown(message.text),
+                            ),
                           ),
                         );
                       },
@@ -403,6 +417,7 @@ class _ActionRow extends StatelessWidget {
       };
       return Text(
         label,
+        key: ValueKey('action-status-${action.id}'),
         style: TextStyle(
           fontSize: 12,
           height: 16 / 12,
@@ -418,6 +433,7 @@ class _ActionRow extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         SkyButton(
+          key: ValueKey('action-confirm-${action.id}'),
           variant: SkyButtonVariant.primary,
           size: SkyButtonSize.sm,
           label: busyActionId == action.id ? 'Working…' : 'Confirm',
@@ -429,6 +445,7 @@ class _ActionRow extends StatelessWidget {
                 },
         ),
         SkyButton(
+          key: ValueKey('action-cancel-${action.id}'),
           variant: SkyButtonVariant.ghost,
           size: SkyButtonSize.sm,
           label: 'Cancel',
@@ -445,7 +462,7 @@ class _ActionRow extends StatelessWidget {
 }
 
 class _WaitingDots extends StatefulWidget {
-  const _WaitingDots();
+  const _WaitingDots({super.key});
 
   @override
   State<_WaitingDots> createState() => _WaitingDotsState();

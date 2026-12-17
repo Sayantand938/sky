@@ -20,6 +20,8 @@ This file is the dogfood baseline log. Protocol for every run:
 | SKY-08 | Send button looks enabled when composer empty | Polish | Fixed 2026-12-17 (dims when empty, still tappable to show error), pending verification | 2026-12-17 |
 | SKY-09 | Locked model pill looks like a dropdown selector | Polish | Fixed 2026-12-17 ("Locked" caption), pending verification | 2026-12-17 |
 | SKY-10 | Model reply can end mid-thought without closing punctuation | Polish | Open (model-side) | 2026-12-17 |
+| SKY-11 | Model selector: switch between DeepSeek V4.1 Flash 1214 (high) and Muse Ember 1.1 (xhigh) from Settings | Feature | Verified live 2026-12-17 (Flutter dropdown + React dropdown; live sends answered on both models; web rects not re-recorded) | 2026-12-17 |
+| SKY-12 | Painting exception 'string is not well-formed UTF-16' in message list during streamed emoji reply (observed in flutter run logs 2026-12-17, app survives) | Minor | Open — investigate delta surrogate splitting | 2026-12-17 |
 
 ## 2026-12-17 — Flutter desktop, agent-driven (Marionette)
 

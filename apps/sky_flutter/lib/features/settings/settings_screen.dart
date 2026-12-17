@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart'
     show HardwareKeyboard, KeyDownEvent, KeyEvent, LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
+import 'package:sky_core/sky_core.dart' show ChatModel;
 
 import '../../shared/ui/sky_button.dart';
 import '../../shared/ui/sky_card.dart';
@@ -36,8 +37,9 @@ class SettingsScreen extends StatefulWidget {
     this.onRetryTheme,
     required this.apiKey,
     required this.onApiKeyChange,
-    required this.defaultModel,
-    required this.defaultModelName,
+    required this.model,
+    required this.onModelChange,
+    this.modelError,
     required this.onBack,
   });
 
@@ -48,8 +50,9 @@ class SettingsScreen extends StatefulWidget {
   final VoidCallback? onRetryTheme;
   final String apiKey;
   final ValueChanged<String> onApiKeyChange;
-  final String defaultModel;
-  final String defaultModelName;
+  final ChatModel model;
+  final ValueChanged<ChatModel> onModelChange;
+  final String? modelError;
   final VoidCallback onBack;
 
   @override
@@ -204,9 +207,6 @@ class _SettingsScreenState extends State<SettingsScreen>
     );
     final keyDraft = _keyController.text;
     final keyDirty = keyDraft.trim() != widget.apiKey;
-    final modelLabel = widget.defaultModelName.isNotEmpty
-        ? widget.defaultModelName
-        : widget.defaultModel;
     _scheduleScrollableCheck();
     final scrollbarGutter = _scrollable ? 10.0 : 0.0;
 
@@ -258,13 +258,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                               bodyStyle,
                             ),
                             const SizedBox(height: 16),
-                            _buildModelCard(
-                              context,
-                              colors,
-                              isSm,
-                              bodyStyle,
-                              modelLabel,
-                            ),
+                            _buildModelCard(context, colors, isSm, bodyStyle),
                             const SizedBox(height: 16),
                             _buildApiKeyCard(
                               context,
@@ -499,7 +493,6 @@ class _SettingsScreenState extends State<SettingsScreen>
     SkyColors colors,
     bool isSm,
     TextStyle bodyStyle,
-    String modelLabel,
   ) {
     final left = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -508,66 +501,23 @@ class _SettingsScreenState extends State<SettingsScreen>
         _sectionTitle(colors, 'Model', key: const ValueKey('h2-model')),
         const SizedBox(height: 4),
         _bodyText(
-          'Sky uses the default DeepSeek model. Model switching is coming later.',
+          'Sky uses DeepSeek or Muse Ember for replies. Switch freely here.',
           bodyStyle,
           key: const ValueKey('desc-model'),
         ),
+        if (widget.modelError != null) ...[
+          const SizedBox(height: 4),
+          _bodyText(
+            widget.modelError!,
+            bodyStyle,
+            key: const ValueKey('settings-model-error-copy'),
+          ),
+        ],
       ],
     );
-    final pill = Semantics(
-      container: true,
-      label: 'Current model, locked',
-      child: Container(
-        key: const ValueKey('settings-model-pill'),
-        height: 44,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: Color.alphaBlend(
-            colors.surface3.withValues(alpha: 0.6),
-            colors.surface2,
-          ),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: colors.line),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: CssTextBox(
-                  lineHeight: 20,
-                  sourceLineHeight: 20,
-                  fontSize: 14,
-                  child: Text(
-                    modelLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: colors.ink,
-                      fontSize: 14,
-                      height: 20 / 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              'Locked',
-              key: const ValueKey('settings-model-locked'),
-              style: TextStyle(
-                color: colors.muted,
-                fontSize: 12,
-                height: 1,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const SizedBox(width: 6),
-            SkyIcon('lock', size: 14, strokeWidth: 2, color: colors.muted),
-          ],
-        ),
-      ),
+    final pill = _ModelSwitcher(
+      model: widget.model,
+      onModelChange: widget.onModelChange,
     );
 
     return SkyCard(
@@ -1079,4 +1029,195 @@ class _FocusRingPainter extends CustomPainter {
       oldDelegate.visible != visible ||
       oldDelegate.color != color ||
       oldDelegate.radius != radius;
+}
+
+class _ModelOptionSpec {
+  const _ModelOptionSpec(this.value, this.label, this.semanticsLabel);
+
+  final ChatModel value;
+  final String label;
+  final String semanticsLabel;
+}
+
+final _modelOptions = <_ModelOptionSpec>[
+  const _ModelOptionSpec(
+    ChatModel.deepseekFlash,
+    'DeepSeek \u00b7 High',
+    'DeepSeek V4.1 Flash 1214, high reasoning',
+  ),
+  const _ModelOptionSpec(
+    ChatModel.museEmber,
+    'Muse Ember \u00b7 XHigh',
+    'Muse Ember 1.1, xhigh reasoning',
+  ),
+];
+
+class _ModelSwitcher extends StatefulWidget {
+  const _ModelSwitcher({required this.model, required this.onModelChange});
+
+  final ChatModel model;
+  final ValueChanged<ChatModel> onModelChange;
+
+  @override
+  State<_ModelSwitcher> createState() => _ModelSwitcherState();
+}
+
+class _ModelSwitcherState extends State<_ModelSwitcher> {
+  bool _open = false;
+
+  _ModelOptionSpec get _selected {
+    for (final option in _modelOptions) {
+      if (option.value == widget.model) return option;
+    }
+    return _modelOptions.first;
+  }
+
+  void _toggle() => setState(() => _open = !_open);
+
+  void _select(_ModelOptionSpec spec) {
+    setState(() => _open = false);
+    widget.onModelChange(spec.value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.sky;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final duration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 160);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          container: true,
+          label: 'Model: ${_selected.semanticsLabel}',
+          onTap: _toggle,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _toggle,
+            child: Container(
+              key: const ValueKey('settings-model-dropdown'),
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: Color.alphaBlend(
+                  colors.surface3.withValues(alpha: 0.6),
+                  colors.surface2,
+                ),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: colors.line),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        _selected.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: colors.ink,
+                          fontSize: 14,
+                          height: 20 / 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  AnimatedRotation(
+                    turns: _open ? 0.5 : 0,
+                    duration: duration,
+                    curve: Curves.easeOut,
+                    child: SkyIcon(
+                      'chevron-down',
+                      size: 16,
+                      strokeWidth: 2,
+                      color: colors.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: duration,
+          curve: Curves.easeOut,
+          alignment: Alignment.topCenter,
+          child: _open
+              ? Container(
+                  margin: const EdgeInsets.only(top: 8),
+                  decoration: BoxDecoration(
+                    color: colors.surface2,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: colors.line),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var i = 0; i < _modelOptions.length; i++) ...[
+                        if (i > 0)
+                          Container(
+                            height: 1,
+                            margin: const EdgeInsets.symmetric(horizontal: 16),
+                            color: colors.line.withValues(alpha: 0.6),
+                          ),
+                        _buildRow(_modelOptions[i], colors),
+                      ],
+                    ],
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRow(_ModelOptionSpec spec, SkyColors colors) {
+    final selected = spec.value == widget.model;
+    return Semantics(
+      container: true,
+      excludeSemantics: true,
+      label: spec.semanticsLabel,
+      checked: selected,
+      inMutuallyExclusiveGroup: true,
+      onTap: () => _select(spec),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _select(spec),
+        child: Container(
+          key: ValueKey('settings-model-${spec.value.name}'),
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          color: selected ? colors.surface3.withValues(alpha: 0.6) : null,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  spec.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: selected ? colors.ink : colors.muted,
+                    fontSize: 13,
+                    height: 20 / 13,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
+              ),
+              if (selected) ...[
+                const SizedBox(width: 8),
+                SkyIcon('check', size: 16, strokeWidth: 2, color: colors.ink),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

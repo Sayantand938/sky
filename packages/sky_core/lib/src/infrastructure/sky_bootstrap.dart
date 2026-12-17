@@ -1,3 +1,4 @@
+import '../domain/document_catalog.dart';
 import 'dart:io';
 
 import '../application/action_service.dart';
@@ -11,7 +12,6 @@ import 'chat_repository.dart';
 import 'database.dart';
 import 'database_backup.dart';
 import 'database_query_tool.dart';
-import 'document_tools.dart';
 import 'finance_tools.dart';
 import 'open_code_go_reply_engine.dart';
 import 'pending_action_repository.dart';
@@ -48,7 +48,6 @@ abstract final class SkyBootstrap {
       runLogWriter?.append(line);
     }
 
-    final documentTools = DocumentTools(root: documents.path);
     final chatRepository = DriftChatRepository(database);
     final pendingActions = DriftPendingActionRepository(database);
     final sessions = DriftSessionRepository(database);
@@ -60,7 +59,6 @@ abstract final class SkyBootstrap {
     final tools = [
       ...financeTools.tools,
       ...sessionTools.tools,
-      ...documentTools.tools,
       ...queryTools.tools,
       const CalculatorTool(),
     ];
@@ -68,7 +66,9 @@ abstract final class SkyBootstrap {
     final snapshotService = ContextSnapshotService(
       sessions,
       transactions,
-      documentTools,
+      // Document features are off for now. To restore them, pass
+      // DocumentTools(root: documents.path) here and add its tools above.
+      const _NoDocuments(),
       now: now,
     );
     final engine = OpenCodeGoReplyEngine(
@@ -85,13 +85,15 @@ abstract final class SkyBootstrap {
       log: emit,
     );
 
+    final settingsRepository = DriftSettingsRepository(database);
     final chatService = ChatService(
       chatRepository,
       engine: engine,
       actions: pendingActions,
+      settings: settingsRepository,
       now: now,
     );
-    final settingsService = SettingsService(DriftSettingsRepository(database));
+    final settingsService = SettingsService(settingsRepository);
     final actionService = ActionService(
       actions: pendingActions,
       messages: chatRepository,
@@ -113,4 +115,11 @@ abstract final class SkyBootstrap {
       },
     );
   }
+}
+
+class _NoDocuments implements DocumentCatalog {
+  const _NoDocuments();
+
+  @override
+  Future<List<String>> listPaths({int limit = 1000}) async => const [];
 }

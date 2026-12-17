@@ -9,6 +9,9 @@ export type PendingActionStatus = (typeof PENDING_ACTION_STATUS_VALUES)[number]
 export const THEME_PREFERENCE_VALUES = ['system', 'light', 'dark'] as const
 export type ThemePreference = (typeof THEME_PREFERENCE_VALUES)[number]
 
+export const CHAT_MODEL_VALUES = ['deepseekFlash', 'museEmber'] as const
+export type ChatModel = (typeof CHAT_MODEL_VALUES)[number]
+
 export interface ChatAction {
   id: string
   summary: string
@@ -70,11 +73,14 @@ export interface ModelCatalog {
 
 export interface AppSettings {
   theme: ThemePreference
+  model: ChatModel
 }
 
 export interface SettingsLimits {
   themeDefault: ThemePreference
   themeValues: ThemePreference[]
+  modelDefault: ChatModel
+  modelValues: ChatModel[]
 }
 
 export interface Contract {

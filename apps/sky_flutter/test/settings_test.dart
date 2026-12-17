@@ -5,7 +5,7 @@ import 'dart:ui' show CheckedState;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sky_core/sky_core.dart' show ChatContract, ReplyEngine;
+import 'package:sky_core/sky_core.dart' show ChatModel;
 import 'package:sky_flutter/features/settings/settings_controller.dart';
 import 'package:sky_flutter/features/settings/settings_screen.dart';
 import 'package:sky_flutter/shared/ui/sky_button.dart';
@@ -22,16 +22,9 @@ void _setViewport(WidgetTester tester, Size size) {
 }
 
 class _Harness extends StatefulWidget {
-  const _Harness({
-    super.key,
-    this.initialApiKey = '',
-    this.defaultModel = '',
-    this.defaultModelName = '',
-  });
+  const _Harness({super.key, this.initialApiKey = ''});
 
   final String initialApiKey;
-  final String defaultModel;
-  final String defaultModelName;
 
   @override
   State<_Harness> createState() => _HarnessState();
@@ -43,6 +36,8 @@ class _HarnessState extends State<_Harness> {
   int backCount = 0;
   final List<ThemePreference> themeChanges = [];
   final List<String> apiKeyChanges = [];
+  ChatModel model = ChatModel.deepseekFlash;
+  final List<ChatModel> modelChanges = [];
 
   @override
   void initState() {
@@ -63,8 +58,11 @@ class _HarnessState extends State<_Harness> {
         apiKeyChanges.add(value);
         setState(() => apiKey = value);
       },
-      defaultModel: widget.defaultModel,
-      defaultModelName: widget.defaultModelName,
+      model: model,
+      onModelChange: (value) {
+        modelChanges.add(value);
+        setState(() => model = value);
+      },
       onBack: () {
         backCount++;
       },
@@ -113,8 +111,8 @@ class _FocusRestoreHarnessState extends State<_FocusRestoreHarness> {
               onThemeChange: (_) {},
               apiKey: '',
               onApiKeyChange: (_) {},
-              defaultModel: ChatContract.current.defaultModel,
-              defaultModelName: ChatContract.current.defaultModelName,
+              model: ChatModel.deepseekFlash,
+              onModelChange: (_) {},
               onBack: () {
                 widget.onEscapeBack();
                 setState(() => showSettings = false);
@@ -187,8 +185,11 @@ class _ControllerHostState extends State<_ControllerHost> {
         onApiKeyChange: (value) {
           unawaited(controller.setApiKey(value));
         },
-        defaultModel: controller.defaultModel,
-        defaultModelName: controller.defaultModelName,
+        model: controller.modelPreference,
+        onModelChange: (value) {
+          unawaited(controller.setModelPreference(value));
+        },
+        modelError: controller.modelError,
         onBack: () {},
       ),
     );
@@ -198,16 +199,7 @@ class _ControllerHostState extends State<_ControllerHost> {
 void main() {
   testWidgets('Settings renders exact sections and copy', (tester) async {
     _setViewport(tester, const Size(1280, 900));
-    final contract = ChatContract.current;
-    await tester.pumpWidget(
-      testApp(
-        _Harness(
-          defaultModel: contract.defaultModel,
-          defaultModelName: contract.defaultModelName,
-        ),
-        colors: SkyColors.light,
-      ),
-    );
+    await tester.pumpWidget(testApp(_Harness(), colors: SkyColors.light));
     await tester.pumpAndSettle();
 
     expect(find.text('Settings'), findsOneWidget);
@@ -226,14 +218,19 @@ void main() {
     expect(find.text('Model'), findsOneWidget);
     expect(
       find.text(
-        'Sky uses the default DeepSeek model. Model switching is coming later.',
+        'Sky uses DeepSeek or Muse Ember for replies. Switch freely here.',
       ),
       findsOneWidget,
     );
-    expect(find.text(contract.defaultModelName), findsOneWidget);
+    expect(find.text('DeepSeek \u00b7 High'), findsOneWidget);
+    expect(find.text('Muse Ember \u00b7 XHigh'), findsNothing);
+    expect(
+      find.bySemanticsLabel('Model: DeepSeek V4.1 Flash 1214, high reasoning'),
+      findsOneWidget,
+    );
     expect(
       find.byWidgetPredicate((w) => w is SkyIcon && w.name == 'lock'),
-      findsOneWidget,
+      findsNothing,
     );
 
     expect(find.text('OpenCode Go API key'), findsOneWidget);
@@ -264,36 +261,54 @@ void main() {
     expect(find.text('Chats are stored on this device.'), findsOneWidget);
   });
 
-  testWidgets('Model pill is locked and falls back to defaultModel', (
+  testWidgets('model dropdown selects model and reports change', (
     tester,
   ) async {
     _setViewport(tester, const Size(1280, 900));
-    await tester.pumpWidget(
-      testApp(
-        const _Harness(defaultModel: 'fallback-model-id', defaultModelName: ''),
-      ),
-    );
+    final key = GlobalKey<_HarnessState>();
+    await tester.pumpWidget(testApp(_Harness(key: key)));
     await tester.pumpAndSettle();
-    expect(find.text('fallback-model-id'), findsOneWidget);
-    final pill = find.byKey(const ValueKey('settings-model-pill'));
     expect(
-      find.ancestor(of: pill, matching: find.byType(SkyButton)),
-      findsNothing,
-    );
-    expect(
-      find.descendant(
-        of: pill,
-        matching: find.byWidgetPredicate(
-          (w) => w is SkyIcon && w.name == 'lock',
-        ),
-      ),
+      find.byKey(const ValueKey('settings-model-dropdown')),
       findsOneWidget,
     );
-    await tester.tap(pill);
-    await tester.pump();
-    expect(find.text('fallback-model-id'), findsOneWidget);
-  });
+    expect(find.text('DeepSeek \u00b7 High'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Model: DeepSeek V4.1 Flash 1214, high reasoning'),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('settings-model-museEmber')),
+      findsNothing,
+    );
+    final state = key.currentState!;
+    expect(state.model, ChatModel.deepseekFlash);
 
+    await tester.tap(find.byKey(const ValueKey('settings-model-dropdown')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('settings-model-deepseekFlash')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('settings-model-museEmber')),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel('Muse Ember 1.1, xhigh reasoning'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('settings-model-museEmber')));
+    await tester.pumpAndSettle();
+    expect(state.model, ChatModel.museEmber);
+    expect(state.modelChanges, [ChatModel.museEmber]);
+    expect(find.text('Muse Ember \u00b7 XHigh'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('settings-model-museEmber')),
+      findsNothing,
+    );
+  });
   testWidgets('Theme pill switches copy, callback and sliding thumb', (
     tester,
   ) async {
@@ -597,7 +612,7 @@ void main() {
       Theme.of(tester.element(find.byType(SettingsScreen))).brightness,
       Brightness.light,
     );
-    expect(find.text(ReplyEngine.defaultModelName), findsOneWidget);
+    expect(find.text('DeepSeek \u00b7 High'), findsOneWidget);
 
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
@@ -616,6 +631,13 @@ void main() {
       Theme.of(tester.element(find.byType(SettingsScreen))).brightness,
       Brightness.light,
     );
+
+    await tester.tap(find.byKey(const ValueKey('settings-model-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('settings-model-museEmber')));
+    await tester.pumpAndSettle();
+    expect(controller.modelPreference, ChatModel.museEmber);
+    expect(api.settings.model, ChatModel.museEmber);
 
     await tester.enterText(find.byType(TextField), '  sk-widget  ');
     await tester.pump();
@@ -647,8 +669,8 @@ void main() {
           onRetryTheme: () {},
           apiKey: '',
           onApiKeyChange: (_) {},
-          defaultModel: ChatContract.current.defaultModel,
-          defaultModelName: ChatContract.current.defaultModelName,
+          model: ChatModel.deepseekFlash,
+          onModelChange: (_) {},
           onBack: () {},
         ),
         colors: SkyColors.light,
@@ -677,8 +699,8 @@ void main() {
           onRetryTheme: () => retries++,
           apiKey: '',
           onApiKeyChange: (_) {},
-          defaultModel: ChatContract.current.defaultModel,
-          defaultModelName: ChatContract.current.defaultModelName,
+          model: ChatModel.deepseekFlash,
+          onModelChange: (_) {},
           onBack: () {},
         ),
         colors: SkyColors.light,

@@ -120,10 +120,7 @@ class _SkyAppState extends State<SkyApp> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  MaterialApp _materialApp(
-    ThemePreference preference,
-    Widget home,
-  ) {
+  MaterialApp _materialApp(ThemePreference preference, Widget home) {
     return MaterialApp(
       title: 'Sky',
       debugShowCheckedModeBanner: false,
@@ -146,6 +143,18 @@ class _SkyAppState extends State<SkyApp> with WidgetsBindingObserver {
   }
 
   Widget _home(SettingsController settings, ChatController chat) {
+    // Settings is not a pushed route, so the system Back gesture would close
+    // the app without this.
+    return PopScope(
+      canPop: !_showSettings,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _showSettings = false);
+      },
+      child: _screens(settings, chat),
+    );
+  }
+
+  Widget _screens(SettingsController settings, ChatController chat) {
     return IndexedStack(
       index: _showSettings ? 1 : 0,
       children: [
@@ -183,8 +192,11 @@ class _SkyAppState extends State<SkyApp> with WidgetsBindingObserver {
             onApiKeyChange: (value) {
               unawaited(settings.setApiKey(value));
             },
-            defaultModel: settings.defaultModel,
-            defaultModelName: settings.defaultModelName,
+            model: settings.modelPreference,
+            onModelChange: (value) {
+              unawaited(settings.setModelPreference(value));
+            },
+            modelError: settings.modelError,
             onBack: () => setState(() => _showSettings = false),
           ),
       ],
@@ -201,72 +213,80 @@ class _SkyAppState extends State<SkyApp> with WidgetsBindingObserver {
       return Builder(
         builder: (context) => _materialApp(
           ThemePreference.system,
-          Builder(builder: (context) {
-            final colors = context.sky;
-            return SkyMaterialSurface(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: _opening
-                      ? Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const SkyBrandBadge(
-                              size: 56,
-                              logoSize: 32,
-                              elevation: 2,
-                            ),
-                            const SizedBox(height: 20),
-                            Text(
-                              'Opening Sky…',
-                              style: TextStyle(
-                                color: colors.ink,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
+          Builder(
+            builder: (context) {
+              final colors = context.sky;
+              return SkyMaterialSurface(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: _opening
+                        ? Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const SkyBrandBadge(
+                                size: 56,
+                                logoSize: 32,
+                                elevation: 2,
                               ),
-                            ),
-                          ],
-                        )
-                      : Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SkyIcon('wifi-off', size: 22, color: colors.muted),
-                            const SizedBox(height: 16),
-                            Text(
-                              'Sky could not start.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: colors.ink,
-                                fontSize: 24,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: -0.48,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 384),
-                              child: Text(
-                                _openError?.toString() ?? 'Unknown error.',
-                                textAlign: TextAlign.center,
+                              const SizedBox(height: 20),
+                              Text(
+                                'Opening Sky…',
                                 style: TextStyle(
-                                  color: colors.muted,
+                                  color: colors.ink,
                                   fontSize: 14,
-                                  height: 1.6,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 24),
-                            SkyButton(
-                              variant: SkyButtonVariant.primary,
-                              onPressed: _open,
-                              label: 'Retry',
-                            ),
-                          ],
-                        ),
+                            ],
+                          )
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SkyIcon(
+                                'wifi-off',
+                                size: 22,
+                                color: colors.muted,
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'Sky could not start.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: colors.ink,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: -0.48,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 384,
+                                ),
+                                child: Text(
+                                  _openError?.toString() ?? 'Unknown error.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: colors.muted,
+                                    fontSize: 14,
+                                    height: 1.6,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 24),
+                              SkyButton(
+                                variant: SkyButtonVariant.primary,
+                                onPressed: _open,
+                                label: 'Retry',
+                              ),
+                            ],
+                          ),
+                  ),
                 ),
-              ),
-            );
-          }),
+              );
+            },
+          ),
         ),
       );
     }
@@ -274,10 +294,7 @@ class _SkyAppState extends State<SkyApp> with WidgetsBindingObserver {
       listenable: settings,
       builder: (context, _) {
         chat.apiKey = settings.apiKey;
-        return _materialApp(
-          settings.themePreference,
-          _home(settings, chat),
-        );
+        return _materialApp(settings.themePreference, _home(settings, chat));
       },
     );
   }

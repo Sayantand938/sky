@@ -1,7 +1,7 @@
 name: sky_flutter
 description: "Sky chat client embedding the shared sky_core backend."
 publish_to: 'none'
-version: 0.3.0+3
+version: 1.0.0+1
 
 environment:
   sdk: ^3.14.2

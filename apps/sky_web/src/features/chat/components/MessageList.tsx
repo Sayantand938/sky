@@ -33,6 +33,7 @@ export function MessageList({
 
   return (
     <div
+      data-k="message-list"
       ref={scrollRef}
       role="log"
       aria-live="polite"
@@ -62,13 +63,13 @@ export function MessageList({
 
 function UserMessage({ message }: { message: ChatMessage }) {
   return (
-    <li className="message-enter flex flex-col items-end">
-      <div className="max-w-[88%] rounded-[20px] rounded-br-[6px] bg-primary px-4 py-2.5 text-on-primary shadow-elevation-1 sm:max-w-[72%] sm:px-5 sm:py-3">
+    <li data-k={`user-message-${message.id}`} className="message-enter flex flex-col items-end">
+      <div data-k={`user-bubble-${message.id}`} className="max-w-[88%] rounded-[20px] rounded-br-[6px] bg-primary px-4 py-2.5 text-on-primary shadow-elevation-1 sm:max-w-[72%] sm:px-5 sm:py-3">
         <p className="whitespace-pre-wrap break-words text-[0.9rem] leading-[1.65] [overflow-wrap:anywhere]">
           {message.text}
         </p>
       </div>
-      <span className="mt-1.5 pr-1 text-xs font-medium tabular-nums text-muted">
+      <span data-k={`user-time-${message.id}`} className="mt-1.5 pr-1 text-xs font-medium tabular-nums text-muted">
         {formatMessageTime(message.createdAt)}
       </span>
     </li>
@@ -98,8 +99,9 @@ function BotMessage({
   const waiting = message.text === '' && isSending
   const actions = message.actions ?? []
   return (
-    <li className="message-enter flex items-start gap-3">
+    <li data-k={`bot-message-${message.id}`} className="message-enter flex items-start gap-3">
       <span
+        data-k={`bot-avatar-${message.id}`}
         aria-hidden="true"
         className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-surface-3 text-ink"
       >
@@ -107,13 +109,13 @@ function BotMessage({
       </span>
       <div className="min-w-0 flex-1 pt-0.5">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <p className="text-xs font-semibold text-ink">{messageAuthorLabel('bot')}</p>
-          <span className="text-xs font-normal tabular-nums text-muted">
+          <p data-k={`bot-author-${message.id}`} className="text-xs font-semibold text-ink">{messageAuthorLabel('bot')}</p>
+          <span data-k={`bot-time-${message.id}`} className="text-xs font-normal tabular-nums text-muted">
             {formatMessageTime(message.createdAt)}
           </span>
         </div>
         {waiting ? (
-          <span className="mt-2 flex h-5 items-center gap-1.5" aria-label="Waiting for Sky">
+          <span data-k={`bot-waiting-${message.id}`} className="mt-2 flex h-5 items-center gap-1.5" aria-label="Waiting for Sky">
             {[0, 1, 2].map((dot) => (
               <span
                 key={dot}
@@ -123,7 +125,7 @@ function BotMessage({
             ))}
           </span>
         ) : (
-          <div className="markdown mt-1.5 max-w-[68ch] break-words text-[0.93rem] leading-[1.7] text-ink [overflow-wrap:anywhere]">
+          <div data-k={`bot-body-${message.id}`} className="markdown mt-1.5 max-w-[68ch] break-words text-[0.93rem] leading-[1.7] text-ink [overflow-wrap:anywhere]">
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
               components={{
@@ -144,6 +146,7 @@ function BotMessage({
               action.status === 'pending' ? (
                 <div key={action.id} className="flex flex-wrap items-center gap-2">
                   <Button
+                    data-k={`action-confirm-${action.id}`}
                     variant="primary"
                     size="sm"
                     disabled={busyActionId !== null}
@@ -152,6 +155,7 @@ function BotMessage({
                     {busyActionId === action.id ? 'Working…' : 'Confirm'}
                   </Button>
                   <Button
+                    data-k={`action-cancel-${action.id}`}
                     variant="ghost"
                     size="sm"
                     disabled={busyActionId !== null}
@@ -161,7 +165,7 @@ function BotMessage({
                   </Button>
                 </div>
               ) : (
-                <span key={action.id} className="text-xs font-medium text-muted">
+                <span key={action.id} data-k={`action-status-${action.id}`} className="text-xs font-medium text-muted">
                   {STATUS_LABELS[action.status]}
                 </span>
               ),

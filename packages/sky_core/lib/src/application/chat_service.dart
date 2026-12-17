@@ -4,20 +4,24 @@ import '../domain/reply_engine.dart';
 import '../domain/repositories.dart';
 import '../domain/validate_message.dart';
 import 'api_failure.dart';
+import 'settings_service.dart';
 
 class ChatService {
   ChatService(
     this._messages, {
     required ReplyEngine engine,
     PendingActionRepository? actions,
+    SettingsRepository? settings,
     DateTime Function()? now,
   })  : _engine = engine,
         _actions = actions,
+        _settings = settings,
         _now = now ?? DateTime.now;
 
   final ChatRepository _messages;
   final ReplyEngine _engine;
   final PendingActionRepository? _actions;
+  final SettingsRepository? _settings;
   final DateTime Function() _now;
 
   Future<ChatPage> list() async {
@@ -116,11 +120,15 @@ class ChatService {
         onStatus: sink.onStatus,
       );
     }
+    final modelId = _settings == null
+        ? null
+        : (await SettingsService(_settings).load()).model.id;
     final ReplyResult result;
     try {
       result = await _engine.replyTo(
         history,
         apiKey: apiKey,
+        model: modelId,
         sink: wrappedSink,
       );
     } on ReplyException catch (error) {

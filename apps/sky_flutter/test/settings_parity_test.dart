@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sky_core/sky_core.dart' show ChatContract;
+import 'package:sky_core/sky_core.dart' show ChatModel;
 import 'package:sky_flutter/features/settings/settings_screen.dart';
 import 'package:sky_flutter/theme/app_theme.dart';
 import 'package:sky_flutter/theme/theme_preference.dart';
@@ -24,8 +24,8 @@ void main() {
             onThemeChange: (_) {},
             apiKey: '',
             onApiKeyChange: (_) {},
-            defaultModel: ChatContract.current.defaultModel,
-            defaultModelName: ChatContract.current.defaultModelName,
+            model: ChatModel.deepseekFlash,
+            onModelChange: (_) {},
             onBack: () {},
           ),
           colors: SkyColors.light,

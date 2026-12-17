@@ -25,7 +25,7 @@ abstract interface class SkyApi {
 
   Future<AppSettings> loadSettings();
 
-  Future<AppSettings> patchSettings({String? theme});
+  Future<AppSettings> patchSettings({String? theme, String? model});
 
   Future<void> close();
 }
@@ -47,16 +47,13 @@ class SkyBackendApi implements SkyApi {
     required String id,
     required String text,
     String? apiKey,
-  }) =>
-      _backend.sendMessage(id: id, text: text, apiKey: apiKey);
+  }) => _backend.sendMessage(id: id, text: text, apiKey: apiKey);
 
   @override
-  Future<ActionResponse> confirmAction(String id) =>
-      _backend.confirmAction(id);
+  Future<ActionResponse> confirmAction(String id) => _backend.confirmAction(id);
 
   @override
-  Future<ActionResponse> cancelAction(String id) =>
-      _backend.cancelAction(id);
+  Future<ActionResponse> cancelAction(String id) => _backend.cancelAction(id);
 
   @override
   Future<ChatPage> clearConversation() => _backend.clearConversation();
@@ -69,8 +66,8 @@ class SkyBackendApi implements SkyApi {
   Future<AppSettings> loadSettings() => _backend.loadSettings();
 
   @override
-  Future<AppSettings> patchSettings({String? theme}) =>
-      _backend.patchSettings(theme: theme);
+  Future<AppSettings> patchSettings({String? theme, String? model}) =>
+      _backend.patchSettings(theme: theme, model: model);
 
   @override
   Future<void> close() => _backend.close();

@@ -18,6 +18,17 @@ Dependency direction: `apps/sky_web -> packages/sky_server -> packages/sky_core`
 `apps/sky_flutter -> packages/sky_core`. Never the reverse. Develop on web +
 server first, then port only UI/state to Flutter against the same core.
 
+## Flutter port decisions (flutter-port-parity)
+- Target form: embedded core. Flutter depends on `packages/sky_core` by path,
+  imports only `package:sky_core/sky_core.dart`, and calls the typed
+  `SkyBackend` facade directly; no HTTP/SSE client or server in the app.
+- Oracle: `apps/sky_web` stays frozen to bugfixes (plus inert `data-k` parity
+  keys) while the port is measured; feature work lands in core and both apps.
+- Platforms: Linux desktop and Android. Flutter web is not a target because
+  the embedded core uses `dart:io` and native SQLite.
+- Data: the app opens SQLite via `path_provider` and the shared core bootstrap
+  (backup, migrate, seed, close).
+
 ## Backend is the source of truth
 `apps/sky_web/src/` calls the API, holds ephemeral UI state and formats server
 values. Every rule (validation, limits, reply text, message ordering/counts,
@@ -59,9 +70,12 @@ fails on stale generated files.
   backend receipts from `ReceiptFormatter` without another model call. If the
   model included text with write calls, the loop continues with the tool results.
   Destructive ops never run from a model call; they are parked as pending actions
-  and run only via `POST /api/actions/{id}/confirm`. The model is fixed to
-  `ReplyEngine.defaultModel` (`deepseek-v4.1-flash`, displayed as
-  `DeepSeek V4.1 Flash 1214`), exposed by `GET /api/contract`. Do not hard-code
+  and run only via `POST /api/actions/{id}/confirm`. The model comes from the
+  backend settings (`ChatModel` in `domain/settings.dart`; default
+  `AppSettings.defaultModel` = `deepseek-v4.1-flash`, displayed as
+  `DeepSeek V4.1 Flash 1214` with high reasoning effort; alternative
+  `muse-ember-1.1` displayed as `Muse Ember 1.1` with xhigh effort), exposed
+  by `GET /api/contract` and `GET/PATCH /api/settings`. Do not hard-code
   reply text or the default model in frontend code.
 - Chat history (most recent messages) is sent to the model as a stable payload:
   static system prompt and tool schemas first, history next, then a per-request
@@ -69,8 +83,9 @@ fails on stale generated files.
   `POST /api/messages/stream` (SSE) with the same validation, idempotency and
   storage as `POST /api/messages`; DSML never reaches the stream.
   The client may send its own OpenCode key per request; the backend falls back to
-  `OPENCODE_API_KEY` or the machine's `opencode auth export` login. Model selection
-  is disabled for now.
+  `OPENCODE_API_KEY` or the machine's `opencode auth export` login. The user
+  picks the model in Settings; the backend persists the choice and sends its
+  wire id and reasoning effort with each request.
 - The tool loop is bounded (6 tool rounds, 12 calls); the forced-final call must
   omit tool schemas, nudge the model to answer from gathered data, and strip stray
   DSML instead of failing. Cap tool-result context per result and accumulated as a
@@ -121,5 +136,6 @@ Add a rule scenario there, not only a per-layer test; HTTP-only behaviour
 ## Verify
 `just` runs every gate: generated files fresh, core and server
 `dart analyze --fatal-infos` + tests, server tests again under
-`TZ=America/New_York`, and web build + lint + contract check.
+`TZ=America/New_York`, web build + lint + contract check, and Flutter
+`flutter analyze` + `flutter test`.
 `just dev` starts the backend and web frontend.

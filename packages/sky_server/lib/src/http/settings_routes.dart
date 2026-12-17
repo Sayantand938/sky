@@ -16,6 +16,7 @@ RouteGroup settingsRoutes(SkyBackend backend) => (request) async {
           final body = await readJsonObject(request);
           final settings = await backend.patchSettings(
             theme: optionalString(body, 'theme'),
+            model: optionalString(body, 'model'),
           );
           return jsonResponse(200, settings.toJson());
         default:

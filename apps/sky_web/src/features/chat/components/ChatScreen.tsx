@@ -36,31 +36,33 @@ export function ChatScreen(props: ChatScreenProps) {
       : 'bg-ok'
 
   return (
-    <main className="material-surface flex h-dvh w-full flex-col overflow-hidden text-ink">
-      <header className="z-20 shrink-0 border-b border-line/70 bg-canvas/80 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:px-6">
+    <main data-k="chat-surface" className="material-surface flex h-dvh w-full flex-col overflow-hidden text-ink">
+      <header data-k="header" className="z-20 shrink-0 border-b border-line/70 bg-canvas/80 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:px-6">
         <div className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <div
+              data-k="header-brand"
               aria-hidden="true"
               className="bg-primary text-on-primary grid h-9 w-9 shrink-0 place-items-center rounded-full shadow-elevation-1 [[data-theme=light]_&]:border [[data-theme=light]_&]:border-line-strong [[data-theme=light]_&]:bg-surface-3 [[data-theme=light]_&]:text-ink"
             >
               <SkyLogo className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <h1 className="truncate text-base font-semibold leading-none tracking-[-0.01em]">
+              <h1 data-k="header-title" className="truncate text-base font-semibold leading-none tracking-[-0.01em]">
                 {APP_NAME}
               </h1>
-              <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium leading-none text-muted">
+              <p data-k="header-status" className="mt-1.5 flex items-center gap-1.5 text-xs font-medium leading-none text-muted">
                 <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${dot}`} />
                 {connection}
               </p>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <Tag>
+            <Tag data-k="header-count">
               {props.isLoading ? 'Loading' : offline ? 'Offline' : messageCountLabel(props.totalMessages)}
             </Tag>
             <Button
+              data-k="header-settings"
               variant="ghost"
               size="iconSm"
               aria-label="Open settings"
@@ -76,7 +78,7 @@ export function ChatScreen(props: ChatScreenProps) {
         <ChatBody {...props} />
       </div>
 
-      <footer className="z-20 shrink-0 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:pb-5 sm:pt-3">
+      <footer data-k="footer" className="z-20 shrink-0 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:pb-5 sm:pt-3">
         <Composer
           maxLength={props.contract?.textMaxLength ?? null}
           isSending={props.isSending}
@@ -94,17 +96,18 @@ function ChatBody(props: ChatScreenProps) {
   if (props.loadError !== null) {
     return (
       <div
+        data-k="chat-offline"
         role="alert"
         className="scroll-thin flex h-full flex-col items-center justify-center overflow-y-auto px-6 py-10 text-center"
       >
-        <div className="grid h-14 w-14 place-items-center rounded-full border border-line bg-surface-2 text-ink">
+        <div data-k="chat-offline-icon" className="grid h-14 w-14 place-items-center rounded-full border border-line bg-surface-2 text-ink">
           <WifiOff size={22} strokeWidth={1.8} aria-hidden="true" />
         </div>
-        <h2 className="mt-5 text-balance text-2xl font-semibold tracking-[-0.02em]">
+        <h2 data-k="chat-offline-title" className="mt-5 text-balance text-2xl font-semibold tracking-[-0.02em]">
           Sky is offline.
         </h2>
-        <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">{props.loadError}</p>
-        <Button variant="primary" className="mt-6" onClick={props.onRetry}>
+        <p data-k="chat-offline-body" className="mt-2 max-w-sm text-sm leading-relaxed text-muted">{props.loadError}</p>
+        <Button data-k="chat-offline-retry" variant="primary" className="mt-6" onClick={props.onRetry}>
           <RotateCw size={14} strokeWidth={2.2} aria-hidden="true" />
           Retry
         </Button>
@@ -115,6 +118,7 @@ function ChatBody(props: ChatScreenProps) {
   if (props.isLoading) {
     return (
       <div
+        data-k="chat-loading"
         role="status"
         aria-busy="true"
         aria-label="Loading conversation"
@@ -148,20 +152,22 @@ function ChatBody(props: ChatScreenProps) {
 
   if (props.messages.length === 0) {
     return (
-      <div className="scroll-thin flex h-full flex-col items-center justify-center overflow-y-auto px-6 py-10 text-center">
+      <div data-k="chat-empty" className="scroll-thin flex h-full flex-col items-center justify-center overflow-y-auto px-6 py-10 text-center">
         <div
+          data-k="chat-empty-logo"
           aria-hidden="true"
           className="bg-primary text-on-primary grid h-14 w-14 place-items-center rounded-full shadow-elevation-2 [[data-theme=light]_&]:border [[data-theme=light]_&]:border-line-strong [[data-theme=light]_&]:bg-surface-3 [[data-theme=light]_&]:text-ink"
         >
           <SkyLogo className="h-8 w-8" />
         </div>
-        <h2 className="mt-5 text-balance text-2xl font-semibold tracking-[-0.02em] sm:text-[1.75rem]">
+        <h2 data-k="chat-empty-title" className="mt-5 text-balance text-2xl font-semibold tracking-[-0.02em] sm:text-[1.75rem]">
           No messages yet.
         </h2>
-        <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
+        <p data-k="chat-empty-body" className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
           Ask Sky anything to get started.
         </p>
         <Button
+          data-k="chat-empty-say-hello"
           variant="primary"
           className="mt-6"
           disabled={props.isSending}

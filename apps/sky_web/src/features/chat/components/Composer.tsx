@@ -35,6 +35,10 @@ export function Composer({ maxLength, isSending, disabled, error, onSend, onNew 
     event?.preventDefault()
     if (unavailable) return
     if (draft.trim() === NEW_CHAT_COMMAND) {
+      const confirmed = window.confirm(
+        'Delete this chat? All messages are erased for good. Your transactions and timers are kept.',
+      )
+      if (!confirmed) return
       const cleared = await onNew()
       if (cleared) {
         setDraft('')
@@ -59,11 +63,13 @@ export function Composer({ maxLength, isSending, disabled, error, onSend, onNew 
   return (
     <form onSubmit={(event) => void submit(event)} className="mx-auto w-full max-w-3xl">
       <div
+        data-k="composer-shell"
         data-invalid={textInvalid ? 'true' : 'false'}
         className={`composer-shell rounded-[8px] bg-surface-2 p-2 shadow-elevation-3 ${unavailable ? 'opacity-80' : ''}`}
       >
         <div className="flex items-end gap-2">
           <textarea
+            data-k="composer-input"
             ref={textareaRef}
             rows={1}
             aria-label="Message"
@@ -79,6 +85,7 @@ export function Composer({ maxLength, isSending, disabled, error, onSend, onNew 
             className="scroll-thin field-sizing-content max-h-40 min-h-9 min-w-0 flex-1 resize-none bg-transparent px-4 py-1.5 text-[0.93rem] leading-relaxed text-ink outline-none placeholder:text-muted disabled:cursor-not-allowed disabled:opacity-60"
           />
           <Button
+            data-k="composer-send"
             type="submit"
             variant="primary"
             size="icon"
@@ -92,6 +99,7 @@ export function Composer({ maxLength, isSending, disabled, error, onSend, onNew 
         {error && (
           <div className="px-4 pb-0.5 pt-1">
             <p
+              data-k="composer-error"
               id="composer-error"
               role="alert"
               className="flex min-w-0 items-start gap-1.5 text-xs font-semibold text-ink"

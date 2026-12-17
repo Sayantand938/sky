@@ -5,10 +5,12 @@ checklist: bugfix-only from here on; feature work goes to `apps/sky_flutter/`
 or `packages/sky_core/`.
 Target: `apps/sky_flutter/` (Flutter 3.50, native Linux desktop first,
 `material_ui` imported app-wide).
-Target form (Step 1, settled): **embedded core** — the Flutter app depends on
-`packages/sky_core` by path, imports `package:sky_core/sky_core.dart`, and calls
-the typed `SkyBackend` facade directly. There is no HTTP/SSE client, no
-`baseUrl`, and no embedded HTTP server in the Flutter app.
+Target form (Step 1, settled, recorded in `AGENTS.md`): **embedded core** —
+the Flutter app depends on `packages/sky_core` by path, imports
+`package:sky_core/sky_core.dart`, and calls the typed `SkyBackend` facade
+directly. There is no HTTP/SSE client, no `baseUrl`, and no embedded HTTP
+server in the Flutter app. Platforms: Linux desktop and Android; web only as
+the frozen oracle.
 `packages/sky_server` stays the web-only thin shelf adapter over the same
 facade; every route calls it 1:1.
 
@@ -326,13 +328,17 @@ desktop), `1600x1000` (wide desktop). Chat/settings content is capped at
 - [x] Verification harness: `test/flutter_test_config.dart` loads bundled font,
       goldens under `test/goldens/`, `scripts/web-shot.mjs` copied for web
       oracle screenshots/rects. Embedded mode has no Flutter web build (native
-      Linux desktop is the target; no HTTP server in app).
+      Linux desktop is the target; no HTTP server in app). `just flutter` runs
+      `flutter analyze && flutter test` and is part of `just` gates.
+      `marionette_flutter` 0.7.0 is initialized under `kDebugMode` for the live
+      app tour.
 - [x] Screen agents: `ChatScreen` (+ `composer.dart`, `message_list.dart`,
       `format.dart`) and `SettingsScreen` implemented against the existing
       Props/controllers; parity measured and logged below.
-- [x] Final gates: Sky core 211 tests (also TZ), server 26 tests, Flutter
-      analyze clean + 139 tests (34 chat, 18 settings, 87 foundation),
-      web build/lint/contract clean.
+- [x] Final gates: Sky core 224 tests (also TZ), server 39 tests twice
+      (including `TZ=America/New_York`), Flutter analyze clean + 167 tests
+      (chat/settings/parity/goldens/foundation), web build/lint/contract clean;
+      `just` runs all gates including `flutter`.
 
 ### Deviations / notes so far
 
@@ -345,37 +351,62 @@ desktop), `1600x1000` (wide desktop). Chat/settings content is capped at
 - D4 Timezone: device local zone for snapshot boundaries (no TZ env).
 - D5 App's `sky_flutter` currently has no Flutter web platform folder/target;
   embedded `dart:io`/native SQLite requires native desktop/mobile.
-- D6 Chat/Settings deviations: shared `SkyMarkdown` blockquote/list internal
-  spacing (blockquote ~2px left / ~8px lower, bullets slightly more inset),
-  Flutter 14.88px line-box rounding ~0.2px; CSS `::selection` inverse text
-  not replicated; scrollbar hover alpha static 30%; CSS `text-balance` no
-  Flutter equivalent; chat time fixed en-US 12h; composer outline transition
-  immediate. Settings matches the web's fractional CSS line boxes exactly via a
-  local `CssTextBox` render proxy (`lib/features/settings/settings_text.dart`)
-  that constrains each wrapped text box to the CSS line height (22.8/19.5/
-  16/20px) and offsets painting to the CSS half-leading baseline; left-column
-  copy uses `IntrinsicWidth` + stretch so h2/p box widths match the web block
-  widths. Remaining Settings deviations: at 390px the API-key hint clips with
-  an ellipsis vs web mid-glyph; reduced motion covers page/pill but SkyButton's
-  own 120/150ms animations are foundation-controlled; Flutter scrollbar
-  thumb/gutter appears only on overflow; h2 glyph raster rows sit ~1px lower
-  than web while all landmark boxes match within 0.05px. See measurement log.
+- D6 Non-landmark rendering deviations remaining after 1px landmark parity:
+  shared `SkyMarkdown` blockquote/list internal spacing (blockquote ~2px left /
+  ~8px lower, bullets slightly more inset); CSS `::selection` inverse text not
+  replicated; scrollbar hover alpha static 30%; CSS `text-balance` no Flutter
+  equivalent; chat time fixed en-US 12h; composer outline transition immediate.
+  Settings matches fractional CSS line boxes via `CssTextBox`; at 390px the
+  API-key hint clips with an ellipsis vs web mid-glyph; reduced motion covers
+  page/pill but SkyButton's own 120/150ms animations are foundation-controlled;
+  Flutter scrollbar thumb/gutter appears only on overflow; h2 glyph raster rows
+  sit ~1px lower than web. Landmark boxes (chat header/body/composer, user-time
+  padding box, bot 68ch body, settings cards/rows) are all within 1px via
+  measurement-driven fixes and `test/parity/web_rects.json`.
+
+- D7 API key copy is native, not the web's: desktop mentions the keyring and
+  the OpenCode login fallback; Android says a key is required (no `opencode`
+  CLI there). Footer reads `Chats are stored on this device.`
+- D8 `/new` asks before deleting (web uses `window.confirm`, Flutter
+  `confirmClearChat`). Flutter also handles system Back from Settings and
+  scrolls wide Markdown tables sideways.
 
 ## Measurement log
 
-| Screen | Viewport | Landmarks | Pass | Misses |
-|---|---|---|---|---|
-| Chat | 390x844 | 13 | ~99.7% | bubble height +0.2px (line-box rounding); Markdown vertical drift ≤1.2px |
-| Chat | 640x1000 | 13 | ~99.6% | form/bubble height rounding; Markdown spacing |
-| Chat | 1280x900 | 13 | ~99.6% | form/bubble height rounding; Markdown spacing |
-| Settings | 1280x1400 | 34 | 100% | none within 1px (max delta 0.02px); non-landmark: narrow hint ellipsis, h2 glyph ink ~1px |
-| Settings | 390x844 | 34 | 100% | none within 1px (max delta 0.02px); non-landmark: narrow hint ellipsis, h2 glyph ink ~1px |
+Web rects were measured from the live web oracle served through `portless`
+against a clean temp DB (system theme, empty API key, 0 messages), then checked
+into `apps/sky_flutter/test/parity/web_rects.json`. Both sides use the same
+fixture data and compare `data-k` ↔ `ValueKey` landmarks at 1px tolerance.
+Required viewports cover both sides of every breakpoint in force
+(sm 640, md 768) plus wide desktop: `390x844`, `639x1000`, `640x1000`,
+`768x1000`, `800x1000`, `1024x1200`, `1280x1400`, `1600x1000`.
 
-Chat measured at ~99.6–99.7% landmark parity across 390/640/1280 (all x/width
-exact; remaining misses are rounding/Markdown spacing). Settings passes
-34/34 landmarks (100%, strict 1px rule) at both 1280x1400 and 390x844, with all
-x/y/width/height deltas ≤0.02px via `CssTextBox` + `IntrinsicWidth`; the
-remaining deviations are non-landmark visual notes listed in D6.
+| Screen / state | Viewports | Landmarks | Pass (each viewport) | Misses |
+|---|---|---|---|---|
+| Chat empty | all 8 above | 16 | 16/16 (100%) | none within 1px |
+| Chat loaded (user + bot reply) | all 8 above | 20 | 20/20 (100%) | none within 1px |
+| Settings loaded (system, empty key) | all 8 above | 34 | 34/34 (100%) | non-landmark: narrow hint ellipsis at 390, h2 glyph ink ~1px; loading/error states covered by goldens/tests |
+
+Measurements drove real fixes: chat header title/tag block boxes, user-time
+right padding box, bot-body 68ch block width (and font-aware ch measurement),
+and the Settings loading placeholder/error copy box. All landmark x/y/width/
+height deltas are now within 1px at every listed viewport; remaining
+differences are non-landmark rendering notes in D6.
+
+### Live app tour
+
+Ran the debug Linux desktop app directly (native embedded core, isolated
+`XDG_DATA_HOME=/tmp/opencode/sky-tour-data`) and drove it with
+`marionette_flutter` 0.7.0 via the Marionette MCP tools (no browser
+automation).
+- Baseline: 0 messages, effective theme `system` (contract default), empty API key.
+- Opened Settings via `header-settings`, toggled `theme-option-dark` then back
+  to `theme-option-system`, returned with `settings-back`.
+- Sent a throwaway message through the composer; it and the bot reply appeared in
+  the conversation (DB + UI), then sent `/new` through the composer and saw the
+  empty state (`0 messages`, `No messages yet.`).
+- Re-read the isolated core DB after cleanup: 0 messages, `settings.theme=system`.
+  Closed the app and deleted the temporary data directory; no trace left.
 
 ## Files ownership for parallel screen agents
 

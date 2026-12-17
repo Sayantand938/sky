@@ -7,7 +7,7 @@ covered separately by `.github/workflows/ci.yml`.
 
 ## Cut a release
 
-1. Bump `version` in `apps/sky_flutter/pubspec.yaml` (e.g. `0.2.0+2`). The tag
+1. Bump `version` in `apps/sky_flutter/pubspec.yaml` (e.g. `1.0.0+1`). The tag
    must match the version before `+`; the build number is the Android
    `versionCode` and must increase on every release.
 2. Move the relevant `CHANGELOG.md` entries from `## [Unreleased]` under a new
@@ -19,8 +19,8 @@ covered separately by `.github/workflows/ci.yml`.
 4. Commit, then tag and push:
 
    ```bash
-   git tag v0.2.0
-   git push origin master v0.2.0
+   git tag v1.0.0
+   git push origin master v1.0.0
    ```
 
 5. Watch the Release workflow, then check the published release: three assets

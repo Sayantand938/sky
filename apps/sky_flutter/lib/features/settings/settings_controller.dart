@@ -13,7 +13,9 @@ class SettingsController extends ChangeNotifier {
   final SettingsStore _store;
 
   ThemePreference themePreference = ThemePreference.system;
+  ChatModel modelPreference = ChatModel.deepseekFlash;
   String apiKey = '';
+  String? modelError;
   bool loaded = false;
   bool themeLoading = true;
   String? themeError;
@@ -35,6 +37,8 @@ class SettingsController extends ChangeNotifier {
       final settings = await _api.loadSettings();
       if (_disposed) return;
       themePreference = settings.theme;
+      modelPreference = settings.model;
+      modelError = null;
       await _store.writeTheme(themePreference.storageValue);
       themeError = null;
     } on ApiFailure catch (failure) {
@@ -57,6 +61,8 @@ class SettingsController extends ChangeNotifier {
       final settings = await _api.loadSettings();
       if (_disposed) return;
       themePreference = settings.theme;
+      modelPreference = settings.model;
+      modelError = null;
       await _store.writeTheme(themePreference.storageValue);
       themeError = null;
     } on ApiFailure catch (failure) {
@@ -85,6 +91,24 @@ class SettingsController extends ChangeNotifier {
       themePreference = previous;
       themeError = 'Could not save the theme.';
       await _store.writeTheme(previous.storageValue);
+      notifyListeners();
+    }
+  }
+
+  Future<void> setModelPreference(ChatModel preference) async {
+    final previous = modelPreference;
+    modelPreference = preference;
+    if (!_disposed) notifyListeners();
+    try {
+      final settings = await _api.patchSettings(model: preference.name);
+      if (_disposed) return;
+      modelPreference = settings.model;
+      modelError = null;
+      notifyListeners();
+    } on Object {
+      if (_disposed) return;
+      modelPreference = previous;
+      modelError = 'Could not save the model.';
       notifyListeners();
     }
   }

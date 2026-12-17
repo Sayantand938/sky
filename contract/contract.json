@@ -50,11 +50,14 @@
       "models": "ModelInfo[]"
     },
     "AppSettings": {
-      "theme": "ThemePreference"
+      "theme": "ThemePreference",
+      "model": "ChatModel"
     },
     "SettingsLimits": {
       "themeDefault": "ThemePreference",
-      "themeValues": "ThemePreference[]"
+      "themeValues": "ThemePreference[]",
+      "modelDefault": "ChatModel",
+      "modelValues": "ChatModel[]"
     },
     "Contract": {
       "chat": "ChatContract",
@@ -77,6 +80,10 @@
       "system",
       "light",
       "dark"
+    ],
+    "ChatModel": [
+      "deepseekFlash",
+      "museEmber"
     ]
   }
 }
