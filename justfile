@@ -38,7 +38,7 @@ web:
     cd {{web}} && npm run build && npm run lint && npm run check:contract
 
 flutter:
-    cd {{flutter}} && flutter analyze && flutter test
+    cd {{flutter}} && flutter analyze && TZ=Asia/Kolkata flutter test
 
 # Backend + frontend (portless when installed).
 dev:

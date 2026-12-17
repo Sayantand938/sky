@@ -101,4 +101,4 @@ jobs:
           cd apps/sky_flutter
           flutter pub get
           flutter analyze
-          flutter test
+          TZ=Asia/Kolkata flutter test
