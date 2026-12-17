@@ -46,11 +46,12 @@ environment exists.
 2. Commit and push `master`.
 3. Push a matching tag, e.g. `git tag v1.0.0 && git push origin v1.0.0`.
 4. The `Release` workflow runs tests, builds the unsigned Android arm64 APK and
-   Linux AppImage, then signs the APK after approval on
-   `release-sky-android`.
+   Linux AppImage, then signs the APK in the
+   `release-sky-android` environment (no reviewer approval required).
 5. The publish job creates the GitHub Release with:
    - `Sky-<version>-android-arm64-v8a.apk` (signed)
    - `Sky-<version>-linux-x86_64.AppImage` (unsigned)
+   - `Sky-<version>-windows-x64.zip` (unsigned)
    - `SHA256SUMS`
 
 If the release job fails after distribution, fix forward with a new patch
