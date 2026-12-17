@@ -43,7 +43,7 @@ jobs:
         run: |
           cd packages/sky_core
           dart pub get
-          dart analyze
+          dart analyze --fatal-infos
           dart test
 
       - name: Flutter analyze and tests
