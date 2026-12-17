@@ -239,8 +239,8 @@ void main() {
     expect(find.text('OpenCode Go API key'), findsOneWidget);
     expect(
       find.text(
-        'Stored only in this browser and sent to your local backend. '
-        'Leave it empty to use the OpenCode login on this machine.',
+        'Kept in secure storage on this device and sent to OpenCode Go with '
+        'each message. Required to chat.',
       ),
       findsOneWidget,
     );
@@ -261,7 +261,7 @@ void main() {
       expect(find.text(pair.$1), findsOneWidget);
       expect(find.text(pair.$2), findsOneWidget);
     }
-    expect(find.text('Messages stay on this machine.'), findsOneWidget);
+    expect(find.text('Chats are stored on this device.'), findsOneWidget);
   });
 
   testWidgets('Model pill is locked and falls back to defaultModel', (
@@ -632,5 +632,63 @@ void main() {
     expect(controller.apiKey, '');
     expect(store.apiKey, '');
     expect(find.text('API key saved on this device.'), findsNothing);
+  });
+
+  testWidgets('theme loading shows the skeleton slot, not theme options', (
+    tester,
+  ) async {
+    _setViewport(tester, const Size(1280, 900));
+    await tester.pumpWidget(
+      testApp(
+        SettingsScreen(
+          theme: ThemePreference.system,
+          onThemeChange: (_) {},
+          themeLoading: true,
+          onRetryTheme: () {},
+          apiKey: '',
+          onApiKeyChange: (_) {},
+          defaultModel: ChatContract.current.defaultModel,
+          defaultModelName: ChatContract.current.defaultModelName,
+          onBack: () {},
+        ),
+        colors: SkyColors.light,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('settings-theme-loading')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('settings-theme-switcher')), findsNothing);
+    expect(find.text('System'), findsNothing);
+  });
+
+  testWidgets('theme error shows the error copy and Retry callback', (
+    tester,
+  ) async {
+    _setViewport(tester, const Size(1280, 900));
+    var retries = 0;
+    await tester.pumpWidget(
+      testApp(
+        SettingsScreen(
+          theme: ThemePreference.system,
+          onThemeChange: (_) {},
+          themeError: 'Could not load settings.',
+          onRetryTheme: () => retries++,
+          apiKey: '',
+          onApiKeyChange: (_) {},
+          defaultModel: ChatContract.current.defaultModel,
+          defaultModelName: ChatContract.current.defaultModelName,
+          onBack: () {},
+        ),
+        colors: SkyColors.light,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Could not load settings.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('settings-theme-switcher')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('settings-theme-retry')));
+    await tester.pump();
+    expect(retries, 1);
   });
 }

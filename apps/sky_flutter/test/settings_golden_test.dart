@@ -16,6 +16,8 @@ Future<void> _pumpSettings(
   required SkyColors colors,
   required ThemePreference theme,
   String apiKey = '',
+  bool themeLoading = false,
+  String? themeError,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -28,6 +30,9 @@ Future<void> _pumpSettings(
           child: SettingsScreen(
             theme: theme,
             onThemeChange: (_) {},
+            themeLoading: themeLoading,
+            themeError: themeError,
+            onRetryTheme: () {},
             apiKey: apiKey,
             onApiKeyChange: (_) {},
             defaultModel: ChatContract.current.defaultModel,
@@ -121,5 +126,49 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
     await _expectGolden(tester, 'light_focus_theme_option');
+  });
+
+  testWidgets('golden Settings light theme loading', (tester) async {
+    await _pumpSettings(
+      tester,
+      size: const Size(1280, 900),
+      colors: SkyColors.light,
+      theme: ThemePreference.system,
+      themeLoading: true,
+    );
+    await _expectGolden(tester, 'light_theme_loading');
+  });
+
+  testWidgets('golden Settings dark theme loading', (tester) async {
+    await _pumpSettings(
+      tester,
+      size: const Size(1280, 900),
+      colors: SkyColors.dark,
+      theme: ThemePreference.system,
+      themeLoading: true,
+    );
+    await _expectGolden(tester, 'dark_theme_loading');
+  });
+
+  testWidgets('golden Settings light theme error retry', (tester) async {
+    await _pumpSettings(
+      tester,
+      size: const Size(1280, 900),
+      colors: SkyColors.light,
+      theme: ThemePreference.system,
+      themeError: 'Could not load settings.',
+    );
+    await _expectGolden(tester, 'light_theme_error');
+  });
+
+  testWidgets('golden Settings dark theme error retry', (tester) async {
+    await _pumpSettings(
+      tester,
+      size: const Size(1280, 900),
+      colors: SkyColors.dark,
+      theme: ThemePreference.system,
+      themeError: 'Could not load settings.',
+    );
+    await _expectGolden(tester, 'dark_theme_error');
   });
 }
