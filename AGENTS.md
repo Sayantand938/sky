@@ -18,7 +18,7 @@ Dependency direction: `apps/sky_web -> packages/sky_server -> packages/sky_core`
 `apps/sky_flutter -> packages/sky_core`. Never the reverse. Develop on web +
 server first, then port only UI/state to Flutter against the same core.
 
-## Flutter port decisions (flutter-port-parity)
+## Flutter port decisions (app-port)
 - Target form: embedded core. Flutter depends on `packages/sky_core` by path,
   imports only `package:sky_core/sky_core.dart`, and calls the typed
   `SkyBackend` facade directly; no HTTP/SSE client or server in the app.
