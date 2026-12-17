@@ -142,7 +142,8 @@ void main() {
     );
     expect(trailing,
         contains('UTC: ${date(utc)} ${two(utc.hour)}:${two(utc.minute)}Z'));
-    expect(prompt, contains('documents tool'));
+    expect(prompt, isNot(contains('documents tool')));
+    expect(prompt, contains('coming later'));
     expect(prompt, contains('timer tool'));
 
     await server.close(force: true);
