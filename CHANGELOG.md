@@ -8,6 +8,27 @@ See `docs/releasing.md`.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
+### Added
+
+- Example prompts on the empty chat screen (spending by category, money
+  summary, what Sky can track) so first-run users see what Sky does, plus a
+  `/new` hint caption.
+- Expense tracking now infers obvious categories (Food, Travel, Salary) when
+  you log an expense without naming one, instead of leaving it as
+  Uncategorized.
+
+### Fixed
+
+- Composer validation error clears as soon as you type; you can draft the
+  next message while a reply is streaming; the composer autofocuses and
+  refocuses after replies; the send button dims while the composer is empty.
+- Header message count includes the message being sent; the locked model
+  card now says "Locked".
+
+No data or schema changes: installs update in place.
+
 ## [0.2.0] - 2026-12-17
 
 ### Added
