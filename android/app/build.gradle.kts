@@ -1,7 +1,21 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Release signing identity lives OUTSIDE the repo in
+// ~/android-signing-keys/sky/ (keystore + passwords, never committed).
+// storeFile in signing.properties is resolved RELATIVE to that folder,
+// so the folder is portable across machines. If absent, the release
+// build simply stays unsigned.
+val skySigningDir = File(System.getProperty("user.home"), "android-signing-keys/sky")
+val skySigning = Properties()
+val skySigningFile = File(skySigningDir, "signing.properties")
+if (skySigningFile.exists()) {
+    skySigningFile.inputStream().use { skySigning.load(it) }
 }
 
 android {
@@ -29,13 +43,24 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            if (skySigningFile.exists()) {
+                storeFile = File(skySigningDir, skySigning.getProperty("storeFile"))
+                storePassword = skySigning.getProperty("storePassword")
+                keyAlias = skySigning.getProperty("keyAlias")
+                keyPassword = skySigning.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Unsigned on purpose: the release APK is signed later with
-            // the owner's own keystore. To sign, add a signingConfigs
-            // block (key.properties / env-driven) and set
-            // signingConfig = signingConfigs.getByName("release").
-            // No signingConfig here → gradle emits an unsigned APK.
+            // Signs with ~/android-signing-keys/sky/sky-release.jks when
+            // present, otherwise emits an unsigned APK.
+            if (skySigningFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 }

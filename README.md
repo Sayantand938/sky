@@ -255,3 +255,12 @@ method in `lib/ui/README.md`): colors in `lib/theme/`, geometry in
 Material behavior primitives — screens never carry style of their
 own. When the kit proves reusable, `lib/ui/` extracts into an SDK for
 the next app (it is deliberately self-contained).
+
+## Roadmap
+
+- **Import/export of data files (planned):** Sky's memory markdown files
+  (`memory/*.md`, including her private notebook) and the JSON data files
+  (time entries, finance entries, journal entries, tasks, goals) will get
+  import/export support — so the user can back up, move between devices,
+  or hand Sky a file to absorb. Until then, back up the whole data dir
+  (`~/.local/share/sky/` on Linux, app documents dir on Android).
