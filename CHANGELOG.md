@@ -10,6 +10,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Import/export support for memory markdown files and JSON data files
   (time, finance, journal, tasks, goals) — backup, move between devices,
   or hand Sky a file to absorb.
+- A proper app icon (current launcher icon is the Flutter default).
+- Headless / CLI mode — use Sky from the command line only, no GUI.
 
 ## [1.0.0] - 2026-12-23
 

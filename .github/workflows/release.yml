@@ -1,0 +1,57 @@
+name: Release
+
+# Cut a release by pushing a version tag, e.g.:
+#   git tag v1.0.0 && git push origin v1.0.0
+# Creates a DRAFT GitHub release with build artifacts + the matching
+# CHANGELOG.md section as notes. Review and publish it manually.
+#
+# NOTE: the APK attached here is UNSIGNED (signing keys never enter
+# CI). Installable signed APKs and the AppImage are built locally —
+# see docs/INTERNALS.md.
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+      - name: Install Linux build deps
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+      - run: flutter pub get
+      - run: cd packages/sky_core && dart pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: cd packages/sky_core && dart test
+      - run: flutter build apk --release --target-platform android-arm64
+      - run: flutter build linux --release
+      - name: Pack Linux bundle
+        run: tar czf sky-linux-x86_64.tar.gz -C build/linux/x64/release bundle
+      - name: Extract changelog notes for this tag
+        id: notes
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v ver="$VERSION" '
+            $0 ~ "^## \\[" ver "\\]" { flag=1; next }
+            flag && /^## \[/ { exit }
+            flag { print }
+          ' CHANGELOG.md > /tmp/notes.md
+          echo "notes<<EOF" >> "$GITHUB_OUTPUT"
+          cat /tmp/notes.md >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            build/app/outputs/flutter-apk/app-release.apk#sky-android-arm64-unsigned.apk \
+            sky-linux-x86_64.tar.gz \
+            --draft \
+            --title "Sky $GITHUB_REF_NAME" \
+            --notes-file /tmp/notes.md

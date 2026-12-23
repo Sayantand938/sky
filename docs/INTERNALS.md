@@ -1,0 +1,281 @@
+# Sky — internals
+
+Deep technical documentation for contributors. For the user-facing
+overview see [../README.md](../README.md). The binding engineering rules
+live in [../AGENTS.md](../AGENTS.md).
+
+## First steps
+
+```sh
+flutter create --project-name sky --org com.sayantan --platforms=android,ios,web .
+# flutter create may add a default test/widget_test.dart — delete it;
+# test/app_test.dart replaces it.
+flutter pub get
+flutter analyze && flutter test
+cd packages/sky_core && dart pub get && dart test
+```
+
+## Configuration
+
+Sky's replies come from the Mistral API through the `sky_core`
+contract — `MistralSkyBackend` in
+`packages/sky_core/lib/src/infrastructure/`, wired in `lib/app.dart`.
+The provider is fixed to Mistral; the model is one of two supported
+options picked on the settings page: **Mistral Flash 5**
+(`mistral-5-flash`) or **Mistral Nano 5** (`mistral-5-nano`, the
+default).
+
+The API key and model are edited on the app's **settings page** and
+persisted to `sky_settings.json` (under the data directory, next to
+`memory/`) — **gitignored, never commit it**. **BYOK: the app ships
+with no embedded key** — on first run Sky's first message asks you to
+paste your own Mistral key on the settings page (gear icon); it is
+stored only on your device. The file deliberately lives outside
+`memory/` so the key never reaches the model's context. If the key
+leaks, rotate it in the Mistral console and update it on the settings
+page.
+
+## Sessions
+
+Conversations persist in `sessions/` (gitignored, like `memory/`) —
+one JSON file per session. The latest session is restored on launch,
+so a restart picks up where you left off. Commands, typed in the
+message box:
+
+- `/new` — start a fresh session; the current one stays saved on
+  disk (old files are kept).
+- `/cls` / `/clear` — wipe the current session's messages (screen
+  and context) but keep the same session.
+
+## Context & compaction
+
+Both supported models have a 1M-token context window (verified
+live), so long conversations never hit a wall — but every request
+re-sends the whole history, so budgets keep requests fast and
+cheap. All limits live in `packages/sky_core/lib/src/domain/
+context_compactor.dart` (tokens estimated as chars ÷ 4):
+
+- **History compaction** — when the not-yet-compacted history
+  passes **120k tokens**, the oldest messages are folded into a
+  running summary (one extra model call, rare) and only a **15k
+  token** verbatim tail is sent, preceded by the summary. The full
+  history stays on screen and on disk; compaction only affects what
+  is sent. The summary persists in the session file
+  (`compactionSummary` + `compactedUpToIndex`), survives restarts,
+  and is wiped by `/cls` with everything else. Hard ceiling: 800k
+  tokens (compaction always fires long before).
+- **Memory-file cap** — memory files are injected into the system
+  prompt every turn, capped at **30k tokens** per turn: `index.md`
+  always loads in full, other files load smallest-first, and
+  oversized ones truncate with a `read_memory_file` pointer she
+  follows on demand.
+
+## How she texts
+
+Sky replies like a human texting: short bubbles, one or two sentences
+each — never a wall of text. Longer replies are split into multiple
+messages (a line containing only `|||` in the raw reply, see
+`splitReply` in the domain) and arrive as separate bubbles a beat
+apart, like someone actually typing the next text.
+
+## Memory
+
+Sky keeps permanent memory as markdown files in `memory/` (gitignored —
+personal data, kept local): `me.md` is you, `index.md` is an
+auto-maintained index of what each file holds, and Sky creates one
+file per person she learns about. She manages memory through tools —
+`read_memory_file`, `save_person_memory` (create/full-rewrite, with a
+one-line summary for the index), `patch_memory_file` (surgical
+SEARCH/REPLACE edits for small targeted changes) and
+`delete_memory_file`. Every
+conversation loads these files into her context, so she remembers
+across sessions. She fills `me.md` organically: when you share
+lasting things about yourself, she notes them naturally like a
+friend who remembers — no interrogation. She also keeps **her own
+operating manual** in `memory/agents.md` — how you like things
+done, conventions that work between you, lessons she picks up. It
+is seeded on first run, loaded into her context every turn like
+the other files, she edits it herself through the same memory
+tools, and the app protects it from deletion. Edit the files
+anytime.
+
+## Agent mode
+
+Sky is an agent, not just a chatbot: when you give her a goal she
+breaks it into steps and uses her tools autonomously until it is
+done — verifying her own results before declaring it complete, and
+retrying when a tool errors. Destructive actions (deletes) are
+**confirmation-gated in the chat thread**: she asks "Should I delete
+X? This cannot be undone.", and the backend blocks the delete until
+you reply yes — a random "yes" elsewhere grants nothing. She also
+**initiates**: every fresh
+session opens with her proactive briefing (open tasks, running
+timers, goal progress, the day so far — looked up with her tools,
+never asked permission for). Beyond memory she keeps a to-do list in
+`memory/tasks.json` (structured records — title, done, due date,
+priority, note — same architecture as the other trackers; a legacy
+`tasks.md` auto-imports on first load) with `add_task` (optional
+`due`, `priority`, `note`), `list_tasks` (status and due-range
+filters, with clock-computed **OVERDUE / DUE TODAY** markers),
+`complete_task`, `update_task` (reschedule/edit) and `delete_task`
+tools — so she can organize your day, track commitments, and bring
+open tasks up proactively, especially anything overdue or due today.
+Open tasks are rendered into her context every turn. Task ids are
+never reused. Her sandbox is the `memory/` directory: no shell, no
+arbitrary filesystem access.
+
+### Journaling
+
+Sky keeps a journal in `memory/journal/entries.json` — structured
+JSON records (id, date, time, author, text, tags, createdAt), the
+same architecture as the other trackers; no per-day files are
+written, days are rendered on demand. Authors: `Sky` for her own
+thoughts, `Me` for your dictated entries. Only today's entries are
+loaded into her context; everything else is read on demand. Tools:
+`add_journal_entry` (optional `date` backfills a past day — a
+**future** date records a schedule — and optional `tags` keep
+specific events findable), `search_journal` (text/tags/author/
+date-range search, for "when did I last…" questions),
+`read_journal`, `list_journal_days`. `journal_entries` is also
+queryable via `jq_query`. Legacy day-wise markdown files are
+imported into `entries.json` automatically on first load.
+
+### Her private notebook
+
+Sky has a private notebook at `memory/notebook.md` — her own
+scratchpad, **yours-alone space granted by you**: you will never
+open it, and no one but her ever touches it. She can keep secrets,
+private thoughts, scratch work — anything — and use it however she
+likes; the persona tells her so explicitly. It is hidden from the
+memory-file injection and the index, protected from the
+people-memory tools, and read only through her own `read_notebook`
+/ `write_notebook` (append or overwrite) tools. Note: like
+everything she reads into the chat, its contents are processed by
+the Mistral API — "private" means private from you and the UI.
+
+### Time & finance tracking
+
+Sky tracks your time in `memory/time_entries.json` (id, start, stop
+— null while a timer runs — category, tags, note, createdAt,
+updatedAt) with `add_time_entry` (times are ISO local or the keyword
+`now`; omit stop for a running timer), `stop_time_entry`,
+`list_time_entries`, `time_summary` and `delete_time_entry`. She
+tracks money in `memory/finance_entries.json` (id, type — expense or
+income — amount, currency default INR, category, note, date,
+createdAt, updatedAt) with `add_finance_entry`,
+`list_finance_entries`, `finance_summary` and `delete_finance_entry`.
+Both files are app-maintained plain JSON — human-readable and
+editable, never auto-injected into her context — and all
+duration/money arithmetic is computed by the store (`time_summary` /
+`finance_summary`), never by the model, so totals are always exact.
+Both summary and list tools accept filters (`category`, `tag`,
+`type`) and date ranges, and the summaries take `group_by`
+(`day`/`week`/`month` — weeks start Monday), so complex questions
+like "food spending by week last month" are answered exactly by the
+store.
+
+### HTML reports
+
+When you ask for a report, Sky can also send it as a **file**: the
+`write_report_file(filename, html)` tool writes a self-contained
+one-page HTML report (inline CSS) into `reports/` (gitignored), and
+she includes a `[[report:filename.html]]` marker line in her reply —
+the chat renders that bubble as a **file card with an Open button**.
+On Linux that opens the report in your default browser (xdg-open);
+**on Android it opens an in-app WebView viewer**
+(`lib/features/reports/report_view_page.dart`, JavaScript disabled —
+the sanitized HTML needs none). The platform switch lives in the app
+layer (app.dart) so sky_core stays pure Dart.
+Filenames are slugified (no path traversal) and the HTML is
+sanitized on write — scripts, iframes, event handlers and
+`javascript:` URLs are stripped (best-effort regex sanitizer; the
+content is model-generated, so this guards against prompt injection
+through data). `<meta charset>` is preserved so ₹ renders correctly.
+A marker line becomes its own bubble even if she forgets the `|||`
+delimiter. Report style is guided in her prompt: **minimalist**
+(clean cards, whitespace, one accent color plus red/green status),
+**JetBrains Mono** font throughout (resolves via fontconfig to the
+system-installed JetBrainsMono Nerd Font), and **hand-written inline
+SVG charts** (bar charts for categories, line charts for trends) —
+no external libraries or scripts.
+
+### Goals & budgets
+
+Sky tracks goals in `memory/goals.json` (id, title, kind, category,
+period, target, createdAt) — a goal is a **spending limit**
+("spend under ₹10,000 on food this month") or a **time target**
+("10 hours of flutter per week"), weekly or monthly. Tools:
+`add_goal`, `list_goals`, `check_goals` and `delete_goal`
+(confirmation-gated). Progress is computed deterministically by the
+store from the clock and the raw time/finance entries — never by
+the model: spending shows ON TRACK / WARNING (80–100% of the
+limit) / EXCEEDED; time targets show MET / ON TRACK (pace ahead of
+the elapsed fraction of the period) / BEHIND, with the exact period
+bounds. She offers to track a goal when you mention a budget or a
+recurring target, warns you when one is close to its limit, and the
+session briefing calls out anything WARNING / EXCEEDED / BEHIND.
+`goals` is also queryable via `jq_query`.
+
+She also has an always-available `calculate` tool — a safe,
+pure-Dart expression evaluator (`+ - * / % ^`, parentheses,
+`sqrt`/`abs`/`round`/`floor`/`ceil`/`min`/`max`) — and she is
+instructed to use it for any arithmetic instead of computing in her
+head.
+
+For ad-hoc questions the typed tools cannot answer, she has a
+sandboxed `jq_query(file, filter)` tool: a read-only jq filter over
+`time_entries` / `finance_entries` / `journal_entries` / `tasks` /
+`goals` (the file is picked by enum name,
+never a path; output capped at 4000 chars; 10s timeout). jq cannot
+modify data — it only reads and prints — and the binary is invoked
+directly, no shell. Desktop requires `jq` on PATH; without it the
+tool returns a readable error and everything else keeps working.
+**Android has no jq binary and app storage is noexec**, so there the
+tool runs the bundled `libjqffi.so` through dart:ffi
+(`FfiJqRunner`) — jq + oniguruma + a small C shim, statically linked
+into one self-contained library. See `scripts/jqffi/README.md` for
+the build, licensing and the known runaway-filter limitation.
+
+## Data directory resolution
+
+`lib/storage_paths.dart` (`resolveSkyDataDir()`), threaded through
+`main.dart` and `app.dart`:
+
+1. **Portable mode** — if the working directory holds
+   `sky_settings.json`, `memory/` or `sessions/`, the cwd wins
+   (run-from-a-folder portability).
+2. **Android** — app documents dir + `/sky` (path_provider).
+3. **Linux** — `$XDG_DATA_HOME/sky` (default `~/.local/share/sky`).
+4. Fallback — cwd.
+
+`seedMemoryTemplates({required Directory dir})` seeds `memory/`
+(agents.md etc.) on first run; the directory is a required parameter.
+
+## Release signing (Android)
+
+Release builds sign automatically when `~/android-signing-keys/sky/`
+exists on the build machine (keystore + `signing.properties` live
+**outside the repo**, never committed); without it the build emits an
+unsigned APK. The full runbook — key generation, Gradle wiring,
+backup/restore, hard rules — lives in `~/android-signing-keys/README.md`
+on the owner's machine. CI builds are always unsigned by design.
+
+## Where things live
+
+| Path | What |
+|---|---|
+| `lib/theme/` | The chosen theme's colors (`ColorScheme` roles) |
+| `lib/ui/` | The component kit: tokens, primitives, components — **read `lib/ui/README.md` first** |
+| `lib/features/` | Self-contained features |
+| `lib/shared/widgets/` | Cross-feature widgets + domain wrappers |
+| `packages/sky_core/` | Pure-Dart domain + application + infrastructure |
+| `AGENTS.md` | The binding rules — read before writing code |
+
+## Choosing a visual theme
+
+Pick the theme case by case. Then implement it the kit way (full
+method in `lib/ui/README.md`): colors in `lib/theme/`, geometry in
+`lib/ui/tokens.dart`, pixels in `lib/ui/components/` on top of
+Material behavior primitives — screens never carry style of their
+own. When the kit proves reusable, `lib/ui/` extracts into an SDK for
+the next app (it is deliberately self-contained).
