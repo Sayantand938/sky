@@ -238,4 +238,26 @@ void main() {
     // Failed patches leave the file unchanged.
     expect(await store.read('priya'), '# Priya\n- Likes hiking');
   });
+
+  test('agents.md is editable but cannot be deleted', () async {
+    final store = MemoryStore(temp);
+    await store.save('agents', '# How I work\n- Short replies');
+
+    // She maintains her own manual through the memory tools…
+    await store.patch('agents', '<<<<<<< SEARCH\n- Short replies\n=======\n- Short replies, casual tone\n>>>>>>> REPLACE');
+    expect(await store.read('agents'), contains('casual tone'));
+    await store.save('agents', '# How I work\n- rewritten wholesale');
+    expect(await store.read('agents'), contains('rewritten'));
+    // …and it loads into context and the index like other files.
+    expect(
+      (await store.loadAll()).map((e) => e.name),
+      contains('agents.md'),
+    );
+    expect(await store.read('index'), contains('agents.md'));
+
+    // …but the app refuses to let her delete it (any casing).
+    await expectLater(store.delete('agents'), throwsArgumentError);
+    await expectLater(store.delete('AGENTS.md'), throwsArgumentError);
+    expect(await store.read('agents'), isNotNull);
+  });
 }

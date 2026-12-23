@@ -40,6 +40,16 @@ class MemoryStore {
   /// auto-loaded and never listed.
   static const Set<String> hiddenSlugs = {'notebook'};
 
+  /// Slugs the model cannot DELETE — [protectedSlugs] plus her own
+  /// operating manual (agents.md). Unlike the protected slugs she
+  /// CAN read, patch and rewrite agents.md through the memory tools
+  /// (it is her manual, she maintains it); the app only refuses to
+  /// let her delete it.
+  static const Set<String> deleteProtectedSlugs = {
+    ...protectedSlugs,
+    'agents',
+  };
+
   /// Loads every `.md` file (including the index), sorted by name,
   /// except hidden slugs (Sky's private notebook). A missing
   /// directory yields an empty list.
@@ -91,11 +101,14 @@ class MemoryStore {
   }
 
   /// Deletes a person's file and rebuilds the index. Returns false
-  /// when the file did not exist.
+  /// when the file did not exist. Throws [ArgumentError] for
+  /// [deleteProtectedSlugs] — app-maintained files and her own
+  /// agents.md manual cannot be deleted (agents.md stays editable
+  /// through save/patch).
   Future<bool> delete(String person) async {
     final slug = slugify(person);
-    if (protectedSlugs.contains(slug)) {
-      throw ArgumentError('$slug.md is auto-maintained');
+    if (deleteProtectedSlugs.contains(slug)) {
+      throw ArgumentError('$slug.md is protected and cannot be deleted');
     }
     final file = _fileForSlug(slug);
     if (!await file.exists()) return false;

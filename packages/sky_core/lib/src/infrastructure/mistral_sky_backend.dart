@@ -11,6 +11,7 @@ import '../domain/context_compactor.dart';
 import '../domain/periods.dart';
 import '../domain/sky_settings.dart';
 import 'finance_entry_store.dart';
+import 'goal_store.dart';
 import 'journal_store.dart';
 import 'jq_runner.dart';
 import 'memory_store.dart';
@@ -54,6 +55,7 @@ class MistralSkyBackend implements SkyBackend {
     this.notebook,
     this.timeEntries,
     this.financeEntries,
+    this.goals,
     this.jq,
     this.confirmationRequired = true,
     this.memoryFileCapTokens = defaultMemoryFileCapTokens,
@@ -116,6 +118,12 @@ class MistralSkyBackend implements SkyBackend {
   /// Null disables the finance tools.
   final FinanceEntryStore? financeEntries;
 
+  /// Goals & budgets (`memory/goals.json`, app-maintained — spending
+  /// limits and time targets with deterministically computed
+  /// progress). Null disables the goal tools. Checking progress also
+  /// needs [timeEntries] and [financeEntries].
+  final GoalStore? goals;
+
   /// Read-only jq queries over the tracking JSON files. Null
   /// disables the jq_query tool. The Sky app wires this together
   /// with [timeEntries] and [financeEntries].
@@ -145,6 +153,7 @@ class MistralSkyBackend implements SkyBackend {
     'delete_task',
     'delete_time_entry',
     'delete_finance_entry',
+    'delete_goal',
   };
 
   static final RegExp _confirmationPattern = RegExp(
@@ -864,6 +873,101 @@ class MistralSkyBackend implements SkyBackend {
   ];
 
   /// Always available — exact arithmetic, never mental math.
+  static const List<Map<String, Object?>> _goalTools = [
+    {
+      'type': 'function',
+      'function': {
+        'name': 'add_goal',
+        'description': 'Track a goal or budget: a spending limit '
+            '("spend under 10000 INR on food this month") or a time '
+            'target ("10 hours of flutter per week"). Offer this '
+            'when the user mentions a budget, a spending limit, or '
+            'a recurring target.',
+        'parameters': {
+          'type': 'object',
+          'properties': {
+            'title': {
+              'type': 'string',
+              'description': 'Short one-line goal title',
+            },
+            'kind': {
+              'type': 'string',
+              'enum': ['spending_limit', 'time_target'],
+              'description': 'spending_limit = stay under a money '
+                  'amount; time_target = reach an hours amount',
+            },
+            'category': {
+              'type': 'string',
+              'description': 'The finance or time category this '
+                  'goal tracks (e.g. "food", "flutter")',
+            },
+            'period': {
+              'type': 'string',
+              'enum': ['week', 'month'],
+              'description': 'Weekly or monthly goal',
+            },
+            'target': {
+              'type': 'number',
+              'description': 'The limit (INR) for spending_limit '
+                  'or the hours for time_target',
+            },
+          },
+          'required': [
+            'title',
+            'kind',
+            'category',
+            'period',
+            'target',
+          ],
+        },
+      },
+    },
+    {
+      'type': 'function',
+      'function': {
+        'name': 'list_goals',
+        'description': 'List tracked goals with their ids, kind, '
+            'category, period and target.',
+        'parameters': {'type': 'object', 'properties': {}},
+      },
+    },
+    {
+      'type': 'function',
+      'function': {
+        'name': 'check_goals',
+        'description': 'Compute current progress for each goal over '
+            'the current week/month — spent vs limit or hours vs '
+            'target, with an ON TRACK / WARNING / EXCEEDED / BEHIND / '
+            'MET status computed from the clock. ALWAYS use this for '
+            '"how am I doing on my goals" questions; never compute '
+            'progress yourself.',
+        'parameters': {
+          'type': 'object',
+          'properties': {
+            'id': {
+              'type': 'integer',
+              'description': 'Optional: check only this goal id',
+            },
+          },
+        },
+      },
+    },
+    {
+      'type': 'function',
+      'function': {
+        'name': 'delete_goal',
+        'description': 'Delete a tracked goal by id.',
+        'parameters': {
+          'type': 'object',
+          'properties': {
+            'id': {'type': 'integer', 'description': 'The goal id'},
+          },
+          'required': ['id'],
+        },
+      },
+    },
+  ];
+
   static const Map<String, Object?> _calculateTool = {
     'type': 'function',
     'function': {
@@ -908,6 +1012,7 @@ class MistralSkyBackend implements SkyBackend {
               'finance_entries',
               'journal_entries',
               'tasks',
+              'goals',
             ],
             'description': 'Which data file to query',
           },
@@ -927,11 +1032,13 @@ class MistralSkyBackend implements SkyBackend {
   static const String briefingPrompt =
       'Session start — initiate on your own, I did not ask. Brief me '
       'concisely and warmly: my open tasks (call out anything '
-      'OVERDUE or DUE TODAY first), any running timers, and '
-      'today\'s journal so far, plus anything from memory that seems '
-      'relevant right now. Look these up with your tools instead of '
-      'asking me. If there is genuinely nothing pending, say so in '
-      'one short line and ask what I am working on.';
+      'OVERDUE or DUE TODAY first), any running timers, how my goals '
+      'are doing (call check_goals — call out anything WARNING, '
+      'EXCEEDED or BEHIND), and today\'s journal so far, plus '
+      'anything from memory that seems relevant right now. Look '
+      'these up with your tools instead of asking me. If there is '
+      'genuinely nothing pending, say so in one short line and ask '
+      'what I am working on.';
 
   @override
   Future<String> briefing() => replyTo([
@@ -1105,12 +1212,14 @@ class MistralSkyBackend implements SkyBackend {
     final notebookStore = notebook;
     final timeStore = timeEntries;
     final financeStore = financeEntries;
+    final goalStore = goals;
     if (store == null &&
         taskStore == null &&
         journalStore == null &&
         notebookStore == null &&
         timeStore == null &&
-        financeStore == null) {
+        financeStore == null &&
+        goalStore == null) {
       return buffer.toString();
     }
 
@@ -1125,8 +1234,9 @@ class MistralSkyBackend implements SkyBackend {
       '- Break multi-step goals into tasks with add_task and work '
       'through them one by one, marking each complete as you go.\n'
       '- Capture proactively, without being asked: to-dos the user '
-      'mentions (add_task), lasting facts about the user (me.md) '
-      'and about people they mention (one file per person), '
+      'mentions (add_task), lasting facts about the user (me.md), '
+      'how he likes things done (your agents.md manual), people they '
+      'mention (one file per person), '
       'money spent or earned (add_finance_entry), time worked '
       '(add_time_entry), and the day\'s events plus your own '
       'reflections (add_journal_entry).\n'
@@ -1139,7 +1249,7 @@ class MistralSkyBackend implements SkyBackend {
       'one at a time. Calls that DO depend on a previous result '
       'stay sequential — wait for that result first.\n'
       '- Destructive actions (delete_memory_file, delete_task, '
-      'delete_time_entry, delete_finance_entry) are confirmation-'
+      'delete_time_entry, delete_finance_entry, delete_goal) are confirmation-'
       'gated: if a call comes back BLOCKED, ask the user in chat '
       '("Should I delete X? This cannot be undone."), wait for their '
       'yes, then retry. You may also ask first in chat — once the '
@@ -1153,8 +1263,8 @@ class MistralSkyBackend implements SkyBackend {
       'Use the calculate tool for any arithmetic — never compute in '
       'your head. For ad-hoc questions the typed tools cannot '
       'answer, use jq_query(file, filter) — a read-only jq filter '
-      'over the time_entries, finance_entries, journal_entries and '
-      'tasks data files (jq cannot modify data).\n',
+      'over the time_entries, finance_entries, journal_entries, '
+      'tasks and goals data files (jq cannot modify data).\n',
     );
     if (store != null) {
       final entries = await store.loadAll();
@@ -1170,7 +1280,15 @@ class MistralSkyBackend implements SkyBackend {
         'up: patch_memory_file for small additions, '
         'save_person_memory for larger rewrites. Do not '
         'interrogate — note what they tell you, the way a friend '
-        'remembers. Tools: read_memory_file(person) '
+        'remembers. agents.md is different — it is YOUR operating '
+        'manual (your own AGENTS.md): how you work, conventions you '
+        'have learned about how the user likes things done, lessons '
+        'worth keeping. It loads below every turn like the other '
+        'files; maintain it yourself the same way (patch_memory_file '
+        'for small additions, save_person_memory for rewrites) '
+        'whenever you learn how he likes to work or pick up a '
+        'lesson. The app protects it from deletion. Keep it short — '
+        'it loads every turn. Tools: read_memory_file(person) '
         'loads a file on demand; save_person_memory(person, markdown, '
         'summary) creates or updates a file (summary is the one-line '
         'description shown in the index); delete_memory_file(person) '
@@ -1334,6 +1452,26 @@ class MistralSkyBackend implements SkyBackend {
         'user mentions them.\n',
       );
     }
+    if (goalStore != null) {
+      buffer.write(
+        '\n# Goals & budgets\n'
+        'You track the user\'s goals in memory/goals.json '
+        '(app-maintained — never edit the file directly). A goal is '
+        'a spending limit ("spend under ₹10,000 on food this month") '
+        'or a time target ("10 hours of flutter per week"). Tools: '
+        'add_goal(title, kind, category, period, target) — kind '
+        '"spending_limit" or "time_target", period "week" or '
+        '"month", target a number (₹ for spending, hours for time); '
+        'list_goals() lists goals with ids; check_goals(id?) computes '
+        'progress for the current period with an ON TRACK / WARNING / '
+        'EXCEEDED / BEHIND / MET status — ALWAYS use it for "how am '
+        'I doing" questions, never compute progress yourself; '
+        'delete_goal(id). Offer to track a goal when the user '
+        'mentions a budget, a spending limit or a recurring target, '
+        'and warn them when check_goals shows WARNING, EXCEEDED or '
+        'BEHIND.\n',
+      );
+    }
     return buffer.toString();
   }
 
@@ -1364,7 +1502,8 @@ class MistralSkyBackend implements SkyBackend {
                           (timeEntries != null ||
                               financeEntries != null ||
                               journal != null ||
-                              tasks != null))
+                              tasks != null ||
+                              goals != null))
                         _jqQueryTool,
                       if (memory != null) ..._memoryTools,
                       if (tasks != null) ..._taskTools,
@@ -1372,6 +1511,7 @@ class MistralSkyBackend implements SkyBackend {
                       if (notebook != null) ..._notebookTools,
                       if (timeEntries != null) ..._timeTools,
                       if (financeEntries != null) ..._financeTools,
+                      if (goals != null) ..._goalTools,
                     ]
                   : [],
             }),
@@ -2020,6 +2160,84 @@ class MistralSkyBackend implements SkyBackend {
           return ok
               ? 'Deleted finance entry #$id'
               : 'Error: no finance entry #$id';
+        case 'add_goal':
+          final store = goals;
+          if (store == null) return 'Error: goals are not configured';
+          final title = args['title'];
+          final kind = args['kind'];
+          final category = args['category'];
+          final period = args['period'];
+          final target = args['target'];
+          if (title is! String || title.trim().isEmpty) {
+            return 'Error: title is required';
+          }
+          if (kind is! String || !GoalStore.kinds.contains(kind)) {
+            return 'Error: kind must be spending_limit or time_target';
+          }
+          if (category is! String || category.trim().isEmpty) {
+            return 'Error: category is required';
+          }
+          if (period is! String || !GoalStore.periods.contains(period)) {
+            return 'Error: period must be week or month';
+          }
+          if (target is! num || target <= 0) {
+            return 'Error: target must be a positive number';
+          }
+          final goal = await store.add(
+            title: title,
+            kind: kind,
+            category: category,
+            period: period,
+            target: target.toDouble(),
+          );
+          return 'Added goal #${goal.id}: ${goal.title}';
+        case 'list_goals':
+          final store = goals;
+          if (store == null) return 'Error: goals are not configured';
+          final all = await store.loadAll();
+          if (all.isEmpty) return '(no goals yet)';
+          return all.map(_formatGoal).join('\n');
+        case 'check_goals':
+          final store = goals;
+          if (store == null) return 'Error: goals are not configured';
+          final timeStore = timeEntries;
+          final financeStore = financeEntries;
+          if (timeStore == null || financeStore == null) {
+            return 'Error: time and finance tracking must be '
+                'configured to check goals';
+          }
+          var all = await store.loadAll();
+          if (args['id'] != null) {
+            final id = _intId(args['id']);
+            if (id == null) return 'Error: integer id is required';
+            all = all.where((g) => g.id == id).toList();
+            if (all.isEmpty) return 'Error: no goal with id $id';
+          }
+          if (all.isEmpty) return '(no goals yet)';
+          final time = await timeStore.loadAll();
+          final finance = await financeStore.loadAll();
+          final now = DateTime.now();
+          return all
+              .map(
+                (g) => _formatGoalStatus(
+                  GoalStore.computeStatus(
+                    g,
+                    timeEntries: time,
+                    financeEntries: finance,
+                    now: now,
+                  ),
+                ),
+              )
+              .join('\n');
+        case 'delete_goal':
+          final store = goals;
+          if (store == null) return 'Error: goals are not configured';
+          final id = _intId(args['id']);
+          if (id == null) return 'Error: integer id is required';
+          final deleted = await store.delete(id);
+          return deleted
+              ? 'Deleted goal #$id'
+              : 'Error: no goal with id $id';
         case 'jq_query':
           final runner = jq;
           if (runner == null) return 'Error: jq is not configured';
@@ -2032,12 +2250,13 @@ class MistralSkyBackend implements SkyBackend {
             'finance_entries' => financeEntries?.file,
             'journal_entries' => journal?.file,
             'tasks' => tasks?.file,
+            'goals' => goals?.file,
             _ => null,
           };
           if (file == null) {
             return 'Error: file must be "time_entries", '
-                '"finance_entries", "journal_entries" or "tasks" '
-                '(and that tracker must be configured)';
+                '"finance_entries", "journal_entries", "tasks" or '
+                '"goals" (and that tracker must be configured)';
           }
           final result = await runner.run(filter, file);
           final error = result.error;
@@ -2092,6 +2311,30 @@ class MistralSkyBackend implements SkyBackend {
     if (meta.isNotEmpty) buffer.write(' (${meta.join(', ')})');
     if (task.note != null) buffer.write(' — ${task.note}');
     return buffer.toString();
+  }
+
+  /// One goal line for tool output.
+  static String _formatGoal(Goal g) =>
+      '#${g.id} ${g.title} (${g.kind}, ${g.period}, ${g.category}, '
+      'target ${g.target})';
+
+  /// One goal-progress line: current vs target with the computed
+  /// state and the exact period bounds — the model never does this
+  /// arithmetic itself.
+  static String _formatGoalStatus(GoalStatus s) {
+    final g = s.goal;
+    final money = g.kind == 'spending_limit';
+    final current = money
+        ? '₹${s.current.toStringAsFixed(0)}'
+        : '${s.current.toStringAsFixed(1)}h';
+    final target = money
+        ? '₹${g.target.toStringAsFixed(0)}'
+        : '${g.target.toStringAsFixed(0)}h';
+    final pct = s.percentUsed.clamp(0, 999).toStringAsFixed(0);
+    final state = s.state.toUpperCase().replaceAll('_', ' ');
+    return '#${g.id} ${g.title} [${g.kind}, ${g.period}, ${g.category}]: '
+        '$current of $target ($pct%) — $state '
+        '(${Periods.dayKey(s.periodStart)} → ${Periods.dayKey(s.periodEnd)})';
   }
 
   /// A date-time tool argument: the keyword "now" (any case) or an

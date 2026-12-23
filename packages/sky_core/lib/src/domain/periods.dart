@@ -56,4 +56,29 @@ class Periods {
         throw ArgumentError('unknown group_by "$groupBy"');
     }
   }
+
+  /// The [start, end] bounds of the week (Monday 00:00 through
+  /// Sunday 23:59:59.999) or month (1st 00:00 through last day
+  /// 23:59:59.999) containing [day] — used by goal progress
+  /// computation so the model never works out period bounds itself.
+  /// Throws [ArgumentError] for any other period.
+  static (DateTime, DateTime) range(String period, DateTime day) {
+    final local = day.toLocal();
+    switch (period) {
+      case 'week':
+        final monday = DateTime(local.year, local.month, local.day)
+            .subtract(Duration(days: local.weekday - 1));
+        final end = monday
+            .add(const Duration(days: 7))
+            .subtract(const Duration(milliseconds: 1));
+        return (monday, end);
+      case 'month':
+        final first = DateTime(local.year, local.month);
+        final end = DateTime(local.year, local.month + 1)
+            .subtract(const Duration(milliseconds: 1));
+        return (first, end);
+      default:
+        throw ArgumentError('unknown period "$period"');
+    }
+  }
 }

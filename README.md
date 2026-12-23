@@ -88,8 +88,13 @@ SEARCH/REPLACE edits for small targeted changes) and
 conversation loads these files into her context, so she remembers
 across sessions. She fills `me.md` organically: when you share
 lasting things about yourself, she notes them naturally like a
-friend who remembers — no interrogation. Edit the files anytime.
-Run the app from the project
+friend who remembers — no interrogation. She also keeps **her own
+operating manual** in `memory/agents.md` — how you like things
+done, conventions that work between you, lessons she picks up. It
+is seeded on first run, loaded into her context every turn like
+the other files, she edits it herself through the same memory
+tools, and the app protects it from deletion. Edit the files
+anytime. Run the app from the project
 root so the relative `memory/` path resolves.
 
 ## Agent mode
@@ -103,8 +108,8 @@ X? This cannot be undone.", and the backend blocks the delete until
 you reply yes — a random "yes" elsewhere grants nothing. She also
 **initiates**: every fresh
 session opens with her proactive briefing (open tasks, running
-timers, the day so far — looked up with her tools, never asked
-permission for). Beyond memory she keeps a to-do list in
+timers, goal progress, the day so far — looked up with her tools,
+never asked permission for). Beyond memory she keeps a to-do list in
 `memory/tasks.json` (structured records — title, done, due date,
 priority, note — same architecture as the other trackers; a legacy
 `tasks.md` auto-imports on first load) with `add_task` (optional
@@ -167,6 +172,23 @@ Both summary and list tools accept filters (`category`, `tag`,
 like "food spending by week last month" are answered exactly by the
 store.
 
+### Goals & budgets
+
+Sky tracks goals in `memory/goals.json` (id, title, kind, category,
+period, target, createdAt) — a goal is a **spending limit**
+("spend under ₹10,000 on food this month") or a **time target**
+("10 hours of flutter per week"), weekly or monthly. Tools:
+`add_goal`, `list_goals`, `check_goals` and `delete_goal`
+(confirmation-gated). Progress is computed deterministically by the
+store from the clock and the raw time/finance entries — never by
+the model: spending shows ON TRACK / WARNING (80–100% of the
+limit) / EXCEEDED; time targets show MET / ON TRACK (pace ahead of
+the elapsed fraction of the period) / BEHIND, with the exact period
+bounds. She offers to track a goal when you mention a budget or a
+recurring target, warns you when one is close to its limit, and the
+session briefing calls out anything WARNING / EXCEEDED / BEHIND.
+`goals` is also queryable via `jq_query`.
+
 She also has an always-available `calculate` tool — a safe,
 pure-Dart expression evaluator (`+ - * / % ^`, parentheses,
 `sqrt`/`abs`/`round`/`floor`/`ceil`/`min`/`max`) — and she is
@@ -175,7 +197,8 @@ head.
 
 For ad-hoc questions the typed tools cannot answer, she has a
 sandboxed `jq_query(file, filter)` tool: a read-only jq filter over
-`time_entries` / `finance_entries` (the file is picked by enum name,
+`time_entries` / `finance_entries` / `journal_entries` / `tasks` /
+`goals` (the file is picked by enum name,
 never a path; output capped at 4000 chars; 10s timeout). jq cannot
 modify data — it only reads and prints — and the binary is invoked
 directly, no shell. Requires `jq` on PATH; without it the tool

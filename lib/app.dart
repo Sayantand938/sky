@@ -6,6 +6,7 @@ import 'package:sky_core/sky_core.dart';
 import 'package:sky_core/sky_core_infra.dart';
 
 import 'features/chat/chat_page.dart';
+import 'memory_templates.dart';
 import 'sky_persona.dart';
 import 'theme/app_theme.dart';
 
@@ -60,25 +61,31 @@ class _SkyAppState extends State<SkyApp> {
   late ChatSession _session =
       widget.initialSession ?? ChatSession.create();
 
-  SkyBackend _createBackend(SkySettings settings) =>
-      widget.backend ??
-      MistralSkyBackend(
-        apiKey: settings.apiKey,
-        model: settings.model.id,
-        systemPrompt: skyPersonaPrompt,
-        // Permanent memory + agentic task list: markdown files,
-        // resolved against the working directory — run from the
-        // project root.
-        memory: MemoryStore(Directory('memory')),
-        tasks: TaskStore(File('memory/tasks.json')),
-        journal: JournalStore(Directory('memory/journal')),
-        notebook: NotebookStore(File('memory/notebook.md')),
-        timeEntries: TimeEntryStore(File('memory/time_entries.json')),
-        financeEntries: FinanceEntryStore(
-          File('memory/finance_entries.json'),
-        ),
-        jq: JqRunner(),
-      );
+  SkyBackend _createBackend(SkySettings settings) {
+    final preset = widget.backend;
+    if (preset != null) return preset;
+    // Seed Sky's own files (her agents.md manual) on first run —
+    // real-backend path only, never in tests with a fake backend.
+    unawaited(seedMemoryTemplates());
+    return MistralSkyBackend(
+      apiKey: settings.apiKey,
+      model: settings.model.id,
+      systemPrompt: skyPersonaPrompt,
+      // Permanent memory + agentic task list: markdown files,
+      // resolved against the working directory — run from the
+      // project root.
+      memory: MemoryStore(Directory('memory')),
+      tasks: TaskStore(File('memory/tasks.json')),
+      journal: JournalStore(Directory('memory/journal')),
+      notebook: NotebookStore(File('memory/notebook.md')),
+      timeEntries: TimeEntryStore(File('memory/time_entries.json')),
+      financeEntries: FinanceEntryStore(
+        File('memory/finance_entries.json'),
+      ),
+      goals: GoalStore(File('memory/goals.json')),
+      jq: JqRunner(),
+    );
+  }
 
   /// Settings page save: persist, then rebuild the backend so the
   /// next message uses the new key/provider/model.

@@ -180,6 +180,29 @@ Full detail: [2026-12-23-ultra-stress-test.md](2026-12-23-ultra-stress-test.md).
   sister Priya lives in Mumbai — she is a doctor" produced a
   me.md People-section patch **and** a new priya.md via
   save_person_memory. Baseline re-run after: U6–U10 all exact.
+- **Her own agents.md manual** (2026-12-23): `memory/agents.md`
+  (seeded on first run from `lib/memory_templates.dart`) is Sky's
+  operating manual — how the user likes things done, conventions,
+  lessons. She edits it through the normal memory tools
+  (save/patch allowed); the app blocks only deletion
+  (`MemoryStore.deleteProtectedSlugs`). Prompt + persona tell her
+  to maintain it as she learns. Live-verified: stating preferences
+  ("short casual replies, don't ask for confirmation twice")
+  produced an unprompted patch_memory_file on agents.md with both
+  preferences noted. Baseline re-run after: U6–U10 all exact.
+- **Goals & budgets** (2026-12-23): `memory/goals.json` +
+  `GoalStore` — spending limits and time targets, weekly or
+  monthly, with progress computed deterministically by the store
+  (`GoalStore.computeStatus`: spending ON TRACK / WARNING at 80% /
+  EXCEEDED; time MET / ON TRACK by pace vs elapsed fraction /
+  BEHIND; period bounds from `Periods.range`, weeks Monday-start).
+  Tools: add_goal, list_goals, check_goals, delete_goal
+  (confirmation-gated); `goals` added to the jq file enum; the
+  briefing prompt now calls check_goals. Live-verified against
+  seeded data: food ₹4700/₹5000 → "₹4700 of ₹5000 (94%) — WARNING"
+  and flutter 5h/4h → "5.0h of 4h (125%) — MET", both exact, and
+  she used calculate for the ₹300 remaining. Baseline re-run
+  after: U6–U10 all exact.
 - Prompt changes can shift her phrasing/tool choices — re-run
   `scripts/ultra_b.dart` after prompt edits and compare against the
   recorded expected values.

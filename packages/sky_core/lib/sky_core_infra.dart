@@ -6,6 +6,7 @@
 library;
 
 export 'src/infrastructure/finance_entry_store.dart';
+export 'src/infrastructure/goal_store.dart';
 export 'src/infrastructure/journal_store.dart';
 export 'src/infrastructure/jq_runner.dart';
 export 'src/infrastructure/memory_store.dart';
