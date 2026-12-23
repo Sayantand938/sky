@@ -39,6 +39,7 @@ class ChatPage extends StatefulWidget {
     this.initialCompactedUpToIndex = 0,
     this.onCompactionChanged,
     this.onOpenReport,
+    this.byokHint,
     this.compactionTriggerTokens = defaultCompactionTriggerTokens,
     this.compactionTailTokens = defaultCompactionTailTokens,
   });
@@ -84,6 +85,13 @@ class ChatPage extends StatefulWidget {
   /// error message to show in a SnackBar. Null disables the Open
   /// button (tests).
   final Future<String?> Function(String fileName)? onOpenReport;
+
+  /// BYOK onboarding hint — when non-null, a fresh (empty) session
+  /// opens with this as Sky's first message instead of fetching a
+  /// briefing (there is no key to call the API with yet). The app
+  /// shell passes it only on the real-backend path with an empty
+  /// key; tests and keyed sessions leave it null.
+  final String? byokHint;
 
   /// History tokens (estimated) that trigger compaction of the
   /// oldest messages into a running summary. Injectable so tests
@@ -134,11 +142,25 @@ class _ChatPageState extends State<ChatPage> {
     }
     // Sky initiates a fresh, empty session with a proactive
     // briefing — agentic, not just reactive. A restored conversation
-    // gets no briefing.
+    // gets no briefing. Without an API key (BYOK onboarding) there
+    // is nothing to call, so her first message is the hint instead.
     if (_messages.isEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => unawaited(_fetchBriefing()),
-      );
+      final hint = widget.byokHint;
+      if (hint != null) {
+        _messages.add(
+          ChatMessage(
+            id: _nextId++,
+            author: MessageAuthor.sky,
+            text: hint,
+            sentAt: DateTime.now(),
+          ),
+        );
+        _notifyChanged();
+      } else {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => unawaited(_fetchBriefing()),
+        );
+      }
     }
   }
 

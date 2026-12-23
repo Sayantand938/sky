@@ -32,10 +32,11 @@ const String agentsMdTemplate = '''# How I work — my own operating manual
      better. -->
 ''';
 
-/// Writes the starter templates into [dir] (default `memory/`) for
-/// any file that does not exist yet.
-Future<void> seedMemoryTemplates({Directory? dir}) async {
-  final memory = dir ?? Directory('memory');
+/// Writes the starter templates into [dir] for any file that does
+/// not exist yet. [dir] is required — always pass the resolved base
+/// data directory (see storage_paths.dart), never a relative path.
+Future<void> seedMemoryTemplates({required Directory dir}) async {
+  final memory = dir;
   final agents =
       File('${memory.path}${Platform.pathSeparator}agents.md');
   if (!await agents.exists()) {

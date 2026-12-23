@@ -12,9 +12,14 @@ dependencies:
   # The official decoupled Material library (same API as
   # package:flutter/material). Swap for flutter/material if you
   # prefer the in-framework import.
+  marionette_flutter: 1.0.0
+  marionette_material: 1.0.0
   material_ui: ^1.14.0
+  path: ^1.9.1
+  path_provider: ^2.1.7
   sky_core:
     path: packages/sky_core
+  webview_flutter: ^4.14.1
 
 dev_dependencies:
   flutter_test:

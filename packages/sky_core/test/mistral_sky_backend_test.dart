@@ -2912,4 +2912,40 @@ void main() {
       expect(toolResults, contains('Error: filename is required'));
     });
   });
+
+  group('byok (no embedded key)', () {
+    test('empty api key fails with a friendly auth failure', () async {
+      final backend = MistralSkyBackend(
+        apiKey: '',
+        client: MockClient((request) async {
+          fail('no HTTP request should be made without a key');
+        }),
+      );
+
+      await expectLater(
+        backend.replyTo([msg(1, MessageAuthor.me, 'hi')]),
+        throwsA(
+          isA<ChatAuthFailure>().having(
+            (f) => f.message,
+            'message',
+            contains('No API key yet'),
+          ),
+        ),
+      );
+    });
+
+    test('whitespace-only key and briefing fail the same way', () async {
+      final backend = MistralSkyBackend(
+        apiKey: '   ',
+        client: MockClient(
+          (request) async => http.Response('{}', 500),
+        ),
+      );
+
+      await expectLater(
+        backend.briefing(),
+        throwsA(isA<ChatAuthFailure>()),
+      );
+    });
+  });
 }

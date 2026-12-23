@@ -6,6 +6,7 @@ import 'package:sky_core/sky_core.dart';
 import 'package:sky_core/sky_core_infra.dart';
 
 import 'features/chat/chat_page.dart';
+import 'features/reports/report_view_page.dart';
 import 'memory_templates.dart';
 import 'sky_persona.dart';
 import 'theme/app_theme.dart';
@@ -25,6 +26,7 @@ class SkyApp extends StatefulWidget {
   const SkyApp({
     super.key,
     this.backend,
+    this.dataDir,
     this.initialSettings = SkySettings.defaults,
     this.onSettingsSaved,
     this.initialSession,
@@ -34,6 +36,11 @@ class SkyApp extends StatefulWidget {
   /// Backend override — tests pass a [SkyBackend] fake; when null,
   /// the real API backend is constructed from the settings.
   final SkyBackend? backend;
+
+  /// Base directory for all Sky data (memory/, sessions/, reports/,
+  /// sky_settings.json). main.dart resolves it via
+  /// storage_paths.dart; tests default to the working directory.
+  final Directory? dataDir;
 
   /// The AI configuration at startup (loaded by main.dart).
   final SkySettings initialSettings;
@@ -60,35 +67,42 @@ class _SkyAppState extends State<SkyApp> {
   late SkyBackend _backend = _createBackend(_settings);
   late ChatSession _session =
       widget.initialSession ?? ChatSession.create();
+  final GlobalKey<NavigatorState> _navigatorKey =
+      GlobalKey<NavigatorState>();
 
   /// HTML reports Sky sends in chat — shared by the backend (the
   /// write_report_file tool) and the chat's Open button.
-  late final ReportStore _reports = ReportStore(Directory('reports'));
+  late final Directory _dataDir = widget.dataDir ?? Directory.current;
+  late final ReportStore _reports =
+      ReportStore(Directory('${_dataDir.path}/reports'));
 
   SkyBackend _createBackend(SkySettings settings) {
     final preset = widget.backend;
     if (preset != null) return preset;
+    final memory = Directory('${_dataDir.path}/memory');
     // Seed Sky's own files (her agents.md manual) on first run —
     // real-backend path only, never in tests with a fake backend.
-    unawaited(seedMemoryTemplates());
+    unawaited(seedMemoryTemplates(dir: memory));
     return MistralSkyBackend(
       apiKey: settings.apiKey,
       model: settings.model.id,
       systemPrompt: skyPersonaPrompt,
-      // Permanent memory + agentic task list: markdown files,
-      // resolved against the working directory — run from the
-      // project root.
-      memory: MemoryStore(Directory('memory')),
-      tasks: TaskStore(File('memory/tasks.json')),
-      journal: JournalStore(Directory('memory/journal')),
-      notebook: NotebookStore(File('memory/notebook.md')),
-      timeEntries: TimeEntryStore(File('memory/time_entries.json')),
+      // Permanent memory + agentic task list: markdown files under
+      // the resolved data directory (see storage_paths.dart).
+      memory: MemoryStore(memory),
+      tasks: TaskStore(File('${memory.path}/tasks.json')),
+      journal: JournalStore(Directory('${memory.path}/journal')),
+      notebook: NotebookStore(File('${memory.path}/notebook.md')),
+      timeEntries: TimeEntryStore(File('${memory.path}/time_entries.json')),
       financeEntries: FinanceEntryStore(
-        File('memory/finance_entries.json'),
+        File('${memory.path}/finance_entries.json'),
       ),
-      goals: GoalStore(File('memory/goals.json')),
+      goals: GoalStore(File('${memory.path}/goals.json')),
       reports: _reports,
-      jq: JqRunner(),
+      // jq: bundled native library via FFI on Android (no jq binary
+      // exists there and app storage is noexec); the system jq
+      // binary via Process.run everywhere else.
+      jq: Platform.isAndroid ? FfiJqRunner() : JqRunner(),
     );
   }
 
@@ -137,10 +151,46 @@ class _SkyAppState extends State<SkyApp> {
     unawaited(save(_session));
   }
 
+  /// Opens a report Sky sent in chat. Platform switch lives here in
+  /// the app layer so sky_core stays pure Dart:
+  /// - Android → in-app WebView viewer (ReportViewPage); no browser
+  ///   intent roulette, no FileProvider plumbing
+  /// - Linux → the default browser via ReportStore.open (xdg-open)
+  /// - anything else → ReportStore.open's readable error
+  /// Returns null on success, an error message for the SnackBar.
+  Future<String?> _openReport(String fileName) async {
+    if (Platform.isAndroid) {
+      final File? file;
+      try {
+        file = await _reports.resolve(fileName);
+      } on ArgumentError catch (e) {
+        return e.message;
+      }
+      if (file == null) return 'no report named "$fileName"';
+      final String html;
+      try {
+        html = await file.readAsString();
+      } catch (e) {
+        return 'could not read the report: $e';
+      }
+      _navigatorKey.currentState?.push(
+        MaterialPageRoute<void>(
+          builder: (_) => ReportViewPage(
+            title: fileName,
+            html: html,
+          ),
+        ),
+      );
+      return null;
+    }
+    return _reports.open(fileName);
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Sky',
+      navigatorKey: _navigatorKey,
       theme: buildAppTheme(Brightness.light, preset: _preset),
       darkTheme: buildAppTheme(Brightness.dark, preset: _preset),
       home: ChatPage(
@@ -155,7 +205,17 @@ class _SkyAppState extends State<SkyApp> {
         initialCompactionSummary: _session.compactionSummary,
         initialCompactedUpToIndex: _session.compactedUpToIndex,
         onCompactionChanged: _onCompactionChanged,
-        onOpenReport: _reports.open,
+        onOpenReport: _openReport,
+        // BYOK onboarding: real backend + no key yet → Sky's first
+        // message explains where the key goes, instead of a briefing
+        // that could never be fetched. Fake backends (tests) and
+        // keyed sessions never see this.
+        byokHint: widget.backend == null && _settings.apiKey.trim().isEmpty
+            ? 'hey — i run on your own mistral api key (byok, bring '
+                'your own key). nothing is embedded in this app. tap '
+                'the gear icon up top, paste your key, hit save — '
+                'then we can talk. it stays on this device.'
+            : null,
       ),
     );
   }

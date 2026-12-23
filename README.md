@@ -25,12 +25,14 @@ options picked on the settings page: **Mistral Flash 5**
 default).
 
 The API key and model are edited on the app's **settings page** and
-persisted to `sky_settings.json` (working directory, next to
-`memory/`) — **gitignored, never commit it**. On first run the key
-is seeded from `lib/secrets.dart` (also gitignored); afterwards the
-settings file wins. The file deliberately lives outside `memory/` so
-the key never reaches the model's context. If the key leaks, rotate
-it in the Mistral console and update it on the settings page.
+persisted to `sky_settings.json` (under the data directory, next to
+`memory/`) — **gitignored, never commit it**. **BYOK: the app ships
+with no embedded key** — on first run Sky's first message asks you to
+paste your own Mistral key on the settings page (gear icon); it is
+stored only on your device. The file deliberately lives outside
+`memory/` so the key never reaches the model's context. If the key
+leaks, rotate it in the Mistral console and update it on the settings
+page.
 
 ## Sessions
 
@@ -178,8 +180,12 @@ When you ask for a report, Sky can also send it as a **file**: the
 `write_report_file(filename, html)` tool writes a self-contained
 one-page HTML report (inline CSS) into `reports/` (gitignored), and
 she includes a `[[report:filename.html]]` marker line in her reply —
-the chat renders that bubble as a **file card with an Open button**,
-which opens the report in your default browser (xdg-open, Linux).
+the chat renders that bubble as a **file card with an Open button**.
+On Linux that opens the report in your default browser (xdg-open);
+**on Android it opens an in-app WebView viewer**
+(`lib/features/reports/report_view_page.dart`, JavaScript disabled —
+the sanitized HTML needs none). The platform switch lives in the app
+layer (app.dart) so sky_core stays pure Dart.
 Filenames are slugified (no path traversal) and the HTML is
 sanitized on write — scripts, iframes, event handlers and
 `javascript:` URLs are stripped (best-effort regex sanitizer; the
@@ -222,8 +228,13 @@ sandboxed `jq_query(file, filter)` tool: a read-only jq filter over
 `goals` (the file is picked by enum name,
 never a path; output capped at 4000 chars; 10s timeout). jq cannot
 modify data — it only reads and prints — and the binary is invoked
-directly, no shell. Requires `jq` on PATH; without it the tool
-returns a readable error and everything else keeps working.
+directly, no shell. Desktop requires `jq` on PATH; without it the
+tool returns a readable error and everything else keeps working.
+**Android has no jq binary and app storage is noexec**, so there the
+tool runs the bundled `libjqffi.so` through dart:ffi
+(`FfiJqRunner`) — jq + oniguruma + a small C shim, statically linked
+into one self-contained library. See `scripts/jqffi/README.md` for
+the build, licensing and the known runaway-filter limitation.
 
 ## Where things live
 

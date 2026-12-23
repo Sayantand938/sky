@@ -1094,6 +1094,14 @@ class MistralSkyBackend implements SkyBackend {
     List<ChatMessage> history, {
     String? earlierSummary,
   }) async {
+    // BYOK: the app ships with no embedded key. An empty key is a
+    // configuration error, not an API error — say so plainly.
+    if (apiKey.trim().isEmpty) {
+      throw const ChatAuthFailure(
+        'No API key yet — open Settings (gear icon) and paste your '
+        'Mistral key. BYOK: it is stored only on this device.',
+      );
+    }
     _updateConfirmationState(history);
     final messages = <Map<String, Object?>>[
       {'role': 'system', 'content': await _buildSystemPrompt()},
