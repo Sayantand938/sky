@@ -61,6 +61,10 @@ class _SkyAppState extends State<SkyApp> {
   late ChatSession _session =
       widget.initialSession ?? ChatSession.create();
 
+  /// HTML reports Sky sends in chat — shared by the backend (the
+  /// write_report_file tool) and the chat's Open button.
+  late final ReportStore _reports = ReportStore(Directory('reports'));
+
   SkyBackend _createBackend(SkySettings settings) {
     final preset = widget.backend;
     if (preset != null) return preset;
@@ -83,6 +87,7 @@ class _SkyAppState extends State<SkyApp> {
         File('memory/finance_entries.json'),
       ),
       goals: GoalStore(File('memory/goals.json')),
+      reports: _reports,
       jq: JqRunner(),
     );
   }
@@ -150,6 +155,7 @@ class _SkyAppState extends State<SkyApp> {
         initialCompactionSummary: _session.compactionSummary,
         initialCompactedUpToIndex: _session.compactedUpToIndex,
         onCompactionChanged: _onCompactionChanged,
+        onOpenReport: _reports.open,
       ),
     );
   }

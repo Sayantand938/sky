@@ -12,6 +12,7 @@ export 'src/infrastructure/jq_runner.dart';
 export 'src/infrastructure/memory_store.dart';
 export 'src/infrastructure/mistral_sky_backend.dart';
 export 'src/infrastructure/notebook_store.dart';
+export 'src/infrastructure/report_store.dart';
 export 'src/infrastructure/session_store.dart';
 export 'src/infrastructure/settings_store.dart';
 export 'src/infrastructure/task_store.dart';

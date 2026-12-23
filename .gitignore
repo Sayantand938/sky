@@ -56,3 +56,6 @@ app.*.map.json
 
 # Chat sessions - personal conversations, keep local
 /sessions/
+
+# HTML reports Sky sends in chat - generated, keep local
+/reports/

@@ -172,6 +172,27 @@ Both summary and list tools accept filters (`category`, `tag`,
 like "food spending by week last month" are answered exactly by the
 store.
 
+### HTML reports
+
+When you ask for a report, Sky can also send it as a **file**: the
+`write_report_file(filename, html)` tool writes a self-contained
+one-page HTML report (inline CSS) into `reports/` (gitignored), and
+she includes a `[[report:filename.html]]` marker line in her reply —
+the chat renders that bubble as a **file card with an Open button**,
+which opens the report in your default browser (xdg-open, Linux).
+Filenames are slugified (no path traversal) and the HTML is
+sanitized on write — scripts, iframes, event handlers and
+`javascript:` URLs are stripped (best-effort regex sanitizer; the
+content is model-generated, so this guards against prompt injection
+through data). `<meta charset>` is preserved so ₹ renders correctly.
+A marker line becomes its own bubble even if she forgets the `|||`
+delimiter. Report style is guided in her prompt: **minimalist**
+(clean cards, whitespace, one accent color plus red/green status),
+**JetBrains Mono** font throughout (resolves via fontconfig to the
+system-installed JetBrainsMono Nerd Font), and **hand-written inline
+SVG charts** (bar charts for categories, line charts for trends) —
+no external libraries or scripts.
+
 ### Goals & budgets
 
 Sky tracks goals in `memory/goals.json` (id, title, kind, category,

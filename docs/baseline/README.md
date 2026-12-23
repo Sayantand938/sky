@@ -203,6 +203,31 @@ Full detail: [2026-12-23-ultra-stress-test.md](2026-12-23-ultra-stress-test.md).
   and flutter 5h/4h → "5.0h of 4h (125%) — MET", both exact, and
   she used calculate for the ₹300 remaining. Baseline re-run
   after: U6–U10 all exact.
+- **HTML report files** (2026-12-23): `write_report_file(filename,
+  html)` tool + `ReportStore` (`reports/`, gitignored) — Sky writes
+  a self-contained one-page HTML report, includes a
+  `[[report:name.html]]` marker line, and the chat renders it as an
+  `AppFileCard` with an Open button (xdg-open via
+  `ChatPage.onOpenReport` → `ReportStore.open`). Filenames
+  slugified; HTML sanitized on write (scripts/iframes/handlers/
+  javascript: stripped, `<meta charset>` preserved). Two bugs
+  caught by live e2e and fixed: marker line now always becomes its
+  own bubble even without `|||` (`ChatPage._replyParts`), and the
+  sanitizer no longer strips `<meta charset>` (₹ mojibake).
+  Live-verified end-to-end: file on disk, marker → card → resolves,
+  sanitized HTML with exact numbers. Baseline re-run after: U6–U10
+  all exact.
+- **Report style guidance** (2026-12-23): prompt + tool description
+  now prescribe minimalist design, JetBrains Mono font (stack:
+  "JetBrains Mono", "JetBrainsMono Nerd Font", monospace — resolves
+  via fontconfig on this machine), and hand-written inline-SVG
+  charts with labeled axes. Live-verified: report uses the font,
+  2 SVG charts (category bars + daily columns, all values labeled
+  and exact), no gradients, data still 100% exact (incl. derived
+  78.1% income-kept). Baseline re-runs after: U6–U10 exact in 2 of
+  3 runs; one run missed U7 (the known flaky author-filter query,
+  see erratum in the ultra report) — pre-existing model
+  variability, not a regression.
 - Prompt changes can shift her phrasing/tool choices — re-run
   `scripts/ultra_b.dart` after prompt edits and compare against the
   recorded expected values.

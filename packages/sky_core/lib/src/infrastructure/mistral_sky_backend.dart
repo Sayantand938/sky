@@ -16,6 +16,7 @@ import 'journal_store.dart';
 import 'jq_runner.dart';
 import 'memory_store.dart';
 import 'notebook_store.dart';
+import 'report_store.dart';
 import 'task_store.dart';
 import 'time_entry_store.dart';
 
@@ -56,6 +57,7 @@ class MistralSkyBackend implements SkyBackend {
     this.timeEntries,
     this.financeEntries,
     this.goals,
+    this.reports,
     this.jq,
     this.confirmationRequired = true,
     this.memoryFileCapTokens = defaultMemoryFileCapTokens,
@@ -123,6 +125,11 @@ class MistralSkyBackend implements SkyBackend {
   /// progress). Null disables the goal tools. Checking progress also
   /// needs [timeEntries] and [financeEntries].
   final GoalStore? goals;
+
+  /// HTML report files (`reports/` — Sky writes one-page HTML
+  /// reports through write_report_file; the app shows them as file
+  /// cards and opens them in the browser). Null disables the tool.
+  final ReportStore? reports;
 
   /// Read-only jq queries over the tracking JSON files. Null
   /// disables the jq_query tool. The Sky app wires this together
@@ -968,6 +975,38 @@ class MistralSkyBackend implements SkyBackend {
     },
   ];
 
+  static const Map<String, Object?> _reportTool = {
+    'type': 'function',
+    'function': {
+      'name': 'write_report_file',
+      'description': 'Write a self-contained one-page HTML report '
+          '(inline CSS, no external resources, no scripts — active '
+          'content is stripped) into the reports folder, so the user '
+          'can open it in their browser. Style: minimalist, JetBrains '
+          'Mono font, proper inline-SVG charts. After calling this, '
+          'include a line containing only [[report:filename.html]] '
+          '(the exact filename you wrote) in your reply — the app '
+          'renders it as a file card with an Open button. Offer this '
+          'when the user asks for a report.',
+      'parameters': {
+        'type': 'object',
+        'properties': {
+          'filename': {
+            'type': 'string',
+            'description': 'Report file name, e.g. '
+                '"december-money.html" (slugified, .html enforced)',
+          },
+          'html': {
+            'type': 'string',
+            'description': 'The complete self-contained HTML document '
+                'with inline CSS',
+          },
+        },
+        'required': ['filename', 'html'],
+      },
+    },
+  };
+
   static const Map<String, Object?> _calculateTool = {
     'type': 'function',
     'function': {
@@ -1213,13 +1252,15 @@ class MistralSkyBackend implements SkyBackend {
     final timeStore = timeEntries;
     final financeStore = financeEntries;
     final goalStore = goals;
+    final reportStore = reports;
     if (store == null &&
         taskStore == null &&
         journalStore == null &&
         notebookStore == null &&
         timeStore == null &&
         financeStore == null &&
-        goalStore == null) {
+        goalStore == null &&
+        reportStore == null) {
       return buffer.toString();
     }
 
@@ -1472,6 +1513,30 @@ class MistralSkyBackend implements SkyBackend {
         'BEHIND.\n',
       );
     }
+    if (reportStore != null) {
+      buffer.write(
+        '\n# HTML reports\n'
+        'When the user asks for a report, you can also send it as a '
+        'file they open in their browser: write_report_file('
+        'filename, html) writes a self-contained one-page HTML '
+        'report (inline CSS, no external resources, no scripts — '
+        'active content is stripped on write) into the reports/ '
+        'folder. Then include a line containing only '
+        '[[report:filename.html]] — the exact filename you wrote — '
+        'in your reply; the app renders it as a file card with an '
+        'Open button. Offer this for report requests, and keep the '
+        'chat bubbles themselves short.\n'
+        'Report style — follow this every time: minimalist design '
+        '(clean cards, generous whitespace, a restrained palette — '
+        'one accent color plus red/green only for bad/good status, '
+        'no gradients or clutter). Use the JetBrains Mono font '
+        'everywhere: font-family: "JetBrains Mono", "JetBrainsMono '
+        'Nerd Font", monospace. Include proper charts as hand-written '
+        'inline SVG — bar charts for category comparisons, line '
+        'charts for trends over days — with labeled axes and values; '
+        'no external libraries, no scripts, no images.\n',
+      );
+    }
     return buffer.toString();
   }
 
@@ -1512,6 +1577,7 @@ class MistralSkyBackend implements SkyBackend {
                       if (timeEntries != null) ..._timeTools,
                       if (financeEntries != null) ..._financeTools,
                       if (goals != null) ..._goalTools,
+                      if (reports != null) _reportTool,
                     ]
                   : [],
             }),
@@ -2238,6 +2304,23 @@ class MistralSkyBackend implements SkyBackend {
           return deleted
               ? 'Deleted goal #$id'
               : 'Error: no goal with id $id';
+        case 'write_report_file':
+          final store = reports;
+          if (store == null) return 'Error: reports are not configured';
+          final filename = args['filename'];
+          final html = args['html'];
+          if (filename is! String || filename.trim().isEmpty) {
+            return 'Error: filename is required';
+          }
+          if (html is! String || html.trim().isEmpty) {
+            return 'Error: html is required';
+          }
+          final file = await store.write(filename, html);
+          final name = file.uri.pathSegments.last;
+          return 'Wrote reports/$name (${file.lengthSync()} bytes, '
+              'sanitized) — now include a line containing only '
+              '[[report:$name]] in your reply so the app shows the '
+              'file card';
         case 'jq_query':
           final runner = jq;
           if (runner == null) return 'Error: jq is not configured';

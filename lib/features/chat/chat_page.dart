@@ -38,6 +38,7 @@ class ChatPage extends StatefulWidget {
     this.initialCompactionSummary,
     this.initialCompactedUpToIndex = 0,
     this.onCompactionChanged,
+    this.onOpenReport,
     this.compactionTriggerTokens = defaultCompactionTriggerTokens,
     this.compactionTailTokens = defaultCompactionTailTokens,
   });
@@ -77,6 +78,12 @@ class ChatPage extends StatefulWidget {
   /// the session. Null keeps compaction in memory only (tests).
   final void Function(String? summary, int compactedUpToIndex)?
       onCompactionChanged;
+
+  /// Opens a report file Sky sent ([[report:name.html]] marker
+  /// bubbles render as file cards). Returns null on success or an
+  /// error message to show in a SnackBar. Null disables the Open
+  /// button (tests).
+  final Future<String?> Function(String fileName)? onOpenReport;
 
   /// History tokens (estimated) that trigger compaction of the
   /// oldest messages into a running summary. Injectable so tests
@@ -239,6 +246,35 @@ class _ChatPageState extends State<ChatPage> {
   /// first, like someone actually typing the next text.
   static const Duration _partDelay = Duration(milliseconds: 600);
 
+  /// A bubble that is exactly a report marker —
+  /// `[[report:filename.html]]` — renders as a file card instead of
+  /// a text bubble (Sky includes the marker after write_report_file).
+  static final RegExp _reportMarker =
+      RegExp(r'^\s*\[\[report:([^\[\]]+)\]\]\s*$');
+
+  /// Reply text → bubbles. Unlike plain [splitReply], a report
+  /// marker on its own line always becomes its own bubble — even
+  /// when Sky forgets the ||| delimiter before it.
+  static List<String> _replyParts(String reply) {
+    final parts = <String>[];
+    for (final part in splitReply(reply)) {
+      final buffer = StringBuffer();
+      for (final line in part.split('\n')) {
+        if (_reportMarker.hasMatch(line)) {
+          if (buffer.isNotEmpty) {
+            parts.add(buffer.toString().trim());
+            buffer.clear();
+          }
+          parts.add(line.trim());
+        } else {
+          buffer.writeln(line);
+        }
+      }
+      if (buffer.isNotEmpty) parts.add(buffer.toString().trim());
+    }
+    return parts.where((p) => p.isNotEmpty).toList();
+  }
+
   /// Asks the backend for Sky's reply to the conversation so far and
   /// appends it. Multi-part replies (split on [messageDelimiter])
   /// arrive as separate bubbles with a short stagger. Failures
@@ -286,7 +322,7 @@ class _ChatPageState extends State<ChatPage> {
         earlierSummary: _compactionSummary,
       );
       if (!mounted || generation != _generation) return;
-      final parts = splitReply(reply);
+      final parts = _replyParts(reply);
       for (var i = 0; i < parts.length; i++) {
         if (i > 0) {
           await Future<void>.delayed(_partDelay);
@@ -479,13 +515,32 @@ class _ChatPageState extends State<ChatPage> {
         }
         final message =
             _messages[_messages.length - 1 - (index - typingOffset)];
+        final reportMatch = message.author == MessageAuthor.sky
+            ? _reportMarker.firstMatch(message.text)
+            : null;
         return Padding(
           key: ValueKey(message.id),
           padding: const EdgeInsets.only(bottom: AppTokens.spaceSm),
-          child: AppBubble(
-            text: message.text,
-            isMine: message.author == MessageAuthor.me,
-          ),
+          child: reportMatch != null
+              ? AppFileCard(
+                  fileName: reportMatch.group(1)!,
+                  onOpen: widget.onOpenReport == null
+                      ? null
+                      : () async {
+                          final error = await widget.onOpenReport!(
+                            reportMatch.group(1)!,
+                          );
+                          if (error != null && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(error)),
+                            );
+                          }
+                        },
+                )
+              : AppBubble(
+                  text: message.text,
+                  isMine: message.author == MessageAuthor.me,
+                ),
         );
       },
     );
