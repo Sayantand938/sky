@@ -1,0 +1,202 @@
+# Sky
+
+Generated with **flutter_scaffolder** — app shell + pure-Dart core +
+`lib/ui` component kit. No visual theme is forced; the structure is.
+
+## First steps
+
+```sh
+flutter create --project-name sky --org com.sayantan --platforms=android,ios,web .
+# flutter create may add a default test/widget_test.dart — delete it;
+# test/app_test.dart replaces it.
+flutter pub get
+flutter analyze && flutter test
+cd packages/sky_core && dart pub get && dart test
+```
+
+## Configuration
+
+Sky's replies come from the Mistral API through the `sky_core`
+contract — `MistralSkyBackend` in
+`packages/sky_core/lib/src/infrastructure/`, wired in `lib/app.dart`.
+The provider is fixed to Mistral; the model is one of two supported
+options picked on the settings page: **Mistral Flash 5**
+(`mistral-5-flash`) or **Mistral Nano 5** (`mistral-5-nano`, the
+default).
+
+The API key and model are edited on the app's **settings page** and
+persisted to `sky_settings.json` (working directory, next to
+`memory/`) — **gitignored, never commit it**. On first run the key
+is seeded from `lib/secrets.dart` (also gitignored); afterwards the
+settings file wins. The file deliberately lives outside `memory/` so
+the key never reaches the model's context. If the key leaks, rotate
+it in the Mistral console and update it on the settings page.
+
+## Sessions
+
+Conversations persist in `sessions/` (gitignored, like `memory/`) —
+one JSON file per session. The latest session is restored on launch,
+so a restart picks up where you left off. Commands, typed in the
+message box:
+
+- `/new` — start a fresh session; the current one stays saved on
+  disk (old files are kept).
+- `/cls` / `/clear` — wipe the current session's messages (screen
+  and context) but keep the same session.
+
+## Context & compaction
+
+Both supported models have a 1M-token context window (verified
+live), so long conversations never hit a wall — but every request
+re-sends the whole history, so budgets keep requests fast and
+cheap. All limits live in `packages/sky_core/lib/src/domain/
+context_compactor.dart` (tokens estimated as chars ÷ 4):
+
+- **History compaction** — when the not-yet-compacted history
+  passes **120k tokens**, the oldest messages are folded into a
+  running summary (one extra model call, rare) and only a **15k
+  token** verbatim tail is sent, preceded by the summary. The full
+  history stays on screen and on disk; compaction only affects what
+  is sent. The summary persists in the session file
+  (`compactionSummary` + `compactedUpToIndex`), survives restarts,
+  and is wiped by `/cls` with everything else. Hard ceiling: 800k
+  tokens (compaction always fires long before).
+- **Memory-file cap** — memory files are injected into the system
+  prompt every turn, capped at **30k tokens** per turn: `index.md`
+  always loads in full, other files load smallest-first, and
+  oversized ones truncate with a `read_memory_file` pointer she
+  follows on demand.
+
+## How she texts
+
+Sky replies like a human texting: short bubbles, one or two sentences
+each — never a wall of text. Longer replies are split into multiple
+messages (a line containing only `|||` in the raw reply, see
+`splitReply` in the domain) and arrive as separate bubbles a beat
+apart, like someone actually typing the next text.
+
+## Memory
+
+Sky keeps permanent memory as markdown files in `memory/` (gitignored —
+personal data, kept local): `me.md` is you, `index.md` is an
+auto-maintained index of what each file holds, and Sky creates one
+file per person she learns about. She manages memory through tools —
+`read_memory_file`, `save_person_memory` (create/full-rewrite, with a
+one-line summary for the index), `patch_memory_file` (surgical
+SEARCH/REPLACE edits for small targeted changes) and
+`delete_memory_file`. Every
+conversation loads these files into her context, so she remembers
+across sessions. She fills `me.md` organically: when you share
+lasting things about yourself, she notes them naturally like a
+friend who remembers — no interrogation. Edit the files anytime.
+Run the app from the project
+root so the relative `memory/` path resolves.
+
+## Agent mode
+
+Sky is an agent, not just a chatbot: when you give her a goal she
+breaks it into steps and uses her tools autonomously until it is
+done — verifying her own results before declaring it complete, and
+retrying when a tool errors. Destructive actions (deletes) are
+**confirmation-gated in the chat thread**: she asks "Should I delete
+X? This cannot be undone.", and the backend blocks the delete until
+you reply yes — a random "yes" elsewhere grants nothing. She also
+**initiates**: every fresh
+session opens with her proactive briefing (open tasks, running
+timers, the day so far — looked up with her tools, never asked
+permission for). Beyond memory she keeps a to-do list in
+`memory/tasks.json` (structured records — title, done, due date,
+priority, note — same architecture as the other trackers; a legacy
+`tasks.md` auto-imports on first load) with `add_task` (optional
+`due`, `priority`, `note`), `list_tasks` (status and due-range
+filters, with clock-computed **OVERDUE / DUE TODAY** markers),
+`complete_task`, `update_task` (reschedule/edit) and `delete_task`
+tools — so she can organize your day, track commitments, and bring
+open tasks up proactively, especially anything overdue or due today.
+Open tasks are rendered into her context every turn. Task ids are
+never reused. Her sandbox is the `memory/` directory: no shell, no
+arbitrary filesystem access.
+
+### Journaling
+
+Sky keeps a journal in `memory/journal/entries.json` — structured
+JSON records (id, date, time, author, text, tags, createdAt), the
+same architecture as the other trackers; no per-day files are
+written, days are rendered on demand. Authors: `Sky` for her own
+thoughts, `Me` for your dictated entries. Only today's entries are
+loaded into her context; everything else is read on demand. Tools:
+`add_journal_entry` (optional `date` backfills a past day — a
+**future** date records a schedule — and optional `tags` keep
+specific events findable), `search_journal` (text/tags/author/
+date-range search, for "when did I last…" questions),
+`read_journal`, `list_journal_days`. `journal_entries` is also
+queryable via `jq_query`. Legacy day-wise markdown files are
+imported into `entries.json` automatically on first load.
+
+### Her private notebook
+
+Sky has a private notebook at `memory/notebook.md` — her own
+scratchpad, **yours-alone space granted by you**: you will never
+open it, and no one but her ever touches it. She can keep secrets,
+private thoughts, scratch work — anything — and use it however she
+likes; the persona tells her so explicitly. It is hidden from the
+memory-file injection and the index, protected from the
+people-memory tools, and read only through her own `read_notebook`
+/ `write_notebook` (append or overwrite) tools. Note: like
+everything she reads into the chat, its contents are processed by
+the Mistral API — "private" means private from you and the UI.
+
+### Time & finance tracking
+
+Sky tracks your time in `memory/time_entries.json` (id, start, stop
+— null while a timer runs — category, tags, note, createdAt,
+updatedAt) with `add_time_entry` (times are ISO local or the keyword
+`now`; omit stop for a running timer), `stop_time_entry`,
+`list_time_entries`, `time_summary` and `delete_time_entry`. She
+tracks money in `memory/finance_entries.json` (id, type — expense or
+income — amount, currency default INR, category, note, date,
+createdAt, updatedAt) with `add_finance_entry`,
+`list_finance_entries`, `finance_summary` and `delete_finance_entry`.
+Both files are app-maintained plain JSON — human-readable and
+editable, never auto-injected into her context — and all
+duration/money arithmetic is computed by the store (`time_summary` /
+`finance_summary`), never by the model, so totals are always exact.
+Both summary and list tools accept filters (`category`, `tag`,
+`type`) and date ranges, and the summaries take `group_by`
+(`day`/`week`/`month` — weeks start Monday), so complex questions
+like "food spending by week last month" are answered exactly by the
+store.
+
+She also has an always-available `calculate` tool — a safe,
+pure-Dart expression evaluator (`+ - * / % ^`, parentheses,
+`sqrt`/`abs`/`round`/`floor`/`ceil`/`min`/`max`) — and she is
+instructed to use it for any arithmetic instead of computing in her
+head.
+
+For ad-hoc questions the typed tools cannot answer, she has a
+sandboxed `jq_query(file, filter)` tool: a read-only jq filter over
+`time_entries` / `finance_entries` (the file is picked by enum name,
+never a path; output capped at 4000 chars; 10s timeout). jq cannot
+modify data — it only reads and prints — and the binary is invoked
+directly, no shell. Requires `jq` on PATH; without it the tool
+returns a readable error and everything else keeps working.
+
+## Where things live
+
+| Path | What |
+|---|---|
+| `lib/theme/` | The chosen theme's colors (`ColorScheme` roles) |
+| `lib/ui/` | The component kit: tokens, primitives, components — **read `lib/ui/README.md` first** |
+| `lib/features/` | Self-contained features |
+| `lib/shared/widgets/` | Cross-feature widgets + domain wrappers |
+| `packages/sky_core/` | Pure-Dart domain + application + infrastructure |
+| `AGENTS.md` | The binding rules — read before writing code |
+
+## Choosing a visual theme
+
+Pick the theme case by case. Then implement it the kit way (full
+method in `lib/ui/README.md`): colors in `lib/theme/`, geometry in
+`lib/ui/tokens.dart`, pixels in `lib/ui/components/` on top of
+Material behavior primitives — screens never carry style of their
+own. When the kit proves reusable, `lib/ui/` extracts into an SDK for
+the next app (it is deliberately self-contained).
