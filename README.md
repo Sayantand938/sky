@@ -116,8 +116,16 @@ Built with **flutter_scaffolder** — app shell + pure-Dart core +
   default; design a real identity for Sky.
 - **Headless / CLI mode** — use Sky from the command line only, no GUI:
   pipe a message in, get her reply out, same tools and memory.
-- **Proactive check-ins** — Sky reaches out first (reminders, overdue
+- **Proactive check-ins** — Sky messages you first (reminders, overdue
   tasks, goal warnings) instead of only replying.
+- **Voice: Kokoro TTS + Parakeet ASR** — she speaks her replies aloud
+  (Kokoro text-to-speech) and understands spoken messages (Parakeet
+  speech-to-text), fully on-device.
+- **File uploading** — attach files in chat for Sky to read and absorb
+  (documents, exports, data files).
+- **Edit time entries** — an `update_time_entry` tool so a mistaken
+  timer (wrong start/stop/category) can be corrected in place; today
+  only delete + re-add is possible.
 
 ## License
 

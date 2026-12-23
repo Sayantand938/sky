@@ -57,3 +57,13 @@ truly runaway filter leaves its worker thread spinning until process
 exit (UI stays responsive). Desktop keeps the Process.run path,
 which does not have this limitation. See the `FfiJqRunner` doc
 comment.
+
+## Portability note (prebuilt linux .so)
+
+The committed `prebuilt/libjqffi-linux-x64.so` is built on the owner's
+machine and links against its glibc (2.44 at build time). Hosts with an
+older glibc (e.g. Ubuntu CI runners) cannot load it — the FFI tests
+skip themselves there ("prebuilt libjqffi not loadable on this host").
+On such machines, rebuild with `scripts/jqffi/build.sh linux` (or build
+inside an older-glibc container for a broadly compatible prebuilt).
+The Android `libjqffi.so` is unaffected (Bionic, built with the NDK).

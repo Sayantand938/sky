@@ -12,6 +12,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   or hand Sky a file to absorb.
 - A proper app icon (current launcher icon is the Flutter default).
 - Headless / CLI mode — use Sky from the command line only, no GUI.
+- Proactive check-ins — Sky messages the user first (reminders,
+  overdue tasks, goal warnings).
+- Voice support: Kokoro TTS (spoken replies) + Parakeet ASR (spoken
+  messages), on-device.
+- File uploading in chat for Sky to read and absorb.
+- `update_time_entry` tool — edit a mistaken time entry in place
+  (today: delete + re-add only).
 
 ## [1.0.0] - 2026-12-23
 

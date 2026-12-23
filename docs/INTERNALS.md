@@ -174,6 +174,11 @@ Both summary and list tools accept filters (`category`, `tag`,
 like "food spending by week last month" are answered exactly by the
 store.
 
+**Known gap:** there is no `update_time_entry` tool yet — a mistaken
+entry (wrong start/stop/category/tags) can only be removed with
+`delete_time_entry` (confirmation-gated) and re-added. Editing in
+place is on the roadmap.
+
 ### HTML reports
 
 When you ask for a report, Sky can also send it as a **file**: the

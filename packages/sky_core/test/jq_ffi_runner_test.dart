@@ -1,3 +1,4 @@
+import 'dart:ffi';
 import 'dart:io';
 
 import 'package:sky_core/sky_core_infra.dart';
@@ -6,13 +7,22 @@ import 'package:test/test.dart';
 /// FFI jq runner tests — exercise the real bundled library
 /// (scripts/jqffi/prebuilt/libjqffi-linux-x64.so, built by
 /// scripts/jqffi/build.sh). Skipped when the prebuilt .so is absent
-/// (e.g. fresh clone on a non-x64-linux host).
+/// or not loadable on this host (e.g. fresh clone on a non-x64-linux
+/// host, or a glibc older than the one the prebuilt was built
+/// against — rebuild with scripts/jqffi/build.sh linux there).
 void main() {
   final libPath =
       '../../scripts/jqffi/prebuilt/libjqffi-linux-x64.so';
-  final libAvailable = File(libPath).existsSync();
+  var libAvailable = File(libPath).existsSync();
+  if (libAvailable) {
+    try {
+      DynamicLibrary.open(libPath);
+    } catch (_) {
+      libAvailable = false;
+    }
+  }
 
-  group('ffi jq runner', skip: libAvailable ? false : 'prebuilt libjqffi not found', () {
+  group('ffi jq runner', skip: libAvailable ? false : 'prebuilt libjqffi not loadable on this host', () {
     late Directory temp;
     late FfiJqRunner runner;
 
