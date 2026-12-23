@@ -5,10 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sky_core/sky_core.dart';
 
-import 'package:sky/app.dart';
+import 'helpers/test_app.dart';
 import 'package:sky/ui/ui.dart';
 
 import 'helpers/fake_sky_backend.dart';
+import 'helpers/fake_sky_engine.dart';
 
 void main() {
   testWidgets('sending a message gets Sky\'s reply from the backend', (
@@ -16,7 +17,7 @@ void main() {
   ) async {
     final completer = Completer<String>();
     final backend = FakeSkyBackend((_) => completer.future);
-    await tester.pumpWidget(SkyApp(backend: backend));
+    await tester.pumpWidget(skyTestApp(FakeSkyEngine(backend)));
 
     await tester.enterText(find.byType(TextField), 'ping');
     await tester.tap(find.byTooltip('Send'));
@@ -40,7 +41,7 @@ void main() {
     tester,
   ) async {
     final backend = FakeSkyBackend((_) async => 'reply');
-    await tester.pumpWidget(SkyApp(backend: backend));
+    await tester.pumpWidget(skyTestApp(FakeSkyEngine(backend)));
 
     await tester.enterText(find.byType(TextField), 'first');
     await tester.tap(find.byTooltip('Send'));
@@ -65,7 +66,7 @@ void main() {
 
   testWidgets('an empty message is not sent', (tester) async {
     final backend = FakeSkyBackend((_) async => 'reply');
-    await tester.pumpWidget(SkyApp(backend: backend));
+    await tester.pumpWidget(skyTestApp(FakeSkyEngine(backend)));
 
     await tester.tap(find.byTooltip('Send'));
     await tester.pump();
@@ -79,7 +80,7 @@ void main() {
     final backend = FakeSkyBackend(
       (_) async => throw const ChatNetworkFailure(),
     );
-    await tester.pumpWidget(SkyApp(backend: backend));
+    await tester.pumpWidget(skyTestApp(FakeSkyEngine(backend)));
 
     await tester.enterText(find.byType(TextField), 'hello');
     await tester.tap(find.byTooltip('Send'));
@@ -101,7 +102,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      SkyApp(backend: FakeSkyBackend((_) async => 'reply')),
+      skyTestApp(FakeSkyEngine(FakeSkyBackend((_) async => 'reply'))),
     );
 
     FocusNode inputNode() =>
@@ -124,7 +125,7 @@ void main() {
 
   testWidgets('pressing / focuses the message box', (tester) async {
     await tester.pumpWidget(
-      SkyApp(backend: FakeSkyBackend((_) async => 'reply')),
+      skyTestApp(FakeSkyEngine(FakeSkyBackend((_) async => 'reply'))),
     );
 
     FocusNode inputNode() =>
@@ -142,7 +143,7 @@ void main() {
     tester,
   ) async {
     final backend = FakeSkyBackend((_) async => 'reply');
-    await tester.pumpWidget(SkyApp(backend: backend));
+    await tester.pumpWidget(skyTestApp(FakeSkyEngine(backend)));
 
     await tester.enterText(find.byType(TextField), 'first');
     await tester.tap(find.byTooltip('Send'));
@@ -173,7 +174,7 @@ void main() {
   testWidgets('/clear discards in-flight replies', (tester) async {
     final completer = Completer<String>();
     final backend = FakeSkyBackend((_) => completer.future);
-    await tester.pumpWidget(SkyApp(backend: backend));
+    await tester.pumpWidget(skyTestApp(FakeSkyEngine(backend)));
 
     // Send a message — request in flight.
     await tester.enterText(find.byType(TextField), 'hello');
@@ -202,7 +203,7 @@ void main() {
     // Regression guard: non-BMP MaterialIcons codepoints render as
     // the wrong glyph on Linux desktop (flutter/flutter#132122).
     await tester.pumpWidget(
-      SkyApp(backend: FakeSkyBackend((_) async => 'reply')),
+      skyTestApp(FakeSkyEngine(FakeSkyBackend((_) async => 'reply'))),
     );
 
     final icons = tester.widgetList<Icon>(find.byType(Icon)).toList();
@@ -221,7 +222,7 @@ void main() {
       briefingResponder:
           () async => 'You have 2 open tasks and a running timer.',
     );
-    await tester.pumpWidget(SkyApp(backend: backend));
+    await tester.pumpWidget(skyTestApp(FakeSkyEngine(backend)));
     await tester.pumpAndSettle();
 
     // Her message lands unprompted — the user never said anything.
@@ -238,7 +239,7 @@ void main() {
       briefingResponder:
           () async => throw const ChatNetworkFailure(),
     );
-    await tester.pumpWidget(SkyApp(backend: backend));
+    await tester.pumpWidget(skyTestApp(FakeSkyEngine(backend)));
     await tester.pumpAndSettle();
 
     expect(find.text('No messages yet — say hi to Sky!'), findsOneWidget);
@@ -251,7 +252,7 @@ void main() {
     final backend = FakeSkyBackend(
       (_) async => 'first thought|||second thought',
     );
-    await tester.pumpWidget(SkyApp(backend: backend));
+    await tester.pumpWidget(skyTestApp(FakeSkyEngine(backend)));
 
     await tester.enterText(find.byType(TextField), 'hi');
     await tester.tap(find.byTooltip('Send'));

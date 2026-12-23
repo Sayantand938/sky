@@ -24,8 +24,16 @@ class SessionStore {
       '${dir.path}${Platform.pathSeparator}$id.json';
 
   /// Creates and persists a fresh, empty session.
+  ///
+  /// Session ids have millisecond precision, so two creates inside
+  /// the same millisecond would collide and overwrite each other's
+  /// file — the loop retries until the id is unique on disk.
   Future<ChatSession> create() async {
-    final session = ChatSession.create();
+    await dir.create(recursive: true);
+    ChatSession session;
+    do {
+      session = ChatSession.create();
+    } while (File(_pathFor(session.id)).existsSync());
     await save(session);
     return session;
   }

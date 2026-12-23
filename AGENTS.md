@@ -26,6 +26,8 @@ recommended option, proceed, and briefly note any assumptions.
 | Domain wrapper (enum → component) | `lib/shared/widgets/` | `lib/ui/` (kit can't import core) |
 | Widget test | `test/` (fakes in `test/helpers/`) | `packages/sky_core/test/` |
 | Core unit test | `packages/sky_core/test/` | `test/` (no Flutter there) |
+| Headless CLI command / input loop | `lib/cli/` (contract only) + `bin/` (composition root) | `lib/features/` |
+| Send-flow orchestration (compaction, reply, split) | `packages/sky_core/lib/src/application/chat_driver.dart` | CLI or UI layers |
 
 ## Before writing any code
 
@@ -45,8 +47,11 @@ recommended option, proceed, and briefly note any assumptions.
 ```
 sky/                        # Flutter app shell
 ├── lib/
-│   ├── main.dart               # Entry point
-│   ├── app.dart                # Root widget, injects app-wide services
+│   ├── main.dart               # Entry point — THE composition root:
+│   │                           #   the only app file importing infrastructure
+│   ├── app.dart                # Root widget — UI state only (theme preset);
+│   │                           #   no session/settings mirrors — the ChatDriver
+│   │                           #   and the engine are the sources of truth
 │   ├── theme/                  # ColorScheme + component theme defaults
 │   ├── ui/                     # THE component kit: tokens, primitives,
 │   │                           #   components — self-contained, SDK candidate
@@ -55,17 +60,25 @@ sky/                        # Flutter app shell
 │   │   ├── components/         #   AppButton, AppCard, AppInput, …
 │   │   └── README.md           #   The method — read before extending
 │   ├── shared/widgets/         # Cross-feature widgets + domain wrappers
+│   ├── cli/                    # Headless CLI frontend (contract only)
 │   └── features/               # Self-contained features, own widgets/ subdir
-├── test/                       # Widget tests; fakes in test/helpers/
+├── bin/                        # CLI composition root (sky.dart)
+├── test/                       # Widget + CLI tests; fakes in test/helpers/
 └── packages/
     └── sky_core/          # Pure-Dart core — no Flutter imports
         ├── lib/
-        │   ├── sky_core.dart        # Barrel: domain + application only
-        │   ├── sky_core_infra.dart  # Barrel: adds infrastructure
+        │   ├── sky_core.dart        # Barrel: domain + application only —
+        │   │                         #   the ONLY import UI layers may use
+        │   ├── sky_core_infra.dart  # Barrel: adds infrastructure —
+        │   │                         #   composition root only
         │   └── src/
         │       ├── domain/            # Immutable domain types
-        │       ├── application/       # Contract, use cases, validation
-        │       └── infrastructure/    # Drift/HTTP/file — dart:io allowed here
+        │       ├── application/       # Contracts: contract.dart (chat),
+        │       │                      #   engine.dart (SkyEngine — the full
+        │       │                      #   frontend surface), chat_driver.dart
+        │       │                      #   (canonical send-flow), sky_persona.dart
+        │       └── infrastructure/    # Drift/HTTP/file — dart:io allowed here;
+        │                              #   mistral_sky_engine.dart owns all stores
         └── test/               # Pure-Dart unit tests (plain dart test)
 ```
 
@@ -76,9 +89,16 @@ sky/                        # Flutter app shell
    `infrastructure/` may import SDKs. The `sky_core.dart` barrel
    exports domain + application only.
 
-2. **All backend access goes through the contract**
-   (`application/contract.dart`). UI layers never import
-   infrastructure directly. Tests inject fakes from `test/helpers/`.
+2. **All backend access goes through the engine contract**
+   (`application/engine.dart` — `SkyEngine`, which extends the chat
+   contract `application/contract.dart`). UI layers import ONLY the
+   pure `sky_core.dart` barrel — never `sky_core_infra.dart`, never
+   infrastructure. The one exception is the composition roots
+   (`lib/main.dart` for the GUI, `bin/sky.dart` for the headless
+   CLI), which build `MistralSkyEngine` and hand it to the frontend. The engine owns all stores, the backend, persistence
+   and seeding, so any frontend (Flutter, CLI, tests) gets identical
+   behavior through the contract. Tests inject fakes from
+   `test/helpers/`.
 
 3. **Errors surface as failure types** across the backend boundary,
    never as raw exceptions.

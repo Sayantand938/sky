@@ -34,6 +34,43 @@ List<String> splitReply(String reply) {
   return parts;
 }
 
+/// The report marker Sky emits after write_report_file — a line that
+/// is exactly `[[report:filename.html]]`. Shared by every frontend
+/// (GUI file cards, CLI notes, the driver's bubble splitting).
+final RegExp reportMarkerPattern = RegExp(
+  r'^\s*\[\[report:([^\[\]]+)\]\]\s*$',
+);
+
+/// Parses a bubble that is exactly a report marker; returns the file
+/// name, or null for normal text.
+String? parseReportMarker(String text) =>
+    reportMarkerPattern.firstMatch(text)?.group(1);
+
+/// Splits a backend reply into render bubbles. Like [splitReply], but
+/// a report marker on its own line always becomes its own bubble —
+/// even when the model forgets the [messageDelimiter] before it (the
+/// GUI renders marker bubbles as file cards, so they must never be
+/// glued to text).
+List<String> splitReplyBubbles(String reply) {
+  final parts = <String>[];
+  for (final part in splitReply(reply)) {
+    final buffer = StringBuffer();
+    for (final line in part.split('\n')) {
+      if (reportMarkerPattern.hasMatch(line)) {
+        if (buffer.isNotEmpty) {
+          parts.add(buffer.toString().trim());
+          buffer.clear();
+        }
+        parts.add(line.trim());
+      } else {
+        buffer.writeln(line);
+      }
+    }
+    if (buffer.isNotEmpty) parts.add(buffer.toString().trim());
+  }
+  return parts.where((p) => p.isNotEmpty).toList();
+}
+
 /// One message in a conversation.
 class ChatMessage {
   const ChatMessage({

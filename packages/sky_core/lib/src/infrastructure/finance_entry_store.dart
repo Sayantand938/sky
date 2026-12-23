@@ -80,6 +80,54 @@ class FinanceEntryStore {
     return entry;
   }
 
+  /// Updates an entry's fields. Null means "leave unchanged"; an
+  /// empty [note] clears it. Returns false when the id does not exist.
+  Future<bool> update(
+    int id, {
+    String? type,
+    double? amount,
+    String? currency,
+    String? category,
+    DateTime? date,
+    String? note,
+  }) async {
+    if (type != null && !types.contains(type)) {
+      throw ArgumentError('type must be "expense" or "income"');
+    }
+    if (amount != null && amount <= 0) {
+      throw ArgumentError('amount must be positive');
+    }
+    if (currency != null && currency.trim().isEmpty) {
+      throw ArgumentError('currency must not be empty');
+    }
+    if (category != null && category.trim().isEmpty) {
+      throw ArgumentError('category must not be empty');
+    }
+    final raw = await _readRaw();
+    if (raw == null) return false;
+    final entries =
+        (raw['entries'] as List? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(FinanceEntry.fromJson)
+            .toList();
+    final index = entries.indexWhere((e) => e.id == id);
+    if (index == -1) return false;
+    entries[index] = entries[index].copyWith(
+      type: type,
+      amount: amount,
+      currency: currency?.trim(),
+      category: category?.trim(),
+      date: date,
+      note: note,
+      updatedAt: DateTime.now(),
+    );
+    await _write({
+      'nextId': raw['nextId'],
+      'entries': entries.map((e) => e.toJson()).toList(),
+    });
+    return true;
+  }
+
   /// Deletes an entry. Returns false when the id does not exist.
   Future<bool> delete(int id) async {
     final raw = await _readRaw();
@@ -261,6 +309,28 @@ class FinanceEntry {
   final String? note;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  /// [note] uses an empty-string sentinel to clear the field; null
+  /// leaves every field unchanged.
+  FinanceEntry copyWith({
+    String? type,
+    double? amount,
+    String? currency,
+    String? category,
+    DateTime? date,
+    String? note,
+    DateTime? updatedAt,
+  }) => FinanceEntry(
+    id: id,
+    type: type ?? this.type,
+    amount: amount ?? this.amount,
+    currency: currency ?? this.currency,
+    category: category ?? this.category,
+    date: date ?? this.date,
+    note: note == null ? this.note : (note.isEmpty ? null : note),
+    createdAt: createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
 
   Map<String, dynamic> toJson() => {
     'id': id,

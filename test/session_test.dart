@@ -2,9 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sky_core/sky_core.dart';
 
-import 'package:sky/app.dart';
+import 'helpers/test_app.dart';
 
 import 'helpers/fake_sky_backend.dart';
+import 'helpers/fake_sky_engine.dart';
 
 void main() {
   ChatMessage msg(int id, MessageAuthor author, String text) =>
@@ -23,8 +24,8 @@ void main() {
       ],
     );
     await tester.pumpWidget(
-      SkyApp(
-        backend: FakeSkyBackend((_) async => 'reply'),
+      skyTestApp(
+        FakeSkyEngine(FakeSkyBackend((_) async => 'reply')),
         initialSession: session,
       ),
     );
@@ -34,19 +35,13 @@ void main() {
     expect(find.text('hello!'), findsOneWidget);
   });
 
-  testWidgets('message changes are reported for persistence', (
+  testWidgets('message changes are persisted through the engine', (
     tester,
   ) async {
-    final saved = <ChatSession>[];
+    final engine = FakeSkyEngine(FakeSkyBackend((_) async => 'pong'));
     final session = ChatSession.create();
     await tester.pumpWidget(
-      SkyApp(
-        backend: FakeSkyBackend((_) async => 'pong'),
-        initialSession: session,
-        onSessionSaved: (s) async {
-          saved.add(s);
-        },
-      ),
+      skyTestApp(engine, initialSession: session),
     );
     await tester.pumpAndSettle();
 
@@ -55,6 +50,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
+    final saved = engine.sessionSaves;
     expect(saved, isNotEmpty);
     expect(saved.last.id, session.id);
     expect(saved.last.messages.map((m) => m.text), ['ping', 'pong']);
@@ -63,16 +59,10 @@ void main() {
   testWidgets('/new starts a fresh session; the old one is kept', (
     tester,
   ) async {
-    final saved = <ChatSession>[];
+    final engine = FakeSkyEngine(FakeSkyBackend((_) async => 'pong'));
     final session = ChatSession.create();
     await tester.pumpWidget(
-      SkyApp(
-        backend: FakeSkyBackend((_) async => 'pong'),
-        initialSession: session,
-        onSessionSaved: (s) async {
-          saved.add(s);
-        },
-      ),
+      skyTestApp(engine, initialSession: session),
     );
     await tester.pumpAndSettle();
 
@@ -93,7 +83,8 @@ void main() {
     );
 
     // The old session was saved with its messages; a fresh empty
-    // session followed.
+    // session followed (created + persisted by the engine).
+    final saved = engine.sessionSaves;
     final oldSaves = saved.where((s) => s.id == session.id).toList();
     expect(oldSaves, isNotEmpty);
     expect(oldSaves.last.messages.map((m) => m.text), ['ping', 'pong']);
@@ -105,16 +96,10 @@ void main() {
   testWidgets('/cls clears messages but keeps the same session', (
     tester,
   ) async {
-    final saved = <ChatSession>[];
+    final engine = FakeSkyEngine(FakeSkyBackend((_) async => 'pong'));
     final session = ChatSession.create();
     await tester.pumpWidget(
-      SkyApp(
-        backend: FakeSkyBackend((_) async => 'pong'),
-        initialSession: session,
-        onSessionSaved: (s) async {
-          saved.add(s);
-        },
-      ),
+      skyTestApp(engine, initialSession: session),
     );
     await tester.pumpAndSettle();
 
@@ -129,7 +114,9 @@ void main() {
 
     expect(find.text('ping'), findsNothing);
     // No new session id was ever saved — same session throughout.
+    final saved = engine.sessionSaves;
     expect(saved.every((s) => s.id == session.id), isTrue);
     expect(saved.last.messages, isEmpty);
+    expect(engine.createdSessions, isEmpty);
   });
 }

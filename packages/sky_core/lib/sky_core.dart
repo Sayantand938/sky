@@ -5,7 +5,10 @@
 /// sky_core_infra.dart barrel so pure consumers never pull it in.
 library;
 
+export 'src/application/chat_driver.dart';
 export 'src/application/contract.dart';
+export 'src/application/engine.dart';
+export 'src/application/sky_persona.dart';
 export 'src/domain/calculator.dart';
 export 'src/domain/chat_message.dart';
 export 'src/domain/chat_session.dart';

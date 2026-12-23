@@ -19,7 +19,8 @@ cd packages/sky_core && dart pub get && dart test
 
 Sky's replies come from the Mistral API through the `sky_core`
 contract — `MistralSkyBackend` in
-`packages/sky_core/lib/src/infrastructure/`, wired in `lib/app.dart`.
+`packages/sky_core/lib/src/infrastructure/`, owned and wired by
+`MistralSkyEngine` (built in the composition root, `lib/main.dart`).
 The provider is fixed to Mistral; the model is one of two supported
 options picked on the settings page: **Mistral Flash 5**
 (`mistral-5-flash`) or **Mistral Nano 5** (`mistral-5-nano`, the
@@ -136,7 +137,9 @@ loaded into her context; everything else is read on demand. Tools:
 **future** date records a schedule — and optional `tags` keep
 specific events findable), `search_journal` (text/tags/author/
 date-range search, for "when did I last…" questions),
-`read_journal`, `list_journal_days`. `journal_entries` is also
+`read_journal`, `list_journal_days`, `update_journal_entry` (edit
+text/date/time/author/tags in place) and `delete_journal_entry`
+(confirmation-gated). `journal_entries` is also
 queryable via `jq_query`. Legacy day-wise markdown files are
 imported into `entries.json` automatically on first load.
 
@@ -159,11 +162,14 @@ Sky tracks your time in `memory/time_entries.json` (id, start, stop
 — null while a timer runs — category, tags, note, createdAt,
 updatedAt) with `add_time_entry` (times are ISO local or the keyword
 `now`; omit stop for a running timer), `stop_time_entry`,
-`list_time_entries`, `time_summary` and `delete_time_entry`. She
+`list_time_entries`, `time_summary`, `update_time_entry` (correct
+start/stop/category/tags/note in place) and `delete_time_entry`.
+She
 tracks money in `memory/finance_entries.json` (id, type — expense or
 income — amount, currency default INR, category, note, date,
 createdAt, updatedAt) with `add_finance_entry`,
-`list_finance_entries`, `finance_summary` and `delete_finance_entry`.
+`list_finance_entries`, `finance_summary`, `update_finance_entry`
+and `delete_finance_entry`.
 Both files are app-maintained plain JSON — human-readable and
 editable, never auto-injected into her context — and all
 duration/money arithmetic is computed by the store (`time_summary` /
@@ -174,10 +180,12 @@ Both summary and list tools accept filters (`category`, `tag`,
 like "food spending by week last month" are answered exactly by the
 store.
 
-**Known gap:** there is no `update_time_entry` tool yet — a mistaken
-entry (wrong start/stop/category/tags) can only be removed with
-`delete_time_entry` (confirmation-gated) and re-added. Editing in
-place is on the roadmap.
+All JSON trackers have full CRUD through tools — create, read
+(list/search/summary), update (in place, omitted fields unchanged,
+empty note clears it) and delete (confirmation-gated) — and the
+markdown memory files have full CRUD too (`save_person_memory`,
+`read_memory_file`, `patch_memory_file`, `delete_memory_file`, plus
+the notebook's read/write).
 
 ### HTML reports
 
@@ -210,7 +218,8 @@ Sky tracks goals in `memory/goals.json` (id, title, kind, category,
 period, target, createdAt) — a goal is a **spending limit**
 ("spend under ₹10,000 on food this month") or a **time target**
 ("10 hours of flutter per week"), weekly or monthly. Tools:
-`add_goal`, `list_goals`, `check_goals` and `delete_goal`
+`add_goal`, `list_goals`, `check_goals`, `update_goal` (edit title/
+kind/category/period/target in place) and `delete_goal`
 (confirmation-gated). Progress is computed deterministically by the
 store from the clock and the raw time/finance entries — never by
 the model: spending shows ON TRACK / WARNING (80–100% of the
@@ -241,20 +250,113 @@ tool runs the bundled `libjqffi.so` through dart:ffi
 into one self-contained library. See `scripts/jqffi/README.md` for
 the build, licensing and the known runaway-filter limitation.
 
+## The engine boundary
+
+The backend is a pure engine the frontend uses through a strict
+contract — the engine is reusable, the UI is changeable:
+
+- **`application/engine.dart` — `SkyEngine`** — the full frontend
+  surface, pure Dart: chat (extends `SkyBackend`), AI settings,
+  session persistence, HTML reports, first-run seeding, and an
+  `isLive` flag (drives the BYOK hint). Frontends import only the
+  `sky_core.dart` barrel.
+- **`infrastructure/mistral_sky_engine.dart` —
+  `MistralSkyEngine`** — implements the contract and owns
+  everything backend-ish: every store, the Mistral backend
+  (rebuilt on settings changes), settings/session persistence,
+  report access, memory seeding, and the jq platform switch
+  (FFI on Android, system binary elsewhere).
+- **`lib/main.dart` — the composition root** — the only app-layer
+  file importing `sky_core_infra.dart`: resolves the data dir,
+  creates the engine, seeds memory, loads the session, hands the
+  engine to `SkyApp`.
+- **`lib/app.dart` and `lib/features/`** — UI state only; zero
+  infrastructure imports, and zero session/settings mirrors — the
+  `ChatDriver` and the engine are the sources of truth (see "The
+  headless CLI" section below for the driver's role). The report-open
+  platform switch (WebView on Android vs external browser on Linux)
+  stays in the app layer as platform UI, fed by `engine.readReport` /
+  `engine.openReport`.
+- **Sky's persona and memory templates ship inside the engine
+  package** (`application/sky_persona.dart`,
+  `infrastructure/memory_templates.dart`) so any frontend gets
+  Sky's personality and first-run files by default; the engine
+  factory accepts a persona override.
+
+This is what makes the headless CLI trivial: it builds
+`MistralSkyEngine` and calls the same contract methods.
+
+## The headless CLI
+
+- **`bin/sky.dart`** — the CLI composition root (imports
+  infrastructure, like `lib/main.dart`): resolves the data dir via
+  `resolveSkyDataDirCore()`, builds `MistralSkyEngine`, seeds memory,
+  loads the session into a `ChatDriver`, runs `SkyCli`. One-shot
+  when args are present, REPL on stdin otherwise.
+- **`lib/cli/sky_cli.dart` — `SkyCli`** — a thin input/output loop
+  over the contract: injected print sinks + a line stream, so tests
+  drive it fully in-memory. Commands: `/new`, `/cls`/`/clear`,
+  `/export [path]`, `/import <path>` (typed "yes" confirmation —
+  the answer is the next input line), `/help`, `/exit`/`/quit`.
+  Exit codes: 0 ok · 1 ChatFailure · 64 live engine without an API
+  key (BYOK).
+- **`application/chat_driver.dart` — `ChatDriver`** — the canonical
+  conversation orchestration as pure Dart over the engine contract,
+  and the **single source of truth for conversation state** — both
+  frontends (GUI and CLI) render and drive this one object:
+  synchronous user-message append (optimistic UI without a local
+  mirror), serialized persist + compaction + reply flow (concurrent
+  sends queue instead of interleaving), reply split into bubbles,
+  append + persist. An **epoch guard** makes in-flight replies stale
+  the moment `clear()`/`newSession()` runs, so a late reply can
+  never repopulate a cleared conversation. Also owns
+  `addSkyMessage` (BYOK hint) and `fetchBriefing` (proactive
+  briefing, persisted like any message).
+- **The GUI is a pure renderer over the driver** — `ChatPage` keeps
+  NO message mirror: it renders `driver.session.messages` and its
+  only local state is ephemeral UI (typing indicator, the
+  stagger-reveal queue for the human texting rhythm, input focus).
+  `SettingsPage` reads and saves AI configuration through the engine
+  directly. `SkyApp` holds no session/settings mirrors and no
+  persistence callbacks — only the theme preset and the report-open
+  platform switch.
+
+## Import/export (memory archives)
+
+`infrastructure/data_transfer.dart` — a versioned JSON archive of
+everything under `memory/` (`.md` + `.json`, recursive; her notebook
+included). Settings (`sky_settings.json`, holds the API key) and
+`sessions/` are never archived. Import validates the whole archive
+before writing anything: app == "sky", version == 1, every path
+relative, under `memory/`, no `..`, `.md`/`.json` only. Contained
+files are replaced; others untouched. Exposed on the engine contract
+as `exportData()` / `importData()`; the CLI surfaces them as
+`/export` / `/import`.
+
 ## Data directory resolution
 
-`lib/storage_paths.dart` (`resolveSkyDataDir()`), threaded through
-`main.dart` and `app.dart`:
+`infrastructure/data_dir.dart` (`resolveSkyDataDirCore()`) — pure
+Dart, owned by the core and shared by every frontend:
 
 1. **Portable mode** — if the working directory holds
    `sky_settings.json`, `memory/` or `sessions/`, the cwd wins
    (run-from-a-folder portability).
-2. **Android** — app documents dir + `/sky` (path_provider).
+2. **Android** — app documents dir + `/sky`, injected by the caller
+   (path_provider is Flutter-only; the CLI falls back to the cwd,
+   e.g. Termux home).
 3. **Linux** — `$XDG_DATA_HOME/sky` (default `~/.local/share/sky`).
 4. Fallback — cwd.
 
-`seedMemoryTemplates({required Directory dir})` seeds `memory/`
-(agents.md etc.) on first run; the directory is a required parameter.
+`lib/storage_paths.dart` (`resolveSkyDataDir()`) is now a thin
+Flutter facade that delegates to the core helper, injecting
+`getApplicationDocumentsDirectory` for Android. `main.dart` and
+`bin/sky.dart` both resolve through this one logic, so the GUI and
+CLI always agree on where data lives.
+
+`seedMemoryTemplates({required Directory dir})` (core infrastructure)
+seeds `memory/` (agents.md etc.) on first run via `engine.seedMemory()`
+— idempotent, existing files are never overwritten; both composition
+roots call it at startup.
 
 ## Release signing (Android)
 
@@ -269,11 +371,15 @@ on the owner's machine. CI builds are always unsigned by design.
 
 | Path | What |
 |---|---|
+| `lib/main.dart` | The composition root — the only app file importing infrastructure |
+| `bin/sky.dart` | The CLI composition root (same engine, headless) |
+| `lib/cli/` | The headless CLI frontend (`SkyCli` — pure contract consumer) |
+| `lib/app.dart` | Root widget — UI state only (theme preset); no mirrors, talks to the contracts |
 | `lib/theme/` | The chosen theme's colors (`ColorScheme` roles) |
 | `lib/ui/` | The component kit: tokens, primitives, components — **read `lib/ui/README.md` first** |
 | `lib/features/` | Self-contained features |
 | `lib/shared/widgets/` | Cross-feature widgets + domain wrappers |
-| `packages/sky_core/` | Pure-Dart domain + application + infrastructure |
+| `packages/sky_core/` | Pure-Dart domain + application (contracts incl. `engine.dart`) + infrastructure (incl. `mistral_sky_engine.dart`) |
 | `AGENTS.md` | The binding rules — read before writing code |
 
 ## Choosing a visual theme

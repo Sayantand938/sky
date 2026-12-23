@@ -1,41 +1,37 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sky/features/chat/chat_page.dart';
-import 'package:sky/theme/app_theme.dart';
 import 'package:sky_core/sky_core.dart';
 
+import 'package:sky/features/chat/chat_page.dart';
+import 'package:sky/theme/app_theme.dart';
+
 import 'helpers/fake_sky_backend.dart';
+import 'helpers/fake_sky_engine.dart';
 
 /// BYOK onboarding: with no key configured, a fresh session opens
 /// with Sky's hint message instead of a briefing that could never
-/// be fetched. The app shell only passes the hint on the real-
-/// backend path — these tests pump ChatPage directly.
+/// be fetched. The hint is computed by ChatPage from the engine
+/// (live + empty key) — the engine is the settings source of truth,
+/// so these tests use a live fake engine with default (empty) key.
 void main() {
-  const hint = 'hey — paste your mistral key in settings (byok).';
-
-  Future<void> pumpChat(
+  Future<ChatDriver> pumpChat(
     WidgetTester tester,
-    FakeSkyBackend backend, {
-    String? byokHint,
-    List<ChatMessage> initialMessages = const [],
-    void Function(List<ChatMessage>)? onMessagesChanged,
+    FakeSkyEngine engine, {
+    ChatSession? initialSession,
   }) async {
+    final driver = ChatDriver(engine, initialSession: initialSession);
     await tester.pumpWidget(
       MaterialApp(
         home: ChatPage(
           preset: AppThemePreset.sky,
           onPresetChanged: (_) {},
-          backend: backend,
-          settings: SkySettings.defaults,
-          onSettingsSaved: (_) {},
-          initialMessages: initialMessages,
-          onMessagesChanged: onMessagesChanged ?? (_) {},
-          onNewSession: () {},
-          byokHint: byokHint,
+          engine: engine,
+          driver: driver,
         ),
       ),
     );
     await tester.pump(); // post-frame callbacks
+    return driver;
   }
 
   testWidgets('fresh session shows the hint, never calls briefing',
@@ -45,52 +41,79 @@ void main() {
       briefingResponder: () async =>
           throw StateError('briefing must not be called without a key'),
     );
-    List<ChatMessage>? reported;
+    final engine = _LiveEngine(backend);
 
-    await pumpChat(
-      tester,
-      backend,
-      byokHint: hint,
-      onMessagesChanged: (m) => reported = m,
+    final driver = await pumpChat(tester, engine);
+    await tester.pump();
+
+    expect(find.textContaining('mistral api key'), findsOneWidget);
+    // The hint is a real sky message in the driver's session.
+    expect(driver.session.messages, hasLength(1));
+    expect(driver.session.messages.single.author, MessageAuthor.sky);
+    expect(
+      driver.session.messages.single.text,
+      contains('byok'),
     );
-
-    expect(find.text(hint), findsOneWidget);
-    expect(reported, isNotNull);
-    expect(reported!.length, 1);
-    expect(reported!.first.author, MessageAuthor.sky);
-    expect(reported!.first.text, hint);
   });
 
   testWidgets('restored session gets no hint', (tester) async {
     final backend = FakeSkyBackend((_) async => 'reply');
-    final existing = ChatMessage(
-      id: 1,
-      author: MessageAuthor.me,
-      text: 'earlier message',
-      sentAt: DateTime.utc(2026, 1, 1),
+    final engine = _LiveEngine(backend);
+    final existing = ChatSession.create().copyWith(
+      messages: [
+        ChatMessage(
+          id: 1,
+          author: MessageAuthor.me,
+          text: 'earlier message',
+          sentAt: DateTime.utc(2026, 1, 1),
+        ),
+      ],
     );
 
-    await pumpChat(
-      tester,
-      backend,
-      byokHint: hint,
-      initialMessages: [existing],
-    );
+    await pumpChat(tester, engine, initialSession: existing);
+    await tester.pump();
 
-    expect(find.text(hint), findsNothing);
+    expect(find.textContaining('mistral api key'), findsNothing);
     expect(find.text('earlier message'), findsOneWidget);
   });
 
-  testWidgets('without a hint the briefing path is unchanged',
+  testWidgets('a keyed live engine gets the briefing, not the hint',
+      (tester) async {
+    final backend = FakeSkyBackend(
+      (_) async => 'reply',
+      briefingResponder: () async => 'morning briefing',
+    );
+    final engine = _LiveEngine(
+      backend,
+      settings: const SkySettings(apiKey: 'real-key'),
+    );
+
+    await pumpChat(tester, engine);
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('morning briefing'), findsOneWidget);
+    expect(find.textContaining('mistral api key'), findsNothing);
+  });
+
+  testWidgets('without a live engine the briefing path is unchanged',
       (tester) async {
     final backend = FakeSkyBackend(
       (_) async => 'reply',
       briefingResponder: () async => 'morning briefing',
     );
 
-    await pumpChat(tester, backend);
+    await pumpChat(tester, FakeSkyEngine(backend));
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('morning briefing'), findsOneWidget);
   });
+}
+
+/// A fake engine that claims to be live — exercises the BYOK hint
+/// path without real infrastructure.
+class _LiveEngine extends FakeSkyEngine {
+  _LiveEngine(super._backend, {super.settings});
+
+  @override
+  bool get isLive => true;
 }

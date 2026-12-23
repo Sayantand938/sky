@@ -98,6 +98,51 @@ class GoalStore {
     return goal;
   }
 
+  /// Updates a goal's fields. Null means "leave unchanged".
+  /// Returns false when the id does not exist.
+  Future<bool> update(
+    int id, {
+    String? title,
+    String? kind,
+    String? category,
+    String? period,
+    double? target,
+  }) async {
+    if (kind != null && !kinds.contains(kind)) {
+      throw ArgumentError('kind must be spending_limit or time_target');
+    }
+    if (period != null && !periods.contains(period)) {
+      throw ArgumentError('period must be week or month');
+    }
+    if (target != null && target <= 0) {
+      throw ArgumentError('target must be a positive number');
+    }
+    if (category != null && category.trim().isEmpty) {
+      throw ArgumentError('category must not be empty');
+    }
+    final raw = await _readRaw();
+    if (raw == null) return false;
+    final entries =
+        (raw['entries'] as List? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(Goal.fromJson)
+            .toList();
+    final index = entries.indexWhere((e) => e.id == id);
+    if (index == -1) return false;
+    entries[index] = entries[index].copyWith(
+      title: title == null ? null : _oneLine(title),
+      kind: kind,
+      category: category?.trim(),
+      period: period,
+      target: target,
+    );
+    await _write({
+      'nextId': raw['nextId'],
+      'entries': entries.map((e) => e.toJson()).toList(),
+    });
+    return true;
+  }
+
   /// Deletes a goal. Returns false when the id does not exist.
   Future<bool> delete(int id) async {
     final raw = await _readRaw();

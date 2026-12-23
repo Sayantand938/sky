@@ -11,29 +11,26 @@ import 'widgets/theme_option_row.dart';
 ///
 /// Sections: the AI configuration (API key + model picker — the
 /// provider is fixed to Mistral and the model is one of the two
-/// supported [SkyModel] values; saved through [onSettingsSaved],
-/// which the app persists and uses to rebuild the backend) and the
-/// theme preset picker (3 M3 seed themes). Both arrive by
-/// constructor and are mirrored in local state so the UI updates
-/// instantly while the page is open.
+/// supported [SkyModel] values) and the theme preset picker (3 M3
+/// seed themes). The AI configuration is read from and saved through
+/// the [SkyEngine] contract directly — no settings mirror in the app
+/// shell (the engine is the single source of truth). The theme preset
+/// arrives by constructor and is mirrored in local state so the UI
+/// updates instantly while the page is open.
 class SettingsPage extends StatefulWidget {
   const SettingsPage({
     super.key,
     required this.preset,
     required this.onPresetChanged,
-    required this.settings,
-    required this.onSettingsSaved,
+    required this.engine,
   });
 
   final AppThemePreset preset;
   final ValueChanged<AppThemePreset> onPresetChanged;
 
-  /// The current AI configuration — fields are prefilled from it.
-  final SkySettings settings;
-
-  /// Called with the edited configuration when Save is tapped. The
-  /// app persists it and rebuilds the backend.
-  final ValueChanged<SkySettings> onSettingsSaved;
+  /// The engine contract — the AI configuration is prefilled from
+  /// engine.settings and saved via engine.saveSettings.
+  final SkyEngine engine;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -49,9 +46,9 @@ class _SettingsPageState extends State<SettingsPage> {
   void initState() {
     super.initState();
     _selected = widget.preset;
-    _model = widget.settings.model;
+    _model = widget.engine.settings.model;
     _apiKeyController = TextEditingController(
-      text: widget.settings.apiKey,
+      text: widget.engine.settings.apiKey,
     );
   }
 
@@ -72,15 +69,16 @@ class _SettingsPageState extends State<SettingsPage> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  /// Validates and hands the edited configuration to the app.
-  void _save() {
+  /// Validates and saves the edited configuration through the
+  /// engine (which persists it and rebuilds its backend).
+  Future<void> _save() async {
     final apiKey = _apiKeyController.text.trim();
     if (apiKey.isEmpty) {
       _toast('API key is required');
       return;
     }
-    widget.onSettingsSaved(
-      widget.settings.copyWith(apiKey: apiKey, model: _model),
+    await widget.engine.saveSettings(
+      widget.engine.settings.copyWith(apiKey: apiKey, model: _model),
     );
     _toast('Settings saved');
   }

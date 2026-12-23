@@ -6,19 +6,68 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **Single source of truth for conversation state**: the GUI now
+  drives the same `ChatDriver` as the CLI. `ChatPage` renders
+  `driver.session.messages` with no local message mirror (its only
+  local state is ephemeral UI: typing indicator, stagger-reveal
+  queue); `SettingsPage` reads/saves AI configuration through the
+  engine directly; `SkyApp` lost its session and settings mirrors
+  and all persistence callbacks (`onMessagesChanged`,
+  `onCompactionChanged`, `onNewSession`, `onSettingsSaved`).
+  `ChatDriver` gained: synchronous user-message append (optimistic
+  UI), a serialized reply flow (concurrent sends queue safely), an
+  epoch guard (in-flight replies go stale on `/cls`//new`),
+  `addSkyMessage` (BYOK hint) and `fetchBriefing` (persisted
+  proactive briefing). Report-marker parsing and marker-aware
+  bubble splitting moved into the domain (`parseReportMarker`,
+  `splitReplyBubbles`) shared by every frontend.
+- **Headless CLI** (`bin/sky.dart` + `lib/cli/sky_cli.dart`): one-shot
+  (`dart run bin/sky.dart "message"`) and REPL modes over the same
+  engine contract — `/new`, `/cls`, `/export`, `/import` (with typed
+  confirmation), `/help`, `/exit`; exit codes 0/1/64 (BYOK guard).
+  Shares the data directory and `sky_settings.json` with the GUI.
+- **Import/export of memory data**: versioned, validated JSON archive
+  of everything under `memory/` (markdown + JSON trackers, notebook
+  included; settings and sessions never). Import replaces contained
+  files, rejects unsafe paths before writing anything. Engine
+  contract gains `exportData()` / `importData()`.
+- **`ChatDriver`** (`application/chat_driver.dart`): the canonical
+  send-flow orchestration (append + persist, compaction, reply,
+  split, persist) as pure Dart over the engine contract — see the
+  single-source-of-truth entry above for its current role.
+- **Shared data-dir resolution** (`infrastructure/data_dir.dart`):
+  the pure-Dart core now owns where Sky's data lives; the Flutter
+  `storage_paths.dart` delegates to it (injecting path_provider).
+- **Engine/frontend decoupling**: new `SkyEngine` contract
+  (`application/engine.dart`, extends the chat contract) covering
+  settings, sessions, reports and seeding; new `MistralSkyEngine`
+  (infrastructure) owns all stores, the backend, persistence and
+  first-run seeding. `lib/main.dart` is now the thin composition
+  root (the only app file importing infrastructure); `lib/app.dart`
+  and features import only the pure `sky_core.dart` barrel. Sky's
+  persona and memory templates moved into the engine package, so
+  any frontend gets identical behavior.
+- Full CRUD on all JSON trackers: new `update_time_entry`,
+  `update_finance_entry`, `update_journal_entry`, `update_goal`
+  tools (edit in place, omitted fields unchanged, empty note
+  clears) and `delete_journal_entry` (confirmation-gated) — every
+  store now supports create/read/update/delete, matching the
+  markdown memory files' existing CRUD.
+
+### Fixed
+- Session id collision: two sessions created within the same
+  millisecond shared an id and the second overwrote the first's
+  file; `SessionStore.create()` now retries until the id is unique
+  on disk.
+
 ### Planned
-- Import/export support for memory markdown files and JSON data files
-  (time, finance, journal, tasks, goals) — backup, move between devices,
-  or hand Sky a file to absorb.
 - A proper app icon (current launcher icon is the Flutter default).
-- Headless / CLI mode — use Sky from the command line only, no GUI.
 - Proactive check-ins — Sky messages the user first (reminders,
   overdue tasks, goal warnings).
 - Voice support: Kokoro TTS (spoken replies) + Parakeet ASR (spoken
   messages), on-device.
 - File uploading in chat for Sky to read and absorb.
-- `update_time_entry` tool — edit a mistaken time entry in place
-  (today: delete + re-add only).
 
 ## [1.0.0] - 2026-12-23
 

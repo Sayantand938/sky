@@ -193,6 +193,66 @@ class JournalStore {
     return entry;
   }
 
+  /// Updates an entry's fields. Null means "leave unchanged".
+  /// [date] must be YYYY-MM-DD, [time] HH:MM, [author] "sky" or
+  /// "me", [text] non-empty. Returns false when the id does not
+  /// exist.
+  Future<bool> update(
+    int id, {
+    String? date,
+    String? time,
+    String? author,
+    String? text,
+    List<String>? tags,
+  }) async {
+    if (author != null && author != authorSky && author != authorMe) {
+      throw ArgumentError('author must be "sky" or "me"');
+    }
+    if (date != null && parseDayKey(date) == null) {
+      throw ArgumentError('date must be YYYY-MM-DD');
+    }
+    if (time != null &&
+        !RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(time)) {
+      throw ArgumentError('time must be HH:MM (00:00-23:59)');
+    }
+    if (text != null && text.trim().isEmpty) {
+      throw ArgumentError('text must not be empty');
+    }
+    final raw = await _readRaw();
+    if (raw == null) return false;
+    final entries =
+        (raw['entries'] as List? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(JournalEntry.fromJson)
+            .toList();
+    final index = entries.indexWhere((e) => e.id == id);
+    if (index == -1) return false;
+    entries[index] = entries[index].copyWith(
+      date: date,
+      time: time,
+      author: author,
+      text: text?.trim(),
+      tags: tags,
+    );
+    await _write({
+      'nextId': raw['nextId'],
+      'entries': entries.map((e) => e.toJson()).toList(),
+    });
+    return true;
+  }
+
+  /// Deletes an entry. Returns false when the id does not exist.
+  Future<bool> delete(int id) async {
+    final raw = await _readRaw();
+    if (raw == null) return false;
+    final entries =
+        (raw['entries'] as List? ?? []).whereType<Map<String, dynamic>>().toList();
+    final remaining = entries.where((e) => e['id'] != id).toList();
+    if (remaining.length == entries.length) return false;
+    await _write({'nextId': raw['nextId'], 'entries': remaining});
+    return true;
+  }
+
   /// The day's journal as markdown text, rendered on demand from
   /// the JSON entries, or null when the day has no entries.
   Future<String?> readDay(DateTime day) async {
@@ -328,16 +388,22 @@ class JournalEntry {
 
   final DateTime createdAt;
 
-  JournalEntry copyWith({String? text, List<String>? tags}) =>
-      JournalEntry(
-        id: id,
-        date: date,
-        time: time,
-        author: author,
-        text: text ?? this.text,
-        tags: tags ?? this.tags,
-        createdAt: createdAt,
-      );
+  /// Null leaves every field unchanged.
+  JournalEntry copyWith({
+    String? date,
+    String? time,
+    String? author,
+    String? text,
+    List<String>? tags,
+  }) => JournalEntry(
+    id: id,
+    date: date ?? this.date,
+    time: time ?? this.time,
+    author: author ?? this.author,
+    text: text ?? this.text,
+    tags: tags ?? this.tags,
+    createdAt: createdAt,
+  );
 
   Map<String, dynamic> toJson() => {
     'id': id,

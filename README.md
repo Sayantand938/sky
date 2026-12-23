@@ -26,7 +26,7 @@ tasks, journals with you, and remembers what matters across sessions.
   from conversation, like a friend who remembers.
 - **Her private notebook** — a scratchpad that is hers alone; hidden
   from the UI and from you by design.
-- **Actually agentic** — 31 tools: she breaks goals into steps, uses
+- **Actually agentic** — 36 tools: she breaks goals into steps, uses
   tools autonomously, verifies her own results, and asks for
   confirmation in-chat before destructive actions.
 - **Life tracking** — time entries (running timers, categories, tags),
@@ -92,9 +92,24 @@ Mistral API (this includes her notebook when she reads it).
 
 ```sh
 flutter analyze                 # must be clean
-flutter test                    # widget tests (37)
-cd packages/sky_core && dart test   # core unit tests (220)
+flutter test                    # widget + CLI tests (52)
+cd packages/sky_core && dart test   # core unit tests (288)
 ```
+
+**Architecture:** the backend is a pure engine behind a strict
+contract. `lib/main.dart` is the composition root (the only app file
+importing infrastructure); it builds `MistralSkyEngine` — which owns
+every store, the Mistral backend, persistence and seeding — and hands
+it to the UI through the `SkyEngine` contract
+(`packages/sky_core/lib/src/application/engine.dart`). The UI imports
+only the pure `sky_core.dart` barrel, so the engine is reusable by any
+frontend and the UI is changeable without touching backend logic. Two
+frontends exist today — the Flutter app and the headless CLI
+(`bin/sky.dart`) — and both drive the same `ChatDriver` (pure Dart),
+the single source of truth for conversation state: messages,
+compaction and persistence live there, not in any UI. The GUI keeps
+no session or settings mirror; a new frontend needs no callback
+choreography to reimplement.
 
 - **[AGENTS.md](AGENTS.md)** — the binding engineering rules (pure-Dart
   core, contract-first backend, UI kit first, immutable domain types).
@@ -107,15 +122,34 @@ cd packages/sky_core && dart test   # core unit tests (220)
 Built with **flutter_scaffolder** — app shell + pure-Dart core +
 `lib/ui` component kit.
 
+## Headless CLI
+
+Sky runs without the GUI — same engine, same memory, same tools:
+
+```sh
+dart run bin/sky.dart "what's on my plate today?"   # one-shot
+dart run bin/sky.dart                              # REPL on stdin
+```
+
+It uses the same data directory as the GUI (portable cwd, else the
+platform default) and the same `sky_settings.json` — so the API key
+you configured in the app just works. REPL commands: `/new`, `/cls`,
+`/export [path]`, `/import <path>` (asks to confirm), `/help`,
+`/exit`. Exit codes: `0` ok · `1` chat failure · `64` no API key
+(BYOK).
+
+**Import/export:** `/export` writes a versioned JSON archive of
+everything under `memory/` (markdown + JSON trackers, including her
+notebook) — settings and sessions are never included. `/import`
+validates the archive (app, version, safe paths under `memory/`) and
+replaces the contained files; anything not in the archive is left
+untouched. Use it to back up, move between devices, or hand Sky a
+file to absorb.
+
 ## Roadmap
 
-- **Import/export of data files** — back up, move between devices, or
-  hand Sky a file to absorb: memory markdown (including her notebook)
-  and the JSON trackers (time, finance, journal, tasks, goals).
 - **A proper app icon** — the current launcher icon is the Flutter
   default; design a real identity for Sky.
-- **Headless / CLI mode** — use Sky from the command line only, no GUI:
-  pipe a message in, get her reply out, same tools and memory.
 - **Proactive check-ins** — Sky messages you first (reminders, overdue
   tasks, goal warnings) instead of only replying.
 - **Voice: Kokoro TTS + Parakeet ASR** — she speaks her replies aloud
@@ -123,9 +157,6 @@ Built with **flutter_scaffolder** — app shell + pure-Dart core +
   speech-to-text), fully on-device.
 - **File uploading** — attach files in chat for Sky to read and absorb
   (documents, exports, data files).
-- **Edit time entries** — an `update_time_entry` tool so a mistaken
-  timer (wrong start/stop/category) can be corrected in place; today
-  only delete + re-add is possible.
 
 ## License
 

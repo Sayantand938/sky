@@ -7,6 +7,7 @@ import 'package:sky/theme/app_theme.dart';
 import 'package:sky/ui/ui.dart';
 
 import 'helpers/fake_sky_backend.dart';
+import 'helpers/fake_sky_engine.dart';
 
 /// Report file cards: a sky bubble that is exactly a
 /// `[[report:name.html]]` marker renders as an AppFileCard (not a
@@ -17,16 +18,14 @@ void main() {
     FakeSkyBackend backend, {
     Future<String?> Function(String)? onOpenReport,
   }) async {
+    final engine = FakeSkyEngine(backend);
     await tester.pumpWidget(
       MaterialApp(
         home: ChatPage(
           preset: AppThemePreset.sky,
           onPresetChanged: (_) {},
-          backend: backend,
-          settings: SkySettings.defaults,
-          onSettingsSaved: (_) {},
-          onMessagesChanged: (_) {},
-          onNewSession: () {},
+          engine: engine,
+          driver: ChatDriver(engine),
           onOpenReport: onOpenReport,
         ),
       ),

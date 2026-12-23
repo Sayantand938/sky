@@ -10,17 +10,20 @@ import '../settings/settings_page.dart';
 
 /// Chat screen with Sky — a Material 3 messaging UI.
 ///
-/// Replies come from the injected [SkyBackend] — the Mistral API in
-/// production, a fake in tests (AGENTS.md rule 2). While a reply is
-/// in flight the typing indicator shows; failures surface as a
-/// SnackBar (AGENTS.md rule 3).
+/// **The conversation state lives in the injected [ChatDriver]** —
+/// the single source of truth shared with every other frontend. This
+/// screen keeps NO message mirror: it renders [ChatDriver.session]
+/// and drives it (send, /new, /cls, briefing). Its only local state
+/// is ephemeral UI: the typing indicator, the stagger-reveal queue
+/// (human texting rhythm), input focus and scroll.
 ///
-/// Sessions: [initialMessages] restores a persisted session on
-/// launch; every change is reported through [onMessagesChanged] so
-/// the app shell can save it. `/new` starts a fresh session (the old
-/// one stays saved on disk) via [onNewSession]; `/cls` and `/clear`
+/// While a reply is in flight the typing indicator shows; failures
+/// surface as a SnackBar (AGENTS.md rule 3). `/new` starts a fresh
+/// session (the old one stays saved on disk); `/cls` and `/clear`
 /// wipe the conversation — screen and context — but keep the same
-/// session. Sending either command never hits the backend.
+/// session. Sending either command never hits the backend. The
+/// driver's epoch guard discards in-flight replies that land after a
+/// clear, so a stale reply can never repopulate the screen.
 ///
 /// The screen composes kit components only — no raw Material leaf
 /// widgets, no hardcoded style constants (AGENTS.md rule 5).
@@ -29,19 +32,9 @@ class ChatPage extends StatefulWidget {
     super.key,
     required this.preset,
     required this.onPresetChanged,
-    required this.backend,
-    required this.settings,
-    required this.onSettingsSaved,
-    this.initialMessages = const [],
-    required this.onMessagesChanged,
-    required this.onNewSession,
-    this.initialCompactionSummary,
-    this.initialCompactedUpToIndex = 0,
-    this.onCompactionChanged,
+    required this.engine,
+    required this.driver,
     this.onOpenReport,
-    this.byokHint,
-    this.compactionTriggerTokens = defaultCompactionTriggerTokens,
-    this.compactionTailTokens = defaultCompactionTailTokens,
   });
 
   /// The app-wide theme preset — owned by SkyApp, passed down by
@@ -49,36 +42,14 @@ class ChatPage extends StatefulWidget {
   final AppThemePreset preset;
   final ValueChanged<AppThemePreset> onPresetChanged;
 
-  /// The backend contract — never infrastructure directly
-  /// (AGENTS.md rule 2).
-  final SkyBackend backend;
+  /// The engine contract — settings (the settings page reads and
+  /// saves through it) and the BYOK onboarding check. Never
+  /// infrastructure directly (AGENTS.md rule 2).
+  final SkyEngine engine;
 
-  /// The AI configuration — handed to the settings page, which
-  /// reports edits back through [onSettingsSaved].
-  final SkySettings settings;
-  final ValueChanged<SkySettings> onSettingsSaved;
-
-  /// Messages of the session being restored (empty for a fresh one).
-  final List<ChatMessage> initialMessages;
-
-  /// Called with the full message list after every change (send,
-  /// reply, briefing, clear) — the app shell persists the session.
-  final ValueChanged<List<ChatMessage>> onMessagesChanged;
-
-  /// Called when `/new` is entered — the app shell rotates to a
-  /// fresh session before the cleared list is reported.
-  final VoidCallback onNewSession;
-
-  /// Compaction state of the session being restored (null/0 for a
-  /// fresh one) — see ChatSession.compactionSummary.
-  final String? initialCompactionSummary;
-  final int initialCompactedUpToIndex;
-
-  /// Called whenever the compaction state changes (a compaction
-  /// ran, or /cls//new reset it) — the app shell persists it with
-  /// the session. Null keeps compaction in memory only (tests).
-  final void Function(String? summary, int compactedUpToIndex)?
-      onCompactionChanged;
+  /// The conversation driver — the single source of truth for
+  /// messages, compaction state and persistence.
+  final ChatDriver driver;
 
   /// Opens a report file Sky sent ([[report:name.html]] marker
   /// bubbles render as file cards). Returns null on success or an
@@ -86,76 +57,40 @@ class ChatPage extends StatefulWidget {
   /// button (tests).
   final Future<String?> Function(String fileName)? onOpenReport;
 
-  /// BYOK onboarding hint — when non-null, a fresh (empty) session
-  /// opens with this as Sky's first message instead of fetching a
-  /// briefing (there is no key to call the API with yet). The app
-  /// shell passes it only on the real-backend path with an empty
-  /// key; tests and keyed sessions leave it null.
-  final String? byokHint;
-
-  /// History tokens (estimated) that trigger compaction of the
-  /// oldest messages into a running summary. Injectable so tests
-  /// can use a tiny trigger; defaults to
-  /// [defaultCompactionTriggerTokens].
-  final int compactionTriggerTokens;
-
-  /// Verbatim tokens kept when compaction fires. Defaults to
-  /// [defaultCompactionTailTokens].
-  final int compactionTailTokens;
-
   @override
   State<ChatPage> createState() => _ChatPageState();
 }
 
 class _ChatPageState extends State<ChatPage> {
-  final List<ChatMessage> _messages = [];
   final TextEditingController _inputController = TextEditingController();
   final FocusNode _inputFocusNode = FocusNode();
   final ScrollController _scrollController = ScrollController();
 
-  int _nextId = 1;
+  /// In-flight sends (the driver serializes them; the indicator
+  /// shows while any is pending).
   int _pendingReplies = 0;
-  int _generation = 0;
-  bool _skyTyping = false;
 
-  /// Compaction state — the running summary of folded-away messages
-  /// and how many leading messages it covers. Persisted with the
-  /// session via [ChatPage.onCompactionChanged].
-  String? _compactionSummary;
-  int _compactedUpToIndex = 0;
-  bool _compacting = false;
+  /// UI bookkeeping generation — bumped by /new and /cls so the
+  /// continuation of a stale send never touches the counters.
+  int _uiGeneration = 0;
+
+  /// Stagger reveal: ids of Sky messages not yet shown, in append
+  /// order. Pure UI state — the messages themselves already live in
+  /// the driver's session (and on disk).
+  final List<int> _hiddenIds = [];
+  Timer? _staggerTimer;
 
   @override
   void initState() {
     super.initState();
     HardwareKeyboard.instance.addHandler(_onHardwareKey);
-    // Restore the persisted session, if any.
-    _messages.addAll(widget.initialMessages);
-    _compactionSummary = widget.initialCompactionSummary;
-    _compactedUpToIndex = widget.initialCompactedUpToIndex.clamp(
-      0,
-      _messages.length,
-    );
-    if (_messages.isNotEmpty) {
-      _nextId =
-          _messages.map((m) => m.id).reduce((a, b) => a > b ? a : b) + 1;
-    }
     // Sky initiates a fresh, empty session with a proactive
     // briefing — agentic, not just reactive. A restored conversation
     // gets no briefing. Without an API key (BYOK onboarding) there
     // is nothing to call, so her first message is the hint instead.
-    if (_messages.isEmpty) {
-      final hint = widget.byokHint;
-      if (hint != null) {
-        _messages.add(
-          ChatMessage(
-            id: _nextId++,
-            author: MessageAuthor.sky,
-            text: hint,
-            sentAt: DateTime.now(),
-          ),
-        );
-        _notifyChanged();
+    if (widget.driver.session.messages.isEmpty) {
+      if (_byokHint() case final hint?) {
+        unawaited(widget.driver.addSkyMessage(hint));
       } else {
         WidgetsBinding.instance.addPostFrameCallback(
           (_) => unawaited(_fetchBriefing()),
@@ -164,38 +99,33 @@ class _ChatPageState extends State<ChatPage> {
     }
   }
 
-  /// Reports the current message list to the app shell for
-  /// persistence.
-  void _notifyChanged() =>
-      widget.onMessagesChanged(List.of(_messages));
+  /// The BYOK onboarding hint — a LIVE engine with no key yet. The
+  /// engine is the source of truth for settings, so the hint is
+  /// computed here rather than mirrored through the app shell.
+  String? _byokHint() {
+    if (!widget.engine.isLive ||
+        widget.engine.settings.apiKey.trim().isNotEmpty) {
+      return null;
+    }
+    return 'hey — i run on your own mistral api key (byok, bring '
+        'your own key). nothing is embedded in this app. tap '
+        'the gear icon up top, paste your key, hit save — '
+        'then we can talk. it stays on this device.';
+  }
 
-  /// Asks the backend for Sky's proactive session briefing and
-  /// appends it as her first message. Failures stay silent on
-  /// launch — the error is still a typed [ChatFailure]; this path
-  /// simply doesn't nag, and she speaks when the user says hi.
+  /// Asks the driver for Sky's proactive session briefing. Failures
+  /// stay silent on launch — the error is still a typed
+  /// [ChatFailure]; this path simply doesn't nag, and she speaks
+  /// when the user says hi.
   Future<void> _fetchBriefing() async {
-    final generation = _generation;
-    final String text;
     try {
-      text = await widget.backend.briefing();
+      final message = await widget.driver.fetchBriefing();
+      if (!mounted || message == null) return;
+      setState(() {});
+      _scrollToBottom();
     } on ChatFailure {
       return;
     }
-    if (!mounted || generation != _generation) return;
-    final trimmed = text.trim();
-    if (trimmed.isEmpty) return;
-    setState(() {
-      _messages.add(
-        ChatMessage(
-          id: _nextId++,
-          author: MessageAuthor.sky,
-          text: trimmed,
-          sentAt: DateTime.now(),
-        ),
-      );
-    });
-    _notifyChanged();
-    _scrollToBottom();
   }
 
   /// Pressing `/` anywhere on the chat screen focuses the message
@@ -221,6 +151,7 @@ class _ChatPageState extends State<ChatPage> {
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onHardwareKey);
+    _staggerTimer?.cancel();
     _inputController.dispose();
     _inputFocusNode.dispose();
     _scrollController.dispose();
@@ -242,141 +173,66 @@ class _ChatPageState extends State<ChatPage> {
       _inputFocusNode.requestFocus();
       return;
     }
-    setState(() {
-      _messages.add(
-        ChatMessage(
-          id: _nextId++,
-          author: MessageAuthor.me,
-          text: trimmed,
-          sentAt: DateTime.now(),
-        ),
-      );
-      _pendingReplies++;
-      _skyTyping = true;
-    });
-    _notifyChanged();
+    final generation = _uiGeneration;
+    setState(() => _pendingReplies++);
+    // driver.send appends the user message SYNCHRONOUSLY (before its
+    // first await) — this rebuild shows it immediately, no local
+    // mirror needed.
+    final pending = widget.driver.send(trimmed);
     _inputController.clear();
     // Keep focus in the message box after sending — tapping the send
     // button steals it, and continuous chatting should not need a
     // re-tap on the field every time.
     _inputFocusNode.requestFocus();
     _scrollToBottom();
-    unawaited(_fetchReply());
+    unawaited(_awaitReply(pending, generation));
   }
 
   /// Human texting rhythm — extra bubbles land a beat after the
   /// first, like someone actually typing the next text.
   static const Duration _partDelay = Duration(milliseconds: 600);
 
-  /// A bubble that is exactly a report marker —
-  /// `[[report:filename.html]]` — renders as a file card instead of
-  /// a text bubble (Sky includes the marker after write_report_file).
-  static final RegExp _reportMarker =
-      RegExp(r'^\s*\[\[report:([^\[\]]+)\]\]\s*$');
-
-  /// Reply text → bubbles. Unlike plain [splitReply], a report
-  /// marker on its own line always becomes its own bubble — even
-  /// when Sky forgets the ||| delimiter before it.
-  static List<String> _replyParts(String reply) {
-    final parts = <String>[];
-    for (final part in splitReply(reply)) {
-      final buffer = StringBuffer();
-      for (final line in part.split('\n')) {
-        if (_reportMarker.hasMatch(line)) {
-          if (buffer.isNotEmpty) {
-            parts.add(buffer.toString().trim());
-            buffer.clear();
-          }
-          parts.add(line.trim());
-        } else {
-          buffer.writeln(line);
-        }
-      }
-      if (buffer.isNotEmpty) parts.add(buffer.toString().trim());
-    }
-    return parts.where((p) => p.isNotEmpty).toList();
-  }
-
-  /// Asks the backend for Sky's reply to the conversation so far and
-  /// appends it. Multi-part replies (split on [messageDelimiter])
-  /// arrive as separate bubbles with a short stagger. Failures
-  /// surface as a SnackBar (AGENTS.md rule 3).
-  Future<void> _fetchReply() async {
-    final generation = _generation;
+  /// Awaits one send's reply flow. The driver has already appended
+  /// the Sky messages to the session (and persisted them); this only
+  /// schedules their staggered reveal and maintains the typing
+  /// indicator. Stale flows (cleared mid-flight) return no messages
+  /// and — guarded by the UI generation — never touch the counters.
+  Future<void> _awaitReply(
+    Future<List<ChatMessage>> pending,
+    int generation,
+  ) async {
     try {
-      // Memory compaction: when the not-yet-compacted history grows
-      // past the trigger, fold the oldest messages into a running
-      // summary (one extra model call, rare) and send only the
-      // verbatim tail plus the summary. The full history stays on
-      // screen and on disk — compaction only affects what is sent.
-      if (!_compacting) {
-        final plan = planCompaction(
-          _messages,
-          compactedUpToIndex: _compactedUpToIndex,
-          triggerTokens: widget.compactionTriggerTokens,
-          tailTokens: widget.compactionTailTokens,
-        );
-        if (plan != null) {
-          _compacting = true;
-          try {
-            final summary = await widget.backend.summarizeHistory(
-              plan.toSummarize,
-              previousSummary: _compactionSummary,
-            );
-            if (!mounted || generation != _generation) return;
-            setState(() {
-              _compactionSummary = summary;
-              _compactedUpToIndex = plan.splitIndex;
-            });
-            widget.onCompactionChanged
-                ?.call(summary, plan.splitIndex);
-          } finally {
-            _compacting = false;
-          }
-        }
-      }
-      // Snapshot — the user may keep typing while this is in flight.
-      final history = List<ChatMessage>.of(
-        _messages.sublist(_compactedUpToIndex),
-      );
-      final reply = await widget.backend.replyTo(
-        history,
-        earlierSummary: _compactionSummary,
-      );
-      if (!mounted || generation != _generation) return;
-      final parts = _replyParts(reply);
-      for (var i = 0; i < parts.length; i++) {
-        if (i > 0) {
-          await Future<void>.delayed(_partDelay);
-          if (!mounted || generation != _generation) return;
-        }
-        setState(() {
-          _messages.add(
-            ChatMessage(
-              id: _nextId++,
-              author: MessageAuthor.sky,
-              text: parts[i],
-              sentAt: DateTime.now(),
-            ),
-          );
-        });
-        _scrollToBottom();
-      }
+      final appended = await pending;
+      if (!mounted || generation != _uiGeneration) return;
       setState(() {
         _pendingReplies--;
-        _skyTyping = _pendingReplies > 0;
+        // The first bubble lands with the reply; the rest queue for
+        // the stagger reveal.
+        _hiddenIds.addAll(appended.skip(1).map((m) => m.id));
       });
-      _notifyChanged();
+      _startStagger();
+      _scrollToBottom();
     } on ChatFailure catch (failure) {
-      if (!mounted || generation != _generation) return;
-      setState(() {
-        _pendingReplies--;
-        _skyTyping = _pendingReplies > 0;
-      });
+      if (!mounted || generation != _uiGeneration) return;
+      setState(() => _pendingReplies--);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(failure.message)),
       );
     }
+  }
+
+  /// Reveals queued bubbles one per beat until none are hidden.
+  void _startStagger() {
+    if (_hiddenIds.isEmpty) return;
+    _staggerTimer?.cancel();
+    _staggerTimer = Timer.periodic(_partDelay, (_) {
+      if (!mounted || _hiddenIds.isEmpty) {
+        _staggerTimer?.cancel();
+        return;
+      }
+      setState(() => _hiddenIds.removeAt(0));
+      _scrollToBottom();
+    });
   }
 
   /// `/cls` and `/clear` wipe the conversation — screen and context —
@@ -391,41 +247,27 @@ class _ChatPageState extends State<ChatPage> {
   static bool _isNewCommand(String text) =>
       text.toLowerCase() == '/new';
 
-  /// Clears the screen and the context, then rotates the session.
-  /// The generation counter makes in-flight replies stale, so a reply
-  /// landing after the reset is discarded instead of repopulating the
-  /// screen.
+  /// Resets the ephemeral UI state both commands share. The driver
+  /// mutates the session synchronously (epoch bump + fresh/cleared
+  /// session) before its first await, so the rebuild right after
+  /// shows the cleared screen immediately; its persist follows.
+  void _resetUi() {
+    _uiGeneration++;
+    _pendingReplies = 0;
+    _staggerTimer?.cancel();
+    _hiddenIds.clear();
+  }
+
   void _startNewSession() {
-    widget.onNewSession();
-    setState(() {
-      _messages.clear();
-      _generation++;
-      _pendingReplies = 0;
-      _skyTyping = false;
-      _resetCompaction();
-    });
-    _notifyChanged();
-    widget.onCompactionChanged?.call(null, 0);
+    _resetUi();
+    unawaited(widget.driver.newSession());
+    setState(() {});
   }
 
-  /// Clears the screen and the context. The generation counter makes
-  /// in-flight replies stale, so a reply landing after the clear is
-  /// discarded instead of repopulating the screen.
   void _clearChat() {
-    setState(() {
-      _messages.clear();
-      _generation++;
-      _pendingReplies = 0;
-      _skyTyping = false;
-      _resetCompaction();
-    });
-    _notifyChanged();
-    widget.onCompactionChanged?.call(null, 0);
-  }
-
-  void _resetCompaction() {
-    _compactionSummary = null;
-    _compactedUpToIndex = 0;
+    _resetUi();
+    unawaited(widget.driver.clear());
+    setState(() {});
   }
 
   void _scrollToBottom() {
@@ -445,8 +287,7 @@ class _ChatPageState extends State<ChatPage> {
         builder: (_) => SettingsPage(
           preset: widget.preset,
           onPresetChanged: widget.onPresetChanged,
-          settings: widget.settings,
-          onSettingsSaved: widget.onSettingsSaved,
+          engine: widget.engine,
         ),
       ),
     );
@@ -456,7 +297,8 @@ class _ChatPageState extends State<ChatPage> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final typingOffset = _skyTyping ? 1 : 0;
+    final skyTyping = _pendingReplies > 0;
+    final typingOffset = skyTyping ? 1 : 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -497,7 +339,7 @@ class _ChatPageState extends State<ChatPage> {
       body: SafeArea(
         child: Column(
           children: [
-            Expanded(child: _buildMessageList(typingOffset)),
+            Expanded(child: _buildMessageList(typingOffset, skyTyping)),
             _buildComposer(),
           ],
         ),
@@ -505,11 +347,17 @@ class _ChatPageState extends State<ChatPage> {
     );
   }
 
-  Widget _buildMessageList(int typingOffset) {
+  Widget _buildMessageList(int typingOffset, bool skyTyping) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    if (_messages.isEmpty && !_skyTyping) {
+    // The one and only message source — the driver's session, minus
+    // the bubbles still queued for the stagger reveal.
+    final messages = widget.driver.session.messages
+        .where((m) => !_hiddenIds.contains(m.id))
+        .toList();
+
+    if (messages.isEmpty && !skyTyping) {
       return Center(
         child: Text(
           'No messages yet — say hi to Sky!',
@@ -527,30 +375,30 @@ class _ChatPageState extends State<ChatPage> {
         horizontal: AppTokens.spaceMd,
         vertical: AppTokens.spaceSm,
       ),
-      itemCount: _messages.length + typingOffset,
+      itemCount: messages.length + typingOffset,
       itemBuilder: (context, index) {
-        if (_skyTyping && index == 0) {
+        if (skyTyping && index == 0) {
           return const Padding(
             padding: EdgeInsets.only(bottom: AppTokens.spaceSm),
             child: AppTypingIndicator(),
           );
         }
         final message =
-            _messages[_messages.length - 1 - (index - typingOffset)];
-        final reportMatch = message.author == MessageAuthor.sky
-            ? _reportMarker.firstMatch(message.text)
+            messages[messages.length - 1 - (index - typingOffset)];
+        final reportName = message.author == MessageAuthor.sky
+            ? parseReportMarker(message.text)
             : null;
         return Padding(
           key: ValueKey(message.id),
           padding: const EdgeInsets.only(bottom: AppTokens.spaceSm),
-          child: reportMatch != null
+          child: reportName != null
               ? AppFileCard(
-                  fileName: reportMatch.group(1)!,
+                  fileName: reportName,
                   onOpen: widget.onOpenReport == null
                       ? null
                       : () async {
                           final error = await widget.onOpenReport!(
-                            reportMatch.group(1)!,
+                            reportName,
                           );
                           if (error != null && context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(

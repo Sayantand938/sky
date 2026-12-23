@@ -1,7 +1,8 @@
 /// Sky's persona — the system prompt sent with every Mistral API
-/// request. App-level configuration (lib/), not core: the sky_core
-/// package stays generic so other apps can reuse it with their own
-/// persona. Wired in lib/app.dart.
+/// request. Ships inside the engine package (application layer) so
+/// every frontend — Flutter app, CLI, tests — gets Sky's personality
+/// by default; MistralSkyEngine.create accepts an override for apps
+/// that want their own persona.
 ///
 /// Note: Sky "remembers" within a conversation because the app sends
 /// the full history with each message; `/cls` / `/clear` wipes it.

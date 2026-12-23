@@ -1,13 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:sky/app.dart';
+import 'helpers/test_app.dart';
 
 import 'helpers/fake_sky_backend.dart';
+import 'helpers/fake_sky_engine.dart';
 
 void main() {
   testWidgets('app opens the chat screen with Sky', (tester) async {
     await tester.pumpWidget(
-      SkyApp(backend: FakeSkyBackend((_) async => 'hi')),
+      skyTestApp(FakeSkyEngine(FakeSkyBackend((_) async => 'hi'))),
     );
 
     expect(find.text('Sky'), findsOneWidget);

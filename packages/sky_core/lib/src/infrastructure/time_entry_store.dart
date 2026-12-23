@@ -96,6 +96,49 @@ class TimeEntryStore {
     return updated;
   }
 
+  /// Updates an entry's fields. Null means "leave unchanged"; an
+  /// empty [note] clears it. The stop-after-start invariant is
+  /// validated against the (possibly new) start. Returns false when
+  /// the id does not exist.
+  Future<bool> update(
+    int id, {
+    DateTime? start,
+    DateTime? stop,
+    String? category,
+    List<String>? tags,
+    String? note,
+  }) async {
+    if (category != null && category.trim().isEmpty) {
+      throw ArgumentError('category must not be empty');
+    }
+    final raw = await _readRaw();
+    if (raw == null) return false;
+    final entries =
+        (raw['entries'] as List? ?? [])
+            .whereType<Map<String, dynamic>>()
+            .map(TimeEntry.fromJson)
+            .toList();
+    final index = entries.indexWhere((e) => e.id == id);
+    if (index == -1) return false;
+    final updated = entries[index].copyWith(
+      start: start,
+      stop: stop,
+      category: category?.trim(),
+      tags: tags,
+      note: note,
+      updatedAt: DateTime.now(),
+    );
+    if (updated.stop != null && updated.stop!.isBefore(updated.start)) {
+      throw ArgumentError('stop must be after start');
+    }
+    entries[index] = updated;
+    await _write({
+      'nextId': raw['nextId'],
+      'entries': entries.map((e) => e.toJson()).toList(),
+    });
+    return true;
+  }
+
   /// Deletes an entry. Returns false when the id does not exist.
   Future<bool> delete(int id) async {
     final raw = await _readRaw();
@@ -251,13 +294,22 @@ class TimeEntry {
   Duration duration({DateTime? now}) =>
       (stop ?? now ?? DateTime.now()).difference(start);
 
-  TimeEntry copyWith({DateTime? stop, DateTime? updatedAt}) => TimeEntry(
+  /// [note] uses an empty-string sentinel to clear the field; null
+  /// leaves every field unchanged.
+  TimeEntry copyWith({
+    DateTime? start,
+    DateTime? stop,
+    String? category,
+    List<String>? tags,
+    String? note,
+    DateTime? updatedAt,
+  }) => TimeEntry(
     id: id,
-    start: start,
+    start: start ?? this.start,
     stop: stop ?? this.stop,
-    category: category,
-    tags: tags,
-    note: note,
+    category: category ?? this.category,
+    tags: tags ?? this.tags,
+    note: note == null ? this.note : (note.isEmpty ? null : note),
     createdAt: createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );

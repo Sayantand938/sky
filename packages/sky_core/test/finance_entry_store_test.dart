@@ -230,4 +230,69 @@ void main() {
     );
     expect(s.byCurrency, isEmpty);
   });
+
+  group('update', () {
+    test('edits fields in place; empty note clears; updatedAt bumps', () async {
+      final entry = await store.add(
+        type: 'expense',
+        amount: 100,
+        category: 'food',
+        note: 'lunch',
+      );
+      final ok = await store.update(
+        entry.id,
+        amount: 150,
+        category: 'fun',
+        note: '',
+      );
+      expect(ok, isTrue);
+
+      final loaded = (await store.loadAll()).single;
+      expect(loaded.amount, 150);
+      expect(loaded.category, 'fun');
+      expect(loaded.note, isNull);
+      expect(loaded.type, 'expense'); // untouched
+      expect(loaded.updatedAt.isAfter(entry.updatedAt), isTrue);
+    });
+
+    test('can change type and date', () async {
+      final entry = await store.add(
+        type: 'expense',
+        amount: 100,
+        category: 'food',
+      );
+      expect(
+        await store.update(
+          entry.id,
+          type: 'income',
+          date: DateTime(2026, 1, 5),
+        ),
+        isTrue,
+      );
+      final loaded = (await store.loadAll()).single;
+      expect(loaded.type, 'income');
+      expect(JournalStore.dayKey(loaded.date), '2026-01-05');
+    });
+
+    test('validates type, amount, category; false for unknown id', () async {
+      final entry = await store.add(
+        type: 'expense',
+        amount: 100,
+        category: 'food',
+      );
+      await expectLater(
+        store.update(entry.id, type: 'bonus'),
+        throwsArgumentError,
+      );
+      await expectLater(
+        store.update(entry.id, amount: 0),
+        throwsArgumentError,
+      );
+      await expectLater(
+        store.update(entry.id, category: ' '),
+        throwsArgumentError,
+      );
+      expect(await store.update(99, amount: 1), isFalse);
+    });
+  });
 }

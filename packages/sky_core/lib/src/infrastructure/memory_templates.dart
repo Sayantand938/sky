@@ -1,13 +1,13 @@
 import 'dart:io';
 
-/// App-level seeding for Sky's own memory files.
+/// Engine-level seeding for Sky's own memory files.
 ///
 /// `memory/` is gitignored (personal data stays local), so a fresh
 /// clone starts with an empty memory directory. This writes the
 /// starter template for agents.md — Sky's own operating manual —
 /// only when the file is missing; existing files are never
-/// overwritten. Called from lib/app.dart on the real-backend path
-/// only (never in widget tests, which inject a fake backend).
+/// overwritten. Called by MistralSkyEngine.seedMemory() on the live
+/// path only (never in tests, which inject a fake engine).
 ///
 /// The file name is lowercase `agents.md` on purpose: MemoryStore
 /// slugifies every name to lowercase, so the memory tools find it

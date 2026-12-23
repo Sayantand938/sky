@@ -161,6 +161,7 @@ class MistralSkyBackend implements SkyBackend {
     'delete_time_entry',
     'delete_finance_entry',
     'delete_goal',
+    'delete_journal_entry',
   };
 
   static final RegExp _confirmationPattern = RegExp(
@@ -551,11 +552,63 @@ class MistralSkyBackend implements SkyBackend {
     },
   };
 
+  static const Map<String, Object?> _updateJournalEntryTool = {
+    'type': 'function',
+    'function': {
+      'name': 'update_journal_entry',
+      'description': 'Edit a journal entry by id — fix the text, '
+          'move it to another day, retag it, or change the author. '
+          'Omitted fields stay unchanged. Prefer this over '
+          'delete + re-add when correcting a mistake.',
+      'parameters': {
+        'type': 'object',
+        'properties': {
+          'id': {'type': 'integer', 'description': 'The entry id'},
+          'text': {'type': 'string', 'description': 'New text'},
+          'date': {
+            'type': 'string',
+            'description':
+                'New day, YYYY-MM-DD (a future date reschedules it)',
+          },
+          'time': {'type': 'string', 'description': 'New time, HH:MM'},
+          'author': {
+            'type': 'string',
+            'enum': ['sky', 'me'],
+            'description': 'New author',
+          },
+          'tags': {
+            'type': 'array',
+            'items': {'type': 'string'},
+            'description': 'New tags (replaces the old set)',
+          },
+        },
+        'required': ['id'],
+      },
+    },
+  };
+
+  static const Map<String, Object?> _deleteJournalEntryTool = {
+    'type': 'function',
+    'function': {
+      'name': 'delete_journal_entry',
+      'description': 'Delete a journal entry by id.',
+      'parameters': {
+        'type': 'object',
+        'properties': {
+          'id': {'type': 'integer', 'description': 'The entry id'},
+        },
+        'required': ['id'],
+      },
+    },
+  };
+
   static const List<Map<String, Object?>> _journalTools = [
     _addJournalEntryTool,
     _readJournalTool,
     _listJournalDaysTool,
     _searchJournalTool,
+    _updateJournalEntryTool,
+    _deleteJournalEntryTool,
   ];
 
   static const Map<String, Object?> _readNotebookTool = {
@@ -740,11 +793,50 @@ class MistralSkyBackend implements SkyBackend {
     },
   };
 
+  static const Map<String, Object?> _updateTimeEntryTool = {
+    'type': 'function',
+    'function': {
+      'name': 'update_time_entry',
+      'description': 'Correct a time entry by id — fix the start or '
+          'stop time, category, tags or note (e.g. the user logged '
+          'the wrong activity or time). Times are ISO 8601 local or '
+          'the keyword "now". Omitted fields stay unchanged; pass '
+          'an empty string for note to clear it. Prefer this over '
+          'delete + re-add.',
+      'parameters': {
+        'type': 'object',
+        'properties': {
+          'id': {'type': 'integer', 'description': 'The entry id'},
+          'start': {
+            'type': 'string',
+            'description': 'New start (ISO 8601 local or "now")',
+          },
+          'stop': {
+            'type': 'string',
+            'description': 'New stop (ISO 8601 local or "now")',
+          },
+          'category': {'type': 'string', 'description': 'New category'},
+          'tags': {
+            'type': 'array',
+            'items': {'type': 'string'},
+            'description': 'New tags (replaces the old set)',
+          },
+          'note': {
+            'type': 'string',
+            'description': 'New note (empty string clears it)',
+          },
+        },
+        'required': ['id'],
+      },
+    },
+  };
+
   static const List<Map<String, Object?>> _timeTools = [
     _addTimeEntryTool,
     _stopTimeEntryTool,
     _listTimeEntriesTool,
     _timeSummaryTool,
+    _updateTimeEntryTool,
     _deleteTimeEntryTool,
   ];
 
@@ -872,10 +964,48 @@ class MistralSkyBackend implements SkyBackend {
     },
   };
 
+  static const Map<String, Object?> _updateFinanceEntryTool = {
+    'type': 'function',
+    'function': {
+      'name': 'update_finance_entry',
+      'description': 'Correct a finance entry by id — fix the amount, '
+          'type, category, date, currency or note (e.g. the user '
+          'logged the wrong amount). Omitted fields stay unchanged; '
+          'pass an empty string for note to clear it. Prefer this '
+          'over delete + re-add.',
+      'parameters': {
+        'type': 'object',
+        'properties': {
+          'id': {'type': 'integer', 'description': 'The entry id'},
+          'type': {'type': 'string', 'enum': ['expense', 'income']},
+          'amount': {
+            'type': 'number',
+            'description': 'New amount (positive)',
+          },
+          'category': {'type': 'string', 'description': 'New category'},
+          'date': {
+            'type': 'string',
+            'description': 'New date, YYYY-MM-DD',
+          },
+          'currency': {
+            'type': 'string',
+            'description': 'New currency code (default INR)',
+          },
+          'note': {
+            'type': 'string',
+            'description': 'New note (empty string clears it)',
+          },
+        },
+        'required': ['id'],
+      },
+    },
+  };
+
   static const List<Map<String, Object?>> _financeTools = [
     _addFinanceEntryTool,
     _listFinanceEntriesTool,
     _financeSummaryTool,
+    _updateFinanceEntryTool,
     _deleteFinanceEntryTool,
   ];
 
@@ -956,6 +1086,40 @@ class MistralSkyBackend implements SkyBackend {
               'description': 'Optional: check only this goal id',
             },
           },
+        },
+      },
+    },
+    {
+      'type': 'function',
+      'function': {
+        'name': 'update_goal',
+        'description': 'Edit a tracked goal by id — retitle it, '
+            'change the kind, category, period or target (e.g. the '
+            'user raises their budget). Omitted fields stay '
+            'unchanged. Prefer this over delete + re-add.',
+        'parameters': {
+          'type': 'object',
+          'properties': {
+            'id': {'type': 'integer', 'description': 'The goal id'},
+            'title': {
+              'type': 'string',
+              'description': 'New one-line title',
+            },
+            'kind': {
+              'type': 'string',
+              'enum': ['spending_limit', 'time_target'],
+            },
+            'category': {'type': 'string', 'description': 'New category'},
+            'period': {
+              'type': 'string',
+              'enum': ['week', 'month'],
+            },
+            'target': {
+              'type': 'number',
+              'description': 'New target (positive)',
+            },
+          },
+          'required': ['id'],
         },
       },
     },
@@ -1298,7 +1462,8 @@ class MistralSkyBackend implements SkyBackend {
       'one at a time. Calls that DO depend on a previous result '
       'stay sequential — wait for that result first.\n'
       '- Destructive actions (delete_memory_file, delete_task, '
-      'delete_time_entry, delete_finance_entry, delete_goal) are confirmation-'
+      'delete_time_entry, delete_finance_entry, delete_goal, '
+      'delete_journal_entry) are confirmation-'
       'gated: if a call comes back BLOCKED, ask the user in chat '
       '("Should I delete X? This cannot be undone."), wait for their '
       'yes, then retry. You may also ask first in chat — once the '
@@ -1440,7 +1605,11 @@ class MistralSkyBackend implements SkyBackend {
         'entries — use it for "when did I last..." questions and '
         'upcoming schedules; read_journal(date?) reads a day '
         '(default today); list_journal_days lists recent days with '
-        'previews and authors. Record what happened each day, tag '
+        'previews and authors; update_journal_entry(id, text?, '
+        'date?, time?, author?, tags?) edits an entry in place — '
+        'use it when the user corrects a mistake instead of '
+        'delete + re-add; delete_journal_entry(id) removes one. '
+        'Record what happened each day, tag '
         'notable events (functions, trips, meals worth remembering) '
         'and future plans, and search past entries when relevant. '
         'Only today\'s entries are loaded below — older days are '
@@ -1479,6 +1648,10 @@ class MistralSkyBackend implements SkyBackend {
         'durations over a range (YYYY-MM-DD), grouped by category '
         '(default) or day/week/month — always use it for duration '
         'arithmetic, never compute durations yourself; '
+        'update_time_entry(id, start?, stop?, category?, tags?, '
+        'note?) corrects a mistaken entry in place (empty note '
+        'clears it) — use it when the user fixes a wrong time or '
+        'category instead of delete + re-add; '
         'delete_time_entry(id). Offer to track time when the user '
         'works on something, and give summaries when asked.\n',
       );
@@ -1497,6 +1670,10 @@ class MistralSkyBackend implements SkyBackend {
         'gives income, expenses, net and per-category (or '
         'per-day/week/month) totals over a range — always use it '
         'for money arithmetic, never compute totals yourself; '
+        'update_finance_entry(id, type?, amount?, category?, date?, '
+        'currency?, note?) corrects a mistaken entry in place '
+        '(empty note clears it) — use it when the user fixes a '
+        'wrong amount or category instead of delete + re-add; '
         'delete_finance_entry(id). Log expenses and income when the '
         'user mentions them.\n',
       );
@@ -1515,6 +1692,9 @@ class MistralSkyBackend implements SkyBackend {
         'progress for the current period with an ON TRACK / WARNING / '
         'EXCEEDED / BEHIND / MET status — ALWAYS use it for "how am '
         'I doing" questions, never compute progress yourself; '
+        'update_goal(id, title?, kind?, category?, period?, target?) '
+        'edits a goal in place — use it when the user changes their '
+        'budget or target instead of delete + re-add; '
         'delete_goal(id). Offer to track a goal when the user '
         'mentions a budget, a spending limit or a recurring target, '
         'and warn them when check_goals shows WARNING, EXCEEDED or '
@@ -1962,6 +2142,56 @@ class MistralSkyBackend implements SkyBackend {
                     '${d.authors.isEmpty ? '' : ' [by ${d.authors.join(', ')}]'}',
               )
               .join('\n');
+        case 'update_journal_entry':
+          final store = journal;
+          if (store == null) return 'Error: journal is not configured';
+          final id = _intId(args['id']);
+          if (id == null) return 'Error: integer id is required';
+          final text = args['text'];
+          if (text != null && (text is! String || text.trim().isEmpty)) {
+            return 'Error: text must be a non-empty string';
+          }
+          final dateRaw = args['date'];
+          final date = dateRaw == null ? null : _dateArg(dateRaw);
+          if (dateRaw != null && date == null) {
+            return 'Error: date must be YYYY-MM-DD';
+          }
+          final time = args['time'];
+          if (time != null &&
+              (time is! String ||
+                  !RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(time))) {
+            return 'Error: time must be HH:MM (00:00-23:59)';
+          }
+          final author = args['author'];
+          if (author != null &&
+              (author is! String ||
+                  (author != JournalStore.authorSky &&
+                      author != JournalStore.authorMe))) {
+            return 'Error: author must be "sky" or "me"';
+          }
+          final tagsRaw = args['tags'];
+          final tags =
+              tagsRaw is List ? tagsRaw.whereType<String>().toList() : null;
+          final ok = await store.update(
+            id,
+            date: date == null ? null : JournalStore.dayKey(date),
+            time: time as String?,
+            author: author as String?,
+            text: text as String?,
+            tags: tags,
+          );
+          return ok
+              ? 'Updated journal entry #$id'
+              : 'Error: no journal entry #$id';
+        case 'delete_journal_entry':
+          final store = journal;
+          if (store == null) return 'Error: journal is not configured';
+          final id = _intId(args['id']);
+          if (id == null) return 'Error: integer id is required';
+          final ok = await store.delete(id);
+          return ok
+              ? 'Deleted journal entry #$id'
+              : 'Error: no journal entry #$id';
         case 'add_time_entry':
           final store = timeEntries;
           if (store == null) {
@@ -2097,6 +2327,46 @@ class MistralSkyBackend implements SkyBackend {
           if (id == null) return 'Error: integer id is required';
           final ok = await store.delete(id);
           return ok ? 'Deleted time entry #$id' : 'Error: no time entry #$id';
+        case 'update_time_entry':
+          final store = timeEntries;
+          if (store == null) {
+            return 'Error: time tracking is not configured';
+          }
+          final id = _intId(args['id']);
+          if (id == null) return 'Error: integer id is required';
+          final startRaw = args['start'];
+          final start = startRaw == null ? null : _dateTimeArg(startRaw);
+          if (startRaw != null && start == null) {
+            return 'Error: start must be an ISO date-time or "now"';
+          }
+          final stopRaw = args['stop'];
+          final stop = stopRaw == null ? null : _dateTimeArg(stopRaw);
+          if (stopRaw != null && stop == null) {
+            return 'Error: stop must be an ISO date-time or "now"';
+          }
+          final category = args['category'];
+          if (category != null &&
+              (category is! String || category.trim().isEmpty)) {
+            return 'Error: category must be a non-empty string';
+          }
+          final tagsRaw = args['tags'];
+          final tags =
+              tagsRaw is List ? tagsRaw.whereType<String>().toList() : null;
+          final note = args['note'];
+          if (note != null && note is! String) {
+            return 'Error: note must be a string';
+          }
+          final ok = await store.update(
+            id,
+            start: start,
+            stop: stop,
+            category: category as String?,
+            tags: tags,
+            note: note as String?,
+          );
+          return ok
+              ? 'Updated time entry #$id'
+              : 'Error: no time entry #$id';
         case 'add_finance_entry':
           final store = financeEntries;
           if (store == null) {
@@ -2234,6 +2504,57 @@ class MistralSkyBackend implements SkyBackend {
           return ok
               ? 'Deleted finance entry #$id'
               : 'Error: no finance entry #$id';
+        case 'update_finance_entry':
+          final store = financeEntries;
+          if (store == null) {
+            return 'Error: finance tracking is not configured';
+          }
+          final id = _intId(args['id']);
+          if (id == null) return 'Error: integer id is required';
+          final type = args['type'];
+          if (type != null &&
+              (type is! String || !FinanceEntryStore.types.contains(type))) {
+            return 'Error: type must be "expense" or "income"';
+          }
+          final amountRaw = args['amount'];
+          final amount = amountRaw is num ? amountRaw.toDouble() : null;
+          if (amountRaw != null && amount == null) {
+            return 'Error: amount must be a number';
+          }
+          if (amount != null && amount <= 0) {
+            return 'Error: amount must be positive';
+          }
+          final category = args['category'];
+          if (category != null &&
+              (category is! String || category.trim().isEmpty)) {
+            return 'Error: category must be a non-empty string';
+          }
+          final dateRaw = args['date'];
+          final date = dateRaw == null ? null : _dateArg(dateRaw);
+          if (dateRaw != null && date == null) {
+            return 'Error: date must be YYYY-MM-DD';
+          }
+          final currency = args['currency'];
+          if (currency != null &&
+              (currency is! String || currency.trim().isEmpty)) {
+            return 'Error: currency must be a non-empty string';
+          }
+          final note = args['note'];
+          if (note != null && note is! String) {
+            return 'Error: note must be a string';
+          }
+          final ok = await store.update(
+            id,
+            type: type as String?,
+            amount: amount,
+            currency: currency as String?,
+            category: category as String?,
+            date: date,
+            note: note as String?,
+          );
+          return ok
+              ? 'Updated finance entry #$id'
+              : 'Error: no finance entry #$id';
         case 'add_goal':
           final store = goals;
           if (store == null) return 'Error: goals are not configured';
@@ -2311,6 +2632,49 @@ class MistralSkyBackend implements SkyBackend {
           final deleted = await store.delete(id);
           return deleted
               ? 'Deleted goal #$id'
+              : 'Error: no goal with id $id';
+        case 'update_goal':
+          final store = goals;
+          if (store == null) return 'Error: goals are not configured';
+          final id = _intId(args['id']);
+          if (id == null) return 'Error: integer id is required';
+          final title = args['title'];
+          if (title != null && title is! String) {
+            return 'Error: title must be a string';
+          }
+          final kind = args['kind'];
+          if (kind != null &&
+              (kind is! String || !GoalStore.kinds.contains(kind))) {
+            return 'Error: kind must be spending_limit or time_target';
+          }
+          final category = args['category'];
+          if (category != null &&
+              (category is! String || category.trim().isEmpty)) {
+            return 'Error: category must be a non-empty string';
+          }
+          final period = args['period'];
+          if (period != null &&
+              (period is! String || !GoalStore.periods.contains(period))) {
+            return 'Error: period must be week or month';
+          }
+          final targetRaw = args['target'];
+          final target = targetRaw is num ? targetRaw.toDouble() : null;
+          if (targetRaw != null && target == null) {
+            return 'Error: target must be a number';
+          }
+          if (target != null && target <= 0) {
+            return 'Error: target must be positive';
+          }
+          final ok = await store.update(
+            id,
+            title: title as String?,
+            kind: kind as String?,
+            category: category as String?,
+            period: period as String?,
+            target: target,
+          );
+          return ok
+              ? 'Updated goal #$id'
               : 'Error: no goal with id $id';
         case 'write_report_file':
           final store = reports;

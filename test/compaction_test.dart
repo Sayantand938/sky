@@ -6,35 +6,38 @@ import 'package:sky/features/chat/chat_page.dart';
 import 'package:sky/theme/app_theme.dart';
 
 import 'helpers/fake_sky_backend.dart';
+import 'helpers/fake_sky_engine.dart';
 
 /// Memory compaction at the UI layer: with a tiny injectable
 /// trigger, sending a few messages must fold the oldest into a
 /// running summary and send only the verbatim tail plus the
-/// summary — while the full history stays on screen.
+/// summary — while the full history stays on screen. Compaction
+/// state is asserted on the driver's session (the single source of
+/// truth), not on app-shell callbacks.
 void main() {
-  Future<void> pumpChat(
+  Future<ChatDriver> pumpChat(
     WidgetTester tester,
-    FakeSkyBackend backend, {
-    void Function(String?, int)? onCompaction,
-  }) async {
+    FakeSkyBackend backend,
+  ) async {
+    final engine = FakeSkyEngine(backend);
+    final driver = ChatDriver(
+      engine,
+      // Tiny budgets so compaction fires within a test.
+      triggerTokens: 30,
+      tailTokens: 20,
+    );
     await tester.pumpWidget(
       MaterialApp(
         home: ChatPage(
           preset: AppThemePreset.sky,
           onPresetChanged: (_) {},
-          backend: backend,
-          settings: SkySettings.defaults,
-          onSettingsSaved: (_) {},
-          onMessagesChanged: (_) {},
-          onNewSession: () {},
-          onCompactionChanged: onCompaction,
-          // Tiny budgets so compaction fires within a test.
-          compactionTriggerTokens: 30,
-          compactionTailTokens: 20,
+          engine: engine,
+          driver: driver,
         ),
       ),
     );
     await tester.pump(); // briefing post-frame callback
+    return driver;
   }
 
   Future<void> send(WidgetTester tester, String text) async {
@@ -50,12 +53,7 @@ void main() {
       (_) async => 'reply',
       summarizer: (_) async => 'SUMMARY',
     );
-    final compactionEvents = <(String?, int)>[];
-    await pumpChat(
-      tester,
-      backend,
-      onCompaction: (s, i) => compactionEvents.add((s, i)),
-    );
+    final driver = await pumpChat(tester, backend);
 
     // 40-char message = 10 + 8 overhead = 18 tokens; 'reply' = 10.
     await send(tester, 'a' * 40); // [m1] = 18 <= 30: no compaction
@@ -70,7 +68,9 @@ void main() {
     // The request carries only the verbatim tail + the summary.
     expect(backend.calls.last.map((m) => m.text), ['b' * 40]);
     expect(backend.summaryPassed.last, 'SUMMARY');
-    expect(compactionEvents, [('SUMMARY', 2)]);
+    // Compaction state lives in the driver's session.
+    expect(driver.session.compactionSummary, 'SUMMARY');
+    expect(driver.session.compactedUpToIndex, 2);
 
     // The full history is still on screen.
     expect(find.text('a' * 40), findsOneWidget);
@@ -82,19 +82,15 @@ void main() {
       (_) async => 'reply',
       summarizer: (_) async => 'SUMMARY',
     );
-    final compactionEvents = <(String?, int)>[];
-    await pumpChat(
-      tester,
-      backend,
-      onCompaction: (s, i) => compactionEvents.add((s, i)),
-    );
+    final driver = await pumpChat(tester, backend);
 
     await send(tester, 'a' * 40);
     await send(tester, 'b' * 40); // compaction fires
-    expect(compactionEvents, hasLength(1));
+    expect(driver.session.compactionSummary, 'SUMMARY');
 
     await send(tester, '/cls');
-    expect(compactionEvents.last, (null, 0));
+    expect(driver.session.compactionSummary, isNull);
+    expect(driver.session.compactedUpToIndex, 0);
 
     // The next send goes out with no summary and the full (fresh)
     // history.

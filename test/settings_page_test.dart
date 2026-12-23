@@ -2,17 +2,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sky_core/sky_core.dart';
 
-import 'package:sky/app.dart';
+import 'helpers/test_app.dart';
 import 'package:sky/theme/app_theme.dart';
 
 import 'helpers/fake_sky_backend.dart';
+import 'helpers/fake_sky_engine.dart';
 
 void main() {
   testWidgets('settings offers 3 themes and switching updates the app', (
     tester,
   ) async {
     await tester.pumpWidget(
-      SkyApp(backend: FakeSkyBackend((_) async => 'hi')),
+      skyTestApp(FakeSkyEngine(FakeSkyBackend((_) async => 'hi'))),
     );
 
     await tester.tap(find.byTooltip('Settings'));
@@ -46,7 +47,7 @@ void main() {
 
   testWidgets('only the two Mistral models are offered', (tester) async {
     await tester.pumpWidget(
-      SkyApp(backend: FakeSkyBackend((_) async => 'hi')),
+      skyTestApp(FakeSkyEngine(FakeSkyBackend((_) async => 'hi'))),
     );
 
     await tester.tap(find.byTooltip('Settings'));
@@ -62,14 +63,11 @@ void main() {
   testWidgets('AI settings are prefilled and save reports the edits', (
     tester,
   ) async {
-    SkySettings? saved;
-    await tester.pumpWidget(
-      SkyApp(
-        backend: FakeSkyBackend((_) async => 'hi'),
-        initialSettings: const SkySettings(apiKey: 'old-key'),
-        onSettingsSaved: (s) => saved = s,
-      ),
+    final engine = FakeSkyEngine(
+      FakeSkyBackend((_) async => 'hi'),
+      settings: const SkySettings(apiKey: 'old-key'),
     );
+    await tester.pumpWidget(skyTestApp(engine));
 
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
@@ -89,21 +87,20 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
-    expect(saved, isNotNull);
-    expect(saved?.apiKey, 'new-key');
-    expect(saved?.model, SkyModel.flash5);
+    final saved = engine.settingsSaves;
+    expect(saved, isNotEmpty);
+    expect(saved.last.apiKey, 'new-key');
+    expect(saved.last.model, SkyModel.flash5);
+    expect(engine.settings.apiKey, 'new-key');
     expect(find.text('Settings saved'), findsOneWidget);
   });
 
   testWidgets('save validates: empty API key is rejected', (tester) async {
-    SkySettings? saved;
-    await tester.pumpWidget(
-      SkyApp(
-        backend: FakeSkyBackend((_) async => 'hi'),
-        initialSettings: const SkySettings(apiKey: 'k'),
-        onSettingsSaved: (s) => saved = s,
-      ),
+    final engine = FakeSkyEngine(
+      FakeSkyBackend((_) async => 'hi'),
+      settings: const SkySettings(apiKey: 'k'),
     );
+    await tester.pumpWidget(skyTestApp(engine));
 
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
@@ -112,7 +109,7 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
-    expect(saved, isNull);
+    expect(engine.settingsSaves, isEmpty);
     expect(find.text('API key is required'), findsOneWidget);
   });
 }
