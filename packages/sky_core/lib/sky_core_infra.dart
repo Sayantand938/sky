@@ -17,6 +17,7 @@ export 'src/infrastructure/memory_templates.dart';
 export 'src/infrastructure/mistral_sky_backend.dart';
 export 'src/infrastructure/mistral_sky_engine.dart';
 export 'src/infrastructure/notebook_store.dart';
+export 'src/infrastructure/prompt_texts.dart';
 export 'src/infrastructure/report_store.dart';
 export 'src/infrastructure/session_store.dart';
 export 'src/infrastructure/settings_store.dart';

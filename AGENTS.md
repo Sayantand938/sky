@@ -16,6 +16,10 @@ recommended option, proceed, and briefly note any assumptions.
 | Domain type (Deck, Note, Card…) | `packages/sky_core/lib/src/domain/` | `lib/` (Flutter app) |
 | Backend contract method | `packages/sky_core/lib/src/application/contract.dart` | UI layer |
 | Backend implementation (Drift, HTTP) | `packages/sky_core/lib/src/infrastructure/` | `domain/` or `application/` |
+| Tool JSON schema | `infrastructure/tools/<domain>_tool_schemas.dart` | the executor file |
+| Tool executor | `infrastructure/tools/<domain>_tools.dart` (exports its schemas) | `domain/` |
+| Prompt prose (fixed instruction text) | `infrastructure/prompt_texts.dart` | logic files |
+| Backend test | `packages/sky_core/test/backend/` (fakes in `test/helpers/`) | one giant test file |
 | Reusable UI component (Button, Card, Input…) | `lib/ui/components/` | `lib/features/` |
 | Shared interaction physics (lift, press) | `lib/ui/primitives/` | `lib/features/` |
 | Style constants (radii, shadows, spacing) | `lib/ui/tokens.dart` | Feature screens |
@@ -72,14 +76,22 @@ sky/                        # Flutter app shell
         │   ├── sky_core_infra.dart  # Barrel: adds infrastructure —
         │   │                         #   composition root only
         │   └── src/
-        │       ├── domain/            # Immutable domain types
+        │       ├── domain/            # Immutable domain types (one file per
+        │       │                      #   concept; stores re-export them)
         │       ├── application/       # Contracts: contract.dart (chat),
         │       │                      #   engine.dart (SkyEngine — the full
         │       │                      #   frontend surface), chat_driver.dart
         │       │                      #   (canonical send-flow), sky_persona.dart
         │       └── infrastructure/    # Drift/HTTP/file — dart:io allowed here;
         │                              #   mistral_sky_engine.dart owns all stores
-        └── test/               # Pure-Dart unit tests (plain dart test)
+        │                              #   backend split: chat_transport.dart,
+        │                              #   system_prompt.dart, prompt_texts.dart,
+        │                              #   confirmation_gate.dart, tools/ (per-domain
+        │                              #   schemas + executors), journal_migration.dart
+        └── test/
+            ├── backend/        # Backend tool tests, one file per domain
+            ├── helpers/        # Shared fakes (backend_harness.dart, …)
+            └── *_test.dart     # Pure-Dart unit tests (plain dart test)
 ```
 
 ## Hard rules
@@ -198,6 +210,12 @@ cd packages/sky_core && dart run build_runner build
 - **Always leave code properly refactored.** No leftover TODOs, dead
   code, or temporary hacks. If you touch a file, leave it cleaner
   than you found it.
+- **Keep files small — aim for under ~400 lines.** When a file grows
+  past that, split it along its natural seams (one concern per file:
+  schemas vs executors, prose vs logic, per-domain tests) rather
+  than letting it grow. Cohesive orchestration files slightly over
+  300 lines are acceptable; 500+ is not. Small files are what make
+  AI edits surgical.
 - Features are self-contained under `lib/features/<name>/` with their
   own `widgets/` subdir. Shared widgets go in `lib/shared/widgets/`;
   kit components in `lib/ui/components/`.

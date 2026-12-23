@@ -2,6 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../domain/periods.dart';
+import '../domain/journal.dart';
+import 'journal_migration.dart';
+export '../domain/journal.dart';
 
 /// Sky's journal — structured JSON entries in `memory/journal/`.
 ///
@@ -39,17 +42,13 @@ class JournalStore {
   File get file =>
       File('${dir.path}${Platform.pathSeparator}entries.json');
 
-  /// Day key for a date — local `YYYY-MM-DD`.
-  static String dayKey(DateTime day) => Periods.dayKey(day);
-
-  /// Parses a `YYYY-MM-DD` day key (local time). Returns null when
-  /// the key is malformed or not a real date (e.g. 2026-02-31).
-  static DateTime? parseDayKey(String key) => Periods.parseDayKey(key);
-
   bool _migrated = false;
 
   Future<Map<String, dynamic>?> _readRaw() async {
-    await _migrateIfNeeded();
+    if (!_migrated) {
+      _migrated = true;
+      await migrateLegacyDays(dir: dir, file: file, write: _write);
+    }
     if (!await file.exists()) return null;
     try {
       final decoded = jsonDecode(await file.readAsString());
@@ -66,79 +65,6 @@ class JournalStore {
     );
   }
 
-  /// One-time import of legacy day-wise markdown files into
-  /// `entries.json`. Runs on first load when the JSON file does not
-  /// exist yet; the markdown files are left in place (inert — the
-  /// memory injection only scans the top-level memory directory).
-  Future<void> _migrateIfNeeded() async {
-    if (_migrated) return;
-    _migrated = true;
-    if (await file.exists()) return;
-    if (!await dir.exists()) return;
-    final byDay = <String, List<Map<String, dynamic>>>{};
-    await for (final entity in dir.list()) {
-      if (entity is! File) continue;
-      final name = entity.uri.pathSegments.last;
-      if (!RegExp(r'^\d{4}-\d{2}-\d{2}\.md$').hasMatch(name)) continue;
-      final key = name.substring(0, name.length - '.md'.length);
-      if (parseDayKey(key) == null) continue;
-      byDay[key] = _parseLegacyDay(key, await entity.readAsLines());
-    }
-    final entries = <Map<String, dynamic>>[];
-    var nextId = 1;
-    for (final key in byDay.keys.toList()..sort()) {
-      for (final e in byDay[key]!) {
-        entries.add({'id': nextId++, ...e});
-      }
-    }
-    if (entries.isEmpty) return;
-    await _write({'nextId': nextId, 'entries': entries});
-  }
-
-  /// Parses one legacy day file into entry maps (without ids).
-  /// Entry headings look like `### 14:32 - Sky`; the body runs until
-  /// the next heading. Lines before the first heading (the file
-  /// header) are ignored.
-  List<Map<String, dynamic>> _parseLegacyDay(
-    String key,
-    List<String> lines,
-  ) {
-    final entries = <Map<String, dynamic>>[];
-    String? time;
-    String? author;
-    var body = <String>[];
-    void flush() {
-      if (time == null) return;
-      final text = body.join('\n').trim();
-      if (text.isNotEmpty) {
-        entries.add({
-          'date': key,
-          'time': time,
-          'author': author,
-          'text': text,
-          'tags': <String>[],
-          'createdAt': DateTime.now().toIso8601String(),
-        });
-      }
-      body = [];
-    }
-
-    for (final line in lines) {
-      final match = RegExp(
-        r'^### (\d{2}:\d{2}) - (.+)$',
-      ).firstMatch(line.trim());
-      if (match != null) {
-        flush();
-        time = match.group(1);
-        final who = match.group(2)!.trim().toLowerCase();
-        author = who == 'me' ? authorMe : authorSky;
-      } else if (time != null) {
-        body.add(line);
-      }
-    }
-    flush();
-    return entries;
-  }
 
   /// All entries, in file order. A missing file yields an empty list.
   Future<List<JournalEntry>> loadAll() async {
@@ -169,7 +95,7 @@ class JournalStore {
     if (text.trim().isEmpty) {
       throw ArgumentError('text is required');
     }
-    final key = dayKey(day);
+    final key = Periods.dayKey(day);
     final stamp = (at ?? DateTime.now()).toLocal();
     final time =
         '${stamp.hour.toString().padLeft(2, '0')}:'
@@ -208,7 +134,7 @@ class JournalStore {
     if (author != null && author != authorSky && author != authorMe) {
       throw ArgumentError('author must be "sky" or "me"');
     }
-    if (date != null && parseDayKey(date) == null) {
+    if (date != null && Periods.parseDayKey(date) == null) {
       throw ArgumentError('date must be YYYY-MM-DD');
     }
     if (time != null &&
@@ -256,7 +182,7 @@ class JournalStore {
   /// The day's journal as markdown text, rendered on demand from
   /// the JSON entries, or null when the day has no entries.
   Future<String?> readDay(DateTime day) async {
-    final key = dayKey(day);
+    final key = Periods.dayKey(day);
     final entries = await loadAll();
     if (entries.every((e) => e.date != key)) return null;
     return _renderDay(key);
@@ -355,94 +281,4 @@ class JournalStore {
         return byDate != 0 ? byDate : b.id.compareTo(a.id);
       });
   }
-}
-
-/// One journal entry — the JSON record behind the day-wise views.
-class JournalEntry {
-  const JournalEntry({
-    required this.id,
-    required this.date,
-    required this.time,
-    required this.author,
-    required this.text,
-    required this.tags,
-    required this.createdAt,
-  });
-
-  final int id;
-
-  /// `YYYY-MM-DD` — the day the entry belongs to. Future dates are
-  /// schedules.
-  final String date;
-
-  /// `HH:MM` local.
-  final String time;
-
-  /// [JournalStore.authorSky] or [JournalStore.authorMe].
-  final String author;
-
-  final String text;
-
-  /// Searchable labels, e.g. `['marriage', 'food']`.
-  final List<String> tags;
-
-  final DateTime createdAt;
-
-  /// Null leaves every field unchanged.
-  JournalEntry copyWith({
-    String? date,
-    String? time,
-    String? author,
-    String? text,
-    List<String>? tags,
-  }) => JournalEntry(
-    id: id,
-    date: date ?? this.date,
-    time: time ?? this.time,
-    author: author ?? this.author,
-    text: text ?? this.text,
-    tags: tags ?? this.tags,
-    createdAt: createdAt,
-  );
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'date': date,
-    'time': time,
-    'author': author,
-    'text': text,
-    'tags': tags,
-    'createdAt': createdAt.toIso8601String(),
-  };
-
-  static JournalEntry fromJson(Map<String, dynamic> json) =>
-      JournalEntry(
-        id: json['id'] as int,
-        date: json['date'] as String,
-        time: json['time'] as String,
-        author: json['author'] as String,
-        text: json['text'] as String,
-        tags: (json['tags'] as List? ?? [])
-            .whereType<String>()
-            .toList(),
-        createdAt: DateTime.parse(json['createdAt'] as String),
-      );
-}
-
-/// One day with journal entries, as listed by [JournalStore.listDays].
-class JournalDay {
-  const JournalDay({
-    required this.day,
-    required this.preview,
-    this.authors = const [],
-  });
-
-  /// `YYYY-MM-DD`.
-  final String day;
-
-  /// One-line preview of the day's first entry.
-  final String preview;
-
-  /// Display names of the day's entry authors (e.g. `['Me', 'Sky']`).
-  final List<String> authors;
 }

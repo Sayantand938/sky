@@ -55,6 +55,24 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   store now supports create/read/update/delete, matching the
   markdown memory files' existing CRUD.
 
+### Changed
+- **Maintainability refactor — no behavior change** (all 288 core +
+  52 app tests green before and after): every source file is now
+  under ~400 lines so edits stay surgical. Domain types moved out of
+  the store files into `domain/` (stores re-export them); the
+  2884-line `MistralSkyBackend` decomposed into the chat loop +
+  `chat_transport.dart` (HTTP/errors/parsing) +
+  `system_prompt.dart` (prompt assembly) + `prompt_texts.dart`
+  (fixed prose) + `confirmation_gate.dart` + per-domain
+  `tools/<domain>_tool_schemas.dart` / `tools/<domain>_tools.dart`;
+  the legacy journal import moved to `journal_migration.dart`;
+  `chat_page.dart` lost its build methods to
+  `features/chat/widgets/` (`MessageList`, `ChatComposer`,
+  `ChatAppBar`) and `stagger_reveal.dart`; the 2951-line backend
+  test suite split into `test/backend/` per domain with shared fakes
+  in `test/helpers/`; the oversized store/driver test files split
+  along their group seams.
+
 ### Fixed
 - Session id collision: two sessions created within the same
   millisecond shared an id and the second overwrote the first's

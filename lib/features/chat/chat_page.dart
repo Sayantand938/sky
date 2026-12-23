@@ -7,6 +7,10 @@ import 'package:sky_core/sky_core.dart';
 import '../../theme/app_theme.dart';
 import '../../ui/ui.dart';
 import '../settings/settings_page.dart';
+import 'stagger_reveal.dart';
+import 'widgets/chat_app_bar.dart';
+import 'widgets/chat_composer.dart';
+import 'widgets/message_list.dart';
 
 /// Chat screen with Sky — a Material 3 messaging UI.
 ///
@@ -74,11 +78,9 @@ class _ChatPageState extends State<ChatPage> {
   /// continuation of a stale send never touches the counters.
   int _uiGeneration = 0;
 
-  /// Stagger reveal: ids of Sky messages not yet shown, in append
-  /// order. Pure UI state — the messages themselves already live in
-  /// the driver's session (and on disk).
-  final List<int> _hiddenIds = [];
-  Timer? _staggerTimer;
+  /// Stagger reveal queue — pure UI state; the messages themselves
+  /// already live in the driver's session (and on disk).
+  final StaggerReveal _stagger = StaggerReveal();
 
   @override
   void initState() {
@@ -151,7 +153,7 @@ class _ChatPageState extends State<ChatPage> {
   @override
   void dispose() {
     HardwareKeyboard.instance.removeHandler(_onHardwareKey);
-    _staggerTimer?.cancel();
+    _stagger.reset();
     _inputController.dispose();
     _inputFocusNode.dispose();
     _scrollController.dispose();
@@ -188,10 +190,6 @@ class _ChatPageState extends State<ChatPage> {
     unawaited(_awaitReply(pending, generation));
   }
 
-  /// Human texting rhythm — extra bubbles land a beat after the
-  /// first, like someone actually typing the next text.
-  static const Duration _partDelay = Duration(milliseconds: 600);
-
   /// Awaits one send's reply flow. The driver has already appended
   /// the Sky messages to the session (and persisted them); this only
   /// schedules their staggered reveal and maintains the typing
@@ -208,9 +206,9 @@ class _ChatPageState extends State<ChatPage> {
         _pendingReplies--;
         // The first bubble lands with the reply; the rest queue for
         // the stagger reveal.
-        _hiddenIds.addAll(appended.skip(1).map((m) => m.id));
+        _stagger.queue(appended.skip(1).map((m) => m.id));
       });
-      _startStagger();
+      _stagger.start(_revealNext);
       _scrollToBottom();
     } on ChatFailure catch (failure) {
       if (!mounted || generation != _uiGeneration) return;
@@ -221,18 +219,12 @@ class _ChatPageState extends State<ChatPage> {
     }
   }
 
-  /// Reveals queued bubbles one per beat until none are hidden.
-  void _startStagger() {
-    if (_hiddenIds.isEmpty) return;
-    _staggerTimer?.cancel();
-    _staggerTimer = Timer.periodic(_partDelay, (_) {
-      if (!mounted || _hiddenIds.isEmpty) {
-        _staggerTimer?.cancel();
-        return;
-      }
-      setState(() => _hiddenIds.removeAt(0));
-      _scrollToBottom();
-    });
+  /// Reveals one queued bubble per stagger beat (see
+  /// [StaggerReveal]).
+  void _revealNext() {
+    if (!mounted || _stagger.hiddenIds.isEmpty) return;
+    setState(() => _stagger.hiddenIds.removeAt(0));
+    _scrollToBottom();
   }
 
   /// `/cls` and `/clear` wipe the conversation — screen and context —
@@ -254,8 +246,7 @@ class _ChatPageState extends State<ChatPage> {
   void _resetUi() {
     _uiGeneration++;
     _pendingReplies = 0;
-    _staggerTimer?.cancel();
-    _hiddenIds.clear();
+    _stagger.reset();
   }
 
   void _startNewSession() {
@@ -295,158 +286,27 @@ class _ChatPageState extends State<ChatPage> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-    final skyTyping = _pendingReplies > 0;
-    final typingOffset = skyTyping ? 1 : 0;
-
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            CircleAvatar(
-              backgroundColor: scheme.primaryContainer,
-              child: Text(
-                'S',
-                style: TextStyle(color: scheme.onPrimaryContainer),
-              ),
-            ),
-            const SizedBox(width: AppTokens.spaceSm),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Sky', style: textTheme.titleMedium),
-                Text(
-                  'Online',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        actions: [
-          AppIconButton(
-            icon: Icons.settings,
-            tooltip: 'Settings',
-            filled: false,
-            onPressed: _openSettings,
-          ),
-          const SizedBox(width: AppTokens.spaceSm),
-        ],
-      ),
+      appBar: ChatAppBar(onSettings: _openSettings),
       body: SafeArea(
         child: Column(
           children: [
-            Expanded(child: _buildMessageList(typingOffset, skyTyping)),
-            _buildComposer(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMessageList(int typingOffset, bool skyTyping) {
-    final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    // The one and only message source — the driver's session, minus
-    // the bubbles still queued for the stagger reveal.
-    final messages = widget.driver.session.messages
-        .where((m) => !_hiddenIds.contains(m.id))
-        .toList();
-
-    if (messages.isEmpty && !skyTyping) {
-      return Center(
-        child: Text(
-          'No messages yet — say hi to Sky!',
-          style: textTheme.bodyLarge?.copyWith(
-            color: scheme.onSurfaceVariant,
-          ),
-        ),
-      );
-    }
-
-    return ListView.builder(
-      controller: _scrollController,
-      reverse: true,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTokens.spaceMd,
-        vertical: AppTokens.spaceSm,
-      ),
-      itemCount: messages.length + typingOffset,
-      itemBuilder: (context, index) {
-        if (skyTyping && index == 0) {
-          return const Padding(
-            padding: EdgeInsets.only(bottom: AppTokens.spaceSm),
-            child: AppTypingIndicator(),
-          );
-        }
-        final message =
-            messages[messages.length - 1 - (index - typingOffset)];
-        final reportName = message.author == MessageAuthor.sky
-            ? parseReportMarker(message.text)
-            : null;
-        return Padding(
-          key: ValueKey(message.id),
-          padding: const EdgeInsets.only(bottom: AppTokens.spaceSm),
-          child: reportName != null
-              ? AppFileCard(
-                  fileName: reportName,
-                  onOpen: widget.onOpenReport == null
-                      ? null
-                      : () async {
-                          final error = await widget.onOpenReport!(
-                            reportName,
-                          );
-                          if (error != null && context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(error)),
-                            );
-                          }
-                        },
-                )
-              : AppBubble(
-                  text: message.text,
-                  isMine: message.author == MessageAuthor.me,
-                ),
-        );
-      },
-    );
-  }
-
-  Widget _buildComposer() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppTokens.spaceMd,
-        AppTokens.spaceSm,
-        AppTokens.spaceMd,
-        AppTokens.spaceSm,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: AppInput(
+            Expanded(
+              child: MessageList(
+                messages: widget.driver.session.messages,
+                hiddenIds: _stagger.hiddenIds,
+                scrollController: _scrollController,
+                skyTyping: _pendingReplies > 0,
+                onOpenReport: widget.onOpenReport,
+              ),
+            ),
+            ChatComposer(
               controller: _inputController,
               focusNode: _inputFocusNode,
-              hintText: 'Message Sky',
-              textInputAction: TextInputAction.send,
-              onSubmitted: _send,
-              borderRadius: AppTokens.radiusMd,
+              onSend: _send,
             ),
-          ),
-          const SizedBox(width: AppTokens.spaceSm),
-          AppIconButton(
-            // BMP codepoint on purpose: non-BMP MaterialIcons
-            // codepoints (e.g. send_rounded, 0xf0147) render as the
-            // wrong glyph on Linux desktop (flutter/flutter#132122).
-            icon: Icons.send,
-            tooltip: 'Send',
-            borderRadius: AppTokens.radiusMd,
-            onPressed: () => _send(_inputController.text),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

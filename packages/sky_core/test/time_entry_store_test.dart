@@ -4,6 +4,7 @@ import 'package:test/test.dart';
 
 import 'package:sky_core/sky_core_infra.dart';
 
+
 void main() {
   late Directory temp;
   late File file;
@@ -43,7 +44,6 @@ void main() {
     expect(loaded[0].createdAt, isNotNull);
     expect(loaded[0].updatedAt, isNotNull);
   });
-
   test('validation: category required, stop after start', () async {
     await expectLater(
       store.add(start: start, category: ' '),
@@ -54,7 +54,6 @@ void main() {
       throwsArgumentError,
     );
   });
-
   test('stop finishes the latest running entry, or one by id', () async {
     await store.add(start: start, category: 'a');
     await store.add(start: start, category: 'b');
@@ -69,18 +68,15 @@ void main() {
     expect(byId!.category, 'a');
     expect(await store.stop(at: stop), isNull); // nothing running
   });
-
   test('stop on a missing or finished entry returns null', () async {
     await store.add(start: start, stop: stop, category: 'a');
     expect(await store.stop(id: 1, at: stop), isNull);
     expect(await store.stop(id: 99, at: stop), isNull);
   });
-
   test('stop before start throws', () async {
     await store.add(start: stop, category: 'a');
     await expectLater(store.stop(at: start), throwsArgumentError);
   });
-
   test('delete removes an entry', () async {
     await store.add(start: start, category: 'a');
     await store.add(start: start, category: 'b');
@@ -88,7 +84,6 @@ void main() {
     expect(await store.delete(1), isFalse);
     expect((await store.loadAll()).map((e) => e.id), [2]);
   });
-
   test('summary groups durations by category within the range', () async {
     await store.add(
       start: DateTime(2026, 12, 20, 9),
@@ -122,7 +117,6 @@ void main() {
     expect(s.runningCount, 0);
     expect(s.byGroup.containsKey('outside'), isFalse);
   });
-
   test('summary counts running entries up to now', () async {
     await store.add(start: DateTime(2026, 12, 23, 9), category: 'flutter');
     final s = await store.summary(
@@ -133,7 +127,6 @@ void main() {
     expect(s.total, const Duration(hours: 1));
     expect(s.runningCount, 1);
   });
-
   test('summary groups by day, week and month', () async {
     await store.add(
       start: DateTime(2026, 12, 21, 9),
@@ -176,7 +169,6 @@ void main() {
     );
     expect(byMonth.byGroup, {'2026-12': const Duration(hours: 4)});
   });
-
   test('summary filters by category and tag', () async {
     await store.add(
       start: DateTime(2026, 12, 23, 9),
@@ -212,7 +204,6 @@ void main() {
     );
     expect(noMatch.entryCount, 0);
   });
-
   test('summary rejects an unknown group_by', () async {
     await expectLater(
       store.summary(
@@ -223,7 +214,6 @@ void main() {
       throwsArgumentError,
     );
   });
-
   test('query filters by day, range, category and tag', () async {
     await store.add(
       start: DateTime(2026, 12, 21, 9),
@@ -254,7 +244,6 @@ void main() {
     expect((await store.query(tag: 'sky-app')).length, 1);
     expect((await store.query()).length, 2);
   });
-
   test('formatDuration renders compact spans', () {
     expect(
       TimeEntryStore.formatDuration(const Duration(hours: 1, minutes: 5)),
@@ -270,66 +259,5 @@ void main() {
       TimeEntryStore.formatDuration(const Duration(seconds: 12)),
       '12s',
     );
-  });
-
-  group('update', () {
-    test('edits fields in place; empty note clears; updatedAt bumps', () async {
-      final entry = await store.add(
-        start: start,
-        stop: stop,
-        category: 'flutter',
-        tags: ['sky-app'],
-        note: 'ui work',
-      );
-      final ok = await store.update(
-        entry.id,
-        category: 'sky',
-        tags: ['coding'],
-        note: '',
-      );
-      expect(ok, isTrue);
-
-      final loaded = (await store.loadAll()).single;
-      expect(loaded.category, 'sky');
-      expect(loaded.tags, ['coding']);
-      expect(loaded.note, isNull);
-      expect(loaded.start, start); // untouched fields stay
-      expect(loaded.stop, stop);
-      expect(loaded.updatedAt.isAfter(entry.updatedAt), isTrue);
-    });
-
-    test('validates stop-after-start against the new values', () async {
-      final entry = await store.add(
-        start: start,
-        stop: stop,
-        category: 'x',
-      );
-      // Moving start past the existing stop is rejected.
-      await expectLater(
-        store.update(entry.id, start: DateTime(2026, 12, 23, 11)),
-        throwsArgumentError,
-      );
-      // Moving both together works.
-      expect(
-        await store.update(
-          entry.id,
-          start: DateTime(2026, 12, 23, 8),
-          stop: DateTime(2026, 12, 23, 12),
-        ),
-        isTrue,
-      );
-      final loaded = (await store.loadAll()).single;
-      expect(loaded.start, DateTime(2026, 12, 23, 8));
-      expect(loaded.stop, DateTime(2026, 12, 23, 12));
-    });
-
-    test('false for unknown id; rejects empty category', () async {
-      expect(await store.update(99, category: 'x'), isFalse);
-      final entry = await store.add(start: start, category: 'x');
-      await expectLater(
-        store.update(entry.id, category: ' '),
-        throwsArgumentError,
-      );
-    });
   });
 }

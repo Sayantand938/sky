@@ -36,6 +36,33 @@ stored only on your device. The file deliberately lives outside
 leaks, rotate it in the Mistral console and update it on the settings
 page.
 
+### Backend internals (keep files small — surgical edits)
+
+`MistralSkyBackend` is deliberately decomposed so each concern lives
+in one small file (AGENTS.md maintainability rule):
+
+- **`mistral_sky_backend.dart`** — the chat loop only: `replyTo`
+  (tool-call rounds), `briefing`, `summarizeHistory`, the tool
+  dispatch chain, and the per-turn tools list.
+- **`chat_transport.dart`** — `ChatTransport`: one HTTP round trip,
+  transport/HTTP error mapping to `ChatFailure` subtypes, and the
+  response parsing helpers (`parseMessage`, `extractText`,
+  `parseArgs`).
+- **`system_prompt.dart`** — `buildSystemPrompt()`: assembles the
+  persona + per-store context (memory files with the per-turn token
+  cap, open tasks, today's journal).
+- **`prompt_texts.dart`** — the fixed prompt prose (section intros,
+  `briefingPrompt`, `compactionPrompt`). Exported from the infra
+  barrel; edit wording here, not in the logic files.
+- **`confirmation_gate.dart`** — `ConfirmationGate`: the
+  destructive-tool confirmation state machine.
+- **`tools/<domain>_tool_schemas.dart`** — each domain's JSON-schema
+  consts; **`tools/<domain>_tools.dart`** — the executor (exports its
+  schemas file, so importers see both). `tools/tool_args.dart` holds
+  the shared argument parsers.
+- **`journal_migration.dart`** — the legacy day-wise markdown import
+  (called by `JournalStore` on first load via a write callback).
+
 ## Sessions
 
 Conversations persist in `sessions/` (gitignored, like `memory/`) —
@@ -380,6 +407,9 @@ on the owner's machine. CI builds are always unsigned by design.
 | `lib/features/` | Self-contained features |
 | `lib/shared/widgets/` | Cross-feature widgets + domain wrappers |
 | `packages/sky_core/` | Pure-Dart domain + application (contracts incl. `engine.dart`) + infrastructure (incl. `mistral_sky_engine.dart`) |
+| `packages/sky_core/lib/src/domain/` | Immutable domain types (one file per concept: `journal.dart`, `finance.dart`, `time.dart`, `goal.dart`, `task.dart`, …) |
+| `packages/sky_core/lib/src/infrastructure/tools/` | Per-domain tool schemas + executors (see "Backend internals") |
+| `packages/sky_core/test/backend/` | Backend tool tests, one file per domain; shared fakes in `test/helpers/` |
 | `AGENTS.md` | The binding rules — read before writing code |
 
 ## Choosing a visual theme

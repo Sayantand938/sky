@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:test/test.dart';
 
+import 'package:sky_core/sky_core.dart';
 import 'package:sky_core/sky_core_infra.dart';
 
 void main() {
@@ -41,7 +42,7 @@ void main() {
     expect(loaded.length, 2);
     expect(loaded[0].amount, 450);
     expect(loaded[0].note, 'groceries');
-    expect(JournalStore.dayKey(loaded[1].date), '2026-12-22');
+    expect(Periods.dayKey(loaded[1].date), '2026-12-22');
     expect(loaded[0].createdAt, isNotNull);
     expect(loaded[0].updatedAt, isNotNull);
   });
@@ -271,7 +272,7 @@ void main() {
       );
       final loaded = (await store.loadAll()).single;
       expect(loaded.type, 'income');
-      expect(JournalStore.dayKey(loaded.date), '2026-01-05');
+      expect(Periods.dayKey(loaded.date), '2026-01-05');
     });
 
     test('validates type, amount, category; false for unknown id', () async {
