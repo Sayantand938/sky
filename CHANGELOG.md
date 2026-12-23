@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Planned
+- A proper app icon (current launcher icon is the Flutter default).
+- Proactive check-ins — Sky messages the user first (reminders,
+  overdue tasks, goal warnings).
+- Voice support: Kokoro TTS (spoken replies) + Parakeet ASR (spoken
+  messages), on-device.
+- File uploading in chat for Sky to read and absorb.
+
+## [1.1.0] - 2026-12-23
+
 ### Added
 - **Single source of truth for conversation state**: the GUI now
   drives the same `ChatDriver` as the CLI. `ChatPage` renders
@@ -78,14 +88,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   millisecond shared an id and the second overwrote the first's
   file; `SessionStore.create()` now retries until the id is unique
   on disk.
-
-### Planned
-- A proper app icon (current launcher icon is the Flutter default).
-- Proactive check-ins — Sky messages the user first (reminders,
-  overdue tasks, goal warnings).
-- Voice support: Kokoro TTS (spoken replies) + Parakeet ASR (spoken
-  messages), on-device.
-- File uploading in chat for Sky to read and absorb.
 
 ## [1.0.0] - 2026-12-23
 
