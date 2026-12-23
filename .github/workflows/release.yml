@@ -13,6 +13,10 @@ on:
   push:
     tags: ['v*']
 
+# The draft-release step needs to create a release.
+permissions:
+  contents: write
+
 jobs:
   release:
     runs-on: ubuntu-latest
